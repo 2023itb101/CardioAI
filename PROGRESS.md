@@ -75,8 +75,107 @@ Verification reloaded both signal CSVs, checked shape `(7500, 4)`, finite values
 
 ### Pending work — later milestones, not implemented
 
-- Cache and validate against MIT-BIH Arrhythmia and Noise Stress Test databases, with documented annotation/noise protocols.
+- Completed by Milestone 2 below: initial paired MIT-BIH/NST acquisition and filtration validation. Broader patient/noise validation remains pending.
 - Confirm sensor, microcontroller, ADC units/limits, acquisition frequency and anti-aliasing; calibrate quality thresholds.
 - R-peak detection, segmentation, features, dataset preparation/EDA, baseline classification, evaluation and Streamlit dashboard.
 - Prevent patient-level leakage in future model development; distinguish abnormality labels from future cardiovascular risk outcomes.
 - Semester 2: explainable AI, agentic AI, reinforcement learning and personalized cardiovascular risk prediction.
+
+## Milestone 2 — completed paired real-ECG acquisition and filtration validation
+
+Executed on **2026-11-30** using the existing **Python 3.14.4** environment, **WFDB 5.10.0**, NumPy 2.5.5 and SciPy 1.18.1. The Milestone 1 implementation and results above remain a historical record. No working Milestone 1 source module was changed.
+
+### Completed implementation
+
+- Added `src/dataset_loader.py`, `src/evaluation.py`, `benchmark_filters.py`, `tests/test_dataset_loader.py`, and `tests/test_evaluation.py`; added the installed WFDB version to `requirements.txt`.
+- Downloaded and locally cached MIT-BIH references 118/119 plus all six NST SNR variants each: −6, 0, 6, 12, 18 and 24 dB. **14 records / 42 files / 29,968,451 bytes** are cached under `data/mitdb/1.0.0/` and `data/nstdb/1.0.0/` and ignored by Git.
+- Verified both named leads MLII/V1, mV units, 360 Hz, 650000 samples, decoded digital checksums and initial samples. Saved SHA-256 provenance for every file.
+- Verified initial and later quiet waveform alignment up to constant offsets; removed only the fixed initial **−5.12 mV** difference from each full NST signal. Subsequent quiet shape discrepancies were at most **3.553e-15 mV** in this run (roundoff). No lag, resampling, gain adjustment or noisy-window fitting was used.
+- Audited copied annotations. Record 118 sample positions agree exactly. All six 119 variants have matching annotation counts/symbols but **35 changed positions, up to 31 samples**, versus the current reference. Metadata records this discrepancy; waveform alignment is verified separately. PhysioNet documents historical corrections to 119 annotations.
+- Compared per-stage orders 2/4/6 using a small SOS-design adapter inheriting the existing engine's filtering, validation, timing and PSD. Default 0.5/40 Hz cutoffs are fixed, and primary notch is disabled.
+- Filtered complete records before selecting the documented initial 300-second learning interval and alternating 120-second noisy/quiet intervals. Kept all transitions, boundaries and the final partial noisy interval. Each record contains **282800 noisy samples** and 367200 other samples.
+- Saved both individual-interval and sample-pooled metrics, separately labelled absolute and mean-centered comparisons, and original-reference distortion controls. Nominal SNR is a condition label, not an assumed measured input SNR.
+- Executed a separate controlled **50 Hz / 0.1 mV peak** experiment comparing order 4 with and without a matching Q=30 notch. This does not claim mains was intrinsically present in the native recordings or that DC power prevents coupling.
+
+### Executed commands and actual tests
+
+```powershell
+.\.venv\Scripts\python.exe benchmark_filters.py --download-only
+.\.venv\Scripts\python.exe -u benchmark_filters.py --offline --mains-experiment
+.\.venv\Scripts\python.exe benchmark_filters.py --offline --download-only
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+The initial sandboxed WFDB network attempt failed with `ConnectionError` resolving the PhysioNet version. A permitted network execution then downloaded the requested data successfully. Local executable recovery command if internet access fails elsewhere:
+
+```powershell
+.\.venv\Scripts\python.exe benchmark_filters.py --download-only
+```
+
+The first Milestone 2 test run had **85 passed, 2 failed**. It identified signed/unsigned checksum representation differences and the actual 119 annotation-position mismatch. Fixed checksum comparison modulo 65536; changed annotation handling to audit differences independently of quiet-waveform alignment. The next run had **87 passed in 10.43 seconds**. Added a summary negative-result preservation test. **Final result: 88 passed in 11.81 seconds, exit code 0**, including the original 51 tests and the optional real-cache integration check (not skipped in this session).
+
+New tests cover record-name mapping, network-free cache reuse, missing cache/download failure/version handling, mV calibration, channel-name selection, invalid metadata, non-finite samples, waveform shifts/quiet mismatches, annotation auditing, physical WFDB decoding, checksum corruption, all 24 actual paired channels, exact protocol coverage, negative SNR changes, mean-centering, sample-based pooling, whole-record filtering order, stable SOS orders/notches, default-engine equivalence and CSV/JSON non-finite serialization. The offline download-only command also revalidated all cached pairs successfully. `git diff --check` passed (only standard LF/CRLF conversion notices).
+
+### Actual experimental results
+
+Each table row below describes 24 pooled noisy cases: two references × two leads × six nominal SNRs. Ranges are descriptive repeated-case statistics, not confidence intervals or independent-patient estimates.
+
+| Order per stage | Absolute SNR improvement range (dB) | Mean across case improvements (dB) | Negative cases | Output RMSE range (mV) |
+| --- | ---: | ---: | ---: | ---: |
+| 2 | −16.638404 to +12.569655 | +1.097656 | 9/24 | 0.564633–3.478631 |
+| 4 | −16.577340 to +12.384830 | +1.067746 | 9/24 | 0.556361–3.564137 |
+| 6 | −16.532668 to +12.374390 | +1.084639 | 9/24 | 0.551920–3.573075 |
+
+Case-mean improvements above are arithmetic descriptions across conditions; actual pooled sample SNR in the exported rows is recomputed from the samples, not averaged from interval dB values. No universally best order is claimed.
+
+Order-4 absolute improvement ranges across the four reference/lead combinations at each nominal level:
+
+| Nominal NST SNR (dB) | Measured improvement range (dB) |
+| ---: | ---: |
+| −6 | +8.409740 to +12.384830 |
+| 0 | +7.329010 to +10.690706 |
+| 6 | +2.188469 to +7.099999 |
+| 12 | −3.643899 to +1.997464 |
+| 18 | −9.830534 to −3.587959 |
+| 24 | −16.577340 to −9.264284 |
+
+Input SNR over these noisy cases ranged **−19.862150 to +17.516811 dB**, differing from nominal labels because our reference-energy definition, retained offsets and evaluation intervals differ from NST's calibration. Order-4 output correlation ranged **0.105206–0.936672**. Secondary centered SNR improvement still ranged **−11.347984 to +9.992088 dB**. At higher nominal SNR, filtering can introduce more reference error than it removes; the negative results are retained.
+
+Clean-reference order-4 distortion over the noisy schedule, with no added noise:
+
+| Reference / lead | Absolute RMSE (mV) | Centered RMSE (mV) | Pearson correlation |
+| --- | ---: | ---: | ---: |
+| 118 / MLII | 0.876642 | 0.134407 | 0.946947 |
+| 118 / V1 | 0.547276 | 0.197795 | 0.805025 |
+| 119 / MLII | 0.867321 | 0.155138 | 0.956624 |
+| 119 / V1 | 0.585363 | 0.237101 | 0.788231 |
+
+Order 4 also worsened absolute SNR in **10/24** pooled later-noise-free cases (range **−17.961691 to +18.590719 dB**). All 24 learning-period cases have negative improvement against nearly exact input reference matches; their approximately 300 dB input SNR and extreme negative differences are floating-point/near-zero-error effects, not physical recording-performance estimates. Reference-control input SNR and improvement may be infinite and are saved as null/blank; RMSE remains interpretable.
+
+In the separately injected 50 Hz experiment, notch output SNR exceeded the no-notch counterpart in **24/24** pooled noisy cases by **0.000233–0.028301 dB** (mean **0.008620 dB**). The effect is small with the 40 Hz low-pass already active and cannot justify a universal notch recommendation.
+
+Primary full-record filter timings ranged **0.010519–0.023003 seconds** across the 72 record/lead/SNR/order cases. These single-run wall-clock measurements include validation/copy/filter only. They are repeated in interval rows, not additive; they are not a real-time guarantee or robust speed benchmark.
+
+### Generated and verified artifacts
+
+Under `results/benchmark/`:
+
+- `measurements.csv` / `measurements.json`: **1224 rows**.
+- `reference_distortion.csv` / `reference_distortion.json`: **204 rows**, controls not duplicated across nominal variants.
+- `mains_experiment.csv` / `mains_experiment.json`: **816 rows**, separately labelled controlled interference.
+- `metadata.json`: configuration, methodology, all 24 paired-channel alignment audits, versions and 42 cached-file hashes.
+- `summary.json`: case ranges/counts and controlled-notch SNR difference summary.
+- `verification.json`: actual independent artifact-check results.
+- `snr_improvement.png`, `rmse.png`, `filter_order_comparison.png`.
+- `examples/<NST record>_<lead>/ecg_comparison.png` and `psd_comparison.png`: **48 example PNGs**, plus the three summary plots = **51 PNGs**.
+
+Verification matched every exported CSV cell to its JSON counterpart, checked all **42** cache file sizes/hashes, independently rebuilt the protocol mask and directly recomputed input/output SNR, improvement, output RMSE and Pearson correlation for all **72** pooled noisy cases, and decoded all **51** PNGs. All checks passed. `summary.json` also matched recomputation. The SNR comparison figure and a 118e24/MLII waveform figure were visually inspected; the loss of reference baseline is plainly visible, consistent with the documented absolute-metric failures. Raw ECG arrays were not printed into the AI context.
+
+### Limitations and pending work
+
+- These preconstructed NST records primarily test electrode motion and use **only two underlying reference recordings**. Noise variants, leads and intervals are not independent patients. No general clinical validation, diagnostic-fidelity claim or cardiovascular-risk result follows.
+- Fixed-offset calibration assumes the documented first five minutes are free of added noise and verifies waveform agreement there; later retained offsets are included in absolute metrics. Separate centered metrics expose but do not solve reference-definition limitations. Nominal NST SNR cannot be equated with measured input SNR.
+- 0.5–40 Hz is a rhythm-analysis bandwidth; baseline/morphology distortion and residual in-band artifact remain. Offline zero-phase processing still requires future samples and has boundary/transition effects.
+- Pure baseline-wander/muscle-noise experiments, broader patient coverage, bandwidth sensitivity, repeated performance timings and hardware validation remain pending. ADC specifications, anti-aliasing and actual environmental interference are still unconfirmed.
+- Keep all derivatives of each reference/patient together for future evaluation splits. Do not treat six variants as six independent subjects.
+- R-peak detection, segmentation, features, EDA, classification and dashboard remain later work. Semester 2 agentic AI, explainability, reinforcement learning and personalized cardiovascular risk prediction remain unimplemented.

@@ -1,0 +1,732 @@
+{
+  "created_utc": "2026-11-30T08:33:34.185553+00:00",
+  "versions": {
+    "python": "3.14.4",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "wfdb": "5.10.0",
+    "datasets": "1.0.0"
+  },
+  "pairs": [
+    {
+      "reference_record": "118",
+      "observed_record": "118e_6",
+      "channel": "MLII",
+      "reference_channel_index": 0,
+      "observed_channel_index": 0,
+      "units": "mV",
+      "sampling_frequency": 360.0,
+      "sample_count": 650000,
+      "initial_offset_removed_mv": -5.12,
+      "learning_alignment_max_error_mv": 8.881784197001252e-16,
+      "quiet_alignment_max_error_mv": 1.7763568394002505e-15,
+      "alignment_tolerance_mv": 0.00505,
+      "annotation_samples_identical": true,
+      "annotation_position_difference_count": 0,
+      "annotation_max_position_difference_samples": 0,
+      "waveform_alignment_verified": true,
+      "nominal_snr_db": -6
+    },
+    {
+      "reference_record": "118",
+      "observed_record": "118e_6",
+      "channel": "V1",
+      "reference_channel_index": 1,
+      "observed_channel_index": 1,
+      "units": "mV",
+      "sampling_frequency": 360.0,
+      "sample_count": 650000,
+      "initial_offset_removed_mv": -5.12,
+      "learning_alignment_max_error_mv": 8.881784197001252e-16,
+      "quiet_alignment_max_error_mv": 3.552713678800501e-15,
+      "alignment_tolerance_mv": 0.00505,
+      "annotation_samples_identical": true,
+      "annotation_position_difference_count": 0,
+      "annotation_max_position_difference_samples": 0,
+      "waveform_alignment_verified": true,
+      "nominal_snr_db": -6
+    },
+    {
+      "reference_record": "118",
+      "observed_record": "118e00",
+      "channel": "MLII",
+      "reference_channel_index": 0,
+      "observed_channel_index": 0,
+      "units": "mV",
+      "sampling_frequency": 360.0,
+      "sample_count": 650000,
+      "initial_offset_removed_mv": -5.12,
+      "learning_alignment_max_error_mv": 8.881784197001252e-16,
+      "quiet_alignment_max_error_mv": 8.881784197001252e-16,
+      "alignment_tolerance_mv": 0.00505,
+      "annotation_samples_identical": true,
+      "annotation_position_difference_count": 0,
+      "annotation_max_position_difference_samples": 0,
+      "waveform_alignment_verified": true,
+      "nominal_snr_db": 0
+    },
+    {
+      "reference_record": "118",
+      "observed_record": "118e00",
+      "channel": "V1",
+      "reference_channel_index": 1,
+      "observed_channel_index": 1,
+      "units": "mV",
+      "sampling_frequency": 360.0,
+      "sample_count": 650000,
+      "initial_offset_removed_mv": -5.12,
+      "learning_alignment_max_error_mv": 8.881784197001252e-16,
+      "quiet_alignment_max_error_mv": 8.881784197001252e-16,
+      "alignment_tolerance_mv": 0.00505,
+      "annotation_samples_identical": true,
+      "annotation_position_difference_count": 0,
+      "annotation_max_position_difference_samples": 0,
+      "waveform_alignment_verified": true,
+      "nominal_snr_db": 0
+    },
+    {
+      "reference_record": "118",
+      "observed_record": "118e06",
+      "channel": "MLII",
+      "reference_channel_index": 0,
+      "observed_channel_index": 0,
+      "units": "mV",
+      "sampling_frequency": 360.0,
+      "sample_count": 650000,
+      "initial_offset_removed_mv": -5.12,
+      "learning_alignment_max_error_mv": 8.881784197001252e-16,
+      "quiet_alignment_max_error_mv": 1.1102230246251565e-15,
+      "alignment_tolerance_mv": 0.00505,
+      "annotation_samples_identical": true,
+      "annotation_position_difference_count": 0,
+      "annotation_max_position_difference_samples": 0,
+      "waveform_alignment_verified": true,
+      "nominal_snr_db": 6
+    },
+    {
+      "reference_record": "118",
+      "observed_record": "118e06",
+      "channel": "V1",
+      "reference_channel_index": 1,
+      "observed_channel_index": 1,
+      "units": "mV",
+      "sampling_frequency": 360.0,
+      "sample_count": 650000,
+      "initial_offset_removed_mv": -5.12,
+      "learning_alignment_max_error_mv": 8.881784197001252e-16,
+      "quiet_alignment_max_error_mv": 8.881784197001252e-16,
+      "alignment_tolerance_mv": 0.00505,
+      "annotation_samples_identical": true,
+      "annotation_position_difference_count": 0,
+      "annotation_max_position_difference_samples": 0,
+      "waveform_alignment_verified": true,
+      "nominal_snr_db": 6
+    },
+    {
+      "reference_record": "118",
+      "observed_record": "118e12",
+      "channel": "MLII",
+      "reference_channel_index": 0,
+      "observed_channel_index": 0,
+      "units": "mV",
+      "sampling_frequency": 360.0,
+      "sample_count": 650000,
+      "initial_offset_removed_mv": -5.12,
+      "learning_alignment_max_error_mv": 8.881784197001252e-16,
+      "quiet_alignment_max_error_mv": 6.661338147750939e-16,
+      "alignment_tolerance_mv": 0.00505,
+      "annotation_samples_identical": true,
+      "annotation_position_difference_count": 0,
+      "annotation_max_position_difference_samples": 0,
+      "waveform_alignment_verified": true,
+      "nominal_snr_db": 12
+    },
+    {
+      "reference_record": "118",
+      "observed_record": "118e12",
+      "channel": "V1",
+      "reference_channel_index": 1,
+      "observed_channel_index": 1,
+      "units": "mV",
+      "sampling_frequency": 360.0,
+      "sample_count": 650000,
+      "initial_offset_removed_mv": -5.12,
+      "learning_alignment_max_error_mv": 8.881784197001252e-16,
+      "quiet_alignment_max_error_mv": 9.992007221626409e-16,
+      "alignment_tolerance_mv": 0.00505,
+      "annotation_samples_identical": true,
+      "annotation_position_difference_count": 0,
+      "annotation_max_position_difference_samples": 0,
+      "waveform_alignment_verified": true,
+      "nominal_snr_db": 12
+    },
+    {
+      "reference_record": "118",
+      "observed_record": "118e18",
+      "channel": "MLII",
+      "reference_channel_index": 0,
+      "observed_channel_index": 0,
+      "units": "mV",
+      "sampling_frequency": 360.0,
+      "sample_count": 650000,
+      "initial_offset_removed_mv": -5.12,
+      "learning_alignment_max_error_mv": 8.881784197001252e-16,
+      "quiet_alignment_max_error_mv": 8.881784197001252e-16,
+      "alignment_tolerance_mv": 0.00505,
+      "annotation_samples_identical": true,
+      "annotation_position_difference_count": 0,
+      "annotation_max_position_difference_samples": 0,
+      "waveform_alignment_verified": true,
+      "nominal_snr_db": 18
+    },
+    {
+      "reference_record": "118",
+      "observed_record": "118e18",
+      "channel": "V1",
+      "reference_channel_index": 1,
+      "observed_channel_index": 1,
+      "units": "mV",
+      "sampling_frequency": 360.0,
+      "sample_count": 650000,
+      "initial_offset_removed_mv": -5.12,
+      "learning_alignment_max_error_mv": 8.881784197001252e-16,
+      "quiet_alignment_max_error_mv": 7.771561172376096e-16,
+      "alignment_tolerance_mv": 0.00505,
+      "annotation_samples_identical": true,
+      "annotation_position_difference_count": 0,
+      "annotation_max_position_difference_samples": 0,
+      "waveform_alignment_verified": true,
+      "nominal_snr_db": 18
+    },
+    {
+      "reference_record": "118",
+      "observed_record": "118e24",
+      "channel": "MLII",
+      "reference_channel_index": 0,
+      "observed_channel_index": 0,
+      "units": "mV",
+      "sampling_frequency": 360.0,
+      "sample_count": 650000,
+      "initial_offset_removed_mv": -5.12,
+      "learning_alignment_max_error_mv": 8.881784197001252e-16,
+      "quiet_alignment_max_error_mv": 9.992007221626409e-16,
+      "alignment_tolerance_mv": 0.00505,
+      "annotation_samples_identical": true,
+      "annotation_position_difference_count": 0,
+      "annotation_max_position_difference_samples": 0,
+      "waveform_alignment_verified": true,
+      "nominal_snr_db": 24
+    },
+    {
+      "reference_record": "118",
+      "observed_record": "118e24",
+      "channel": "V1",
+      "reference_channel_index": 1,
+      "observed_channel_index": 1,
+      "units": "mV",
+      "sampling_frequency": 360.0,
+      "sample_count": 650000,
+      "initial_offset_removed_mv": -5.12,
+      "learning_alignment_max_error_mv": 8.881784197001252e-16,
+      "quiet_alignment_max_error_mv": 1.0547118733938987e-15,
+      "alignment_tolerance_mv": 0.00505,
+      "annotation_samples_identical": true,
+      "annotation_position_difference_count": 0,
+      "annotation_max_position_difference_samples": 0,
+      "waveform_alignment_verified": true,
+      "nominal_snr_db": 24
+    },
+    {
+      "reference_record": "119",
+      "observed_record": "119e_6",
+      "channel": "MLII",
+      "reference_channel_index": 0,
+      "observed_channel_index": 0,
+      "units": "mV",
+      "sampling_frequency": 360.0,
+      "sample_count": 650000,
+      "initial_offset_removed_mv": -5.12,
+      "learning_alignment_max_error_mv": 8.881784197001252e-16,
+      "quiet_alignment_max_error_mv": 1.7763568394002505e-15,
+      "alignment_tolerance_mv": 0.00505,
+      "annotation_samples_identical": false,
+      "annotation_position_difference_count": 35,
+      "annotation_max_position_difference_samples": 31,
+      "waveform_alignment_verified": true,
+      "nominal_snr_db": -6
+    },
+    {
+      "reference_record": "119",
+      "observed_record": "119e_6",
+      "channel": "V1",
+      "reference_channel_index": 1,
+      "observed_channel_index": 1,
+      "units": "mV",
+      "sampling_frequency": 360.0,
+      "sample_count": 650000,
+      "initial_offset_removed_mv": -5.12,
+      "learning_alignment_max_error_mv": 8.881784197001252e-16,
+      "quiet_alignment_max_error_mv": 1.3322676295501878e-15,
+      "alignment_tolerance_mv": 0.00505,
+      "annotation_samples_identical": false,
+      "annotation_position_difference_count": 35,
+      "annotation_max_position_difference_samples": 31,
+      "waveform_alignment_verified": true,
+      "nominal_snr_db": -6
+    },
+    {
+      "reference_record": "119",
+      "observed_record": "119e00",
+      "channel": "MLII",
+      "reference_channel_index": 0,
+      "observed_channel_index": 0,
+      "units": "mV",
+      "sampling_frequency": 360.0,
+      "sample_count": 650000,
+      "initial_offset_removed_mv": -5.12,
+      "learning_alignment_max_error_mv": 8.881784197001252e-16,
+      "quiet_alignment_max_error_mv": 8.881784197001252e-16,
+      "alignment_tolerance_mv": 0.00505,
+      "annotation_samples_identical": false,
+      "annotation_position_difference_count": 35,
+      "annotation_max_position_difference_samples": 31,
+      "waveform_alignment_verified": true,
+      "nominal_snr_db": 0
+    },
+    {
+      "reference_record": "119",
+      "observed_record": "119e00",
+      "channel": "V1",
+      "reference_channel_index": 1,
+      "observed_channel_index": 1,
+      "units": "mV",
+      "sampling_frequency": 360.0,
+      "sample_count": 650000,
+      "initial_offset_removed_mv": -5.12,
+      "learning_alignment_max_error_mv": 8.881784197001252e-16,
+      "quiet_alignment_max_error_mv": 1.3322676295501878e-15,
+      "alignment_tolerance_mv": 0.00505,
+      "annotation_samples_identical": false,
+      "annotation_position_difference_count": 35,
+      "annotation_max_position_difference_samples": 31,
+      "waveform_alignment_verified": true,
+      "nominal_snr_db": 0
+    },
+    {
+      "reference_record": "119",
+      "observed_record": "119e06",
+      "channel": "MLII",
+      "reference_channel_index": 0,
+      "observed_channel_index": 0,
+      "units": "mV",
+      "sampling_frequency": 360.0,
+      "sample_count": 650000,
+      "initial_offset_removed_mv": -5.12,
+      "learning_alignment_max_error_mv": 8.881784197001252e-16,
+      "quiet_alignment_max_error_mv": 8.881784197001252e-16,
+      "alignment_tolerance_mv": 0.00505,
+      "annotation_samples_identical": false,
+      "annotation_position_difference_count": 35,
+      "annotation_max_position_difference_samples": 31,
+      "waveform_alignment_verified": true,
+      "nominal_snr_db": 6
+    },
+    {
+      "reference_record": "119",
+      "observed_record": "119e06",
+      "channel": "V1",
+      "reference_channel_index": 1,
+      "observed_channel_index": 1,
+      "units": "mV",
+      "sampling_frequency": 360.0,
+      "sample_count": 650000,
+      "initial_offset_removed_mv": -5.12,
+      "learning_alignment_max_error_mv": 8.881784197001252e-16,
+      "quiet_alignment_max_error_mv": 1.1102230246251565e-15,
+      "alignment_tolerance_mv": 0.00505,
+      "annotation_samples_identical": false,
+      "annotation_position_difference_count": 35,
+      "annotation_max_position_difference_samples": 31,
+      "waveform_alignment_verified": true,
+      "nominal_snr_db": 6
+    },
+    {
+      "reference_record": "119",
+      "observed_record": "119e12",
+      "channel": "MLII",
+      "reference_channel_index": 0,
+      "observed_channel_index": 0,
+      "units": "mV",
+      "sampling_frequency": 360.0,
+      "sample_count": 650000,
+      "initial_offset_removed_mv": -5.12,
+      "learning_alignment_max_error_mv": 8.881784197001252e-16,
+      "quiet_alignment_max_error_mv": 9.992007221626409e-16,
+      "alignment_tolerance_mv": 0.00505,
+      "annotation_samples_identical": false,
+      "annotation_position_difference_count": 35,
+      "annotation_max_position_difference_samples": 31,
+      "waveform_alignment_verified": true,
+      "nominal_snr_db": 12
+    },
+    {
+      "reference_record": "119",
+      "observed_record": "119e12",
+      "channel": "V1",
+      "reference_channel_index": 1,
+      "observed_channel_index": 1,
+      "units": "mV",
+      "sampling_frequency": 360.0,
+      "sample_count": 650000,
+      "initial_offset_removed_mv": -5.12,
+      "learning_alignment_max_error_mv": 8.881784197001252e-16,
+      "quiet_alignment_max_error_mv": 1.0269562977782698e-15,
+      "alignment_tolerance_mv": 0.00505,
+      "annotation_samples_identical": false,
+      "annotation_position_difference_count": 35,
+      "annotation_max_position_difference_samples": 31,
+      "waveform_alignment_verified": true,
+      "nominal_snr_db": 12
+    },
+    {
+      "reference_record": "119",
+      "observed_record": "119e18",
+      "channel": "MLII",
+      "reference_channel_index": 0,
+      "observed_channel_index": 0,
+      "units": "mV",
+      "sampling_frequency": 360.0,
+      "sample_count": 650000,
+      "initial_offset_removed_mv": -5.12,
+      "learning_alignment_max_error_mv": 8.881784197001252e-16,
+      "quiet_alignment_max_error_mv": 9.992007221626409e-16,
+      "alignment_tolerance_mv": 0.00505,
+      "annotation_samples_identical": false,
+      "annotation_position_difference_count": 35,
+      "annotation_max_position_difference_samples": 31,
+      "waveform_alignment_verified": true,
+      "nominal_snr_db": 18
+    },
+    {
+      "reference_record": "119",
+      "observed_record": "119e18",
+      "channel": "V1",
+      "reference_channel_index": 1,
+      "observed_channel_index": 1,
+      "units": "mV",
+      "sampling_frequency": 360.0,
+      "sample_count": 650000,
+      "initial_offset_removed_mv": -5.12,
+      "learning_alignment_max_error_mv": 8.881784197001252e-16,
+      "quiet_alignment_max_error_mv": 9.71445146547012e-16,
+      "alignment_tolerance_mv": 0.00505,
+      "annotation_samples_identical": false,
+      "annotation_position_difference_count": 35,
+      "annotation_max_position_difference_samples": 31,
+      "waveform_alignment_verified": true,
+      "nominal_snr_db": 18
+    },
+    {
+      "reference_record": "119",
+      "observed_record": "119e24",
+      "channel": "MLII",
+      "reference_channel_index": 0,
+      "observed_channel_index": 0,
+      "units": "mV",
+      "sampling_frequency": 360.0,
+      "sample_count": 650000,
+      "initial_offset_removed_mv": -5.12,
+      "learning_alignment_max_error_mv": 8.881784197001252e-16,
+      "quiet_alignment_max_error_mv": 8.881784197001252e-16,
+      "alignment_tolerance_mv": 0.00505,
+      "annotation_samples_identical": false,
+      "annotation_position_difference_count": 35,
+      "annotation_max_position_difference_samples": 31,
+      "waveform_alignment_verified": true,
+      "nominal_snr_db": 24
+    },
+    {
+      "reference_record": "119",
+      "observed_record": "119e24",
+      "channel": "V1",
+      "reference_channel_index": 1,
+      "observed_channel_index": 1,
+      "units": "mV",
+      "sampling_frequency": 360.0,
+      "sample_count": 650000,
+      "initial_offset_removed_mv": -5.12,
+      "learning_alignment_max_error_mv": 8.881784197001252e-16,
+      "quiet_alignment_max_error_mv": 1.0269562977782698e-15,
+      "alignment_tolerance_mv": 0.00505,
+      "annotation_samples_identical": false,
+      "annotation_position_difference_count": 35,
+      "annotation_max_position_difference_samples": 31,
+      "waveform_alignment_verified": true,
+      "nominal_snr_db": 24
+    }
+  ],
+  "cache_manifest": [
+    {
+      "file": "mitdb/1.0.0/118.atr",
+      "bytes": 4622,
+      "sha256": "77afd5400648d128223d5029a49c442f5abd65ba997f732489cb8eed39d71551"
+    },
+    {
+      "file": "mitdb/1.0.0/118.dat",
+      "bytes": 1950000,
+      "sha256": "66ea4b70b7d64abd0f49089ae1b8f0f577664c46e5b29ac23b291934e063df15"
+    },
+    {
+      "file": "mitdb/1.0.0/118.hea",
+      "bytes": 167,
+      "sha256": "48a3d0c4e7742ca0e39a2cbb3ea5142a4d41261adbd0bb25651e0fcd9c6aef2b"
+    },
+    {
+      "file": "mitdb/1.0.0/119.atr",
+      "bytes": 4812,
+      "sha256": "fd919c8ea20eed4a22fb37984977f30ce48d382eefd2d90934bf947a88e0fd7b"
+    },
+    {
+      "file": "mitdb/1.0.0/119.dat",
+      "bytes": 1950000,
+      "sha256": "02a286a28e69b441568add915f16a2856b22bab893bf8729ee9654411ed3a5aa"
+    },
+    {
+      "file": "mitdb/1.0.0/119.hea",
+      "bytes": 158,
+      "sha256": "658f01382d7280a06e2f4c06363569d477394a6898c69ee788bb383f6092df63"
+    },
+    {
+      "file": "nstdb/1.0.0/118e00.atr",
+      "bytes": 4622,
+      "sha256": "77afd5400648d128223d5029a49c442f5abd65ba997f732489cb8eed39d71551"
+    },
+    {
+      "file": "nstdb/1.0.0/118e00.dat",
+      "bytes": 2600000,
+      "sha256": "e4174f9def17dff5a3520e14425b70a66b51c596b568bec52c193471f30c64d3"
+    },
+    {
+      "file": "nstdb/1.0.0/118e00.hea",
+      "bytes": 173,
+      "sha256": "9317736e3a91040d35a94e1ccb188ccea59f7f9dd2331b40df52fe9f19a79c45"
+    },
+    {
+      "file": "nstdb/1.0.0/118e06.atr",
+      "bytes": 4622,
+      "sha256": "77afd5400648d128223d5029a49c442f5abd65ba997f732489cb8eed39d71551"
+    },
+    {
+      "file": "nstdb/1.0.0/118e06.dat",
+      "bytes": 1950000,
+      "sha256": "ac6848a54bcdb05a3bf8266cca7970d97f8575334ec6e28bdd88b6d24e568ff1"
+    },
+    {
+      "file": "nstdb/1.0.0/118e06.hea",
+      "bytes": 175,
+      "sha256": "97a7042b0c23d63adab1106f7d47882e915c7c1db6e7ee2519367e3e55cb3b6f"
+    },
+    {
+      "file": "nstdb/1.0.0/118e12.atr",
+      "bytes": 4622,
+      "sha256": "77afd5400648d128223d5029a49c442f5abd65ba997f732489cb8eed39d71551"
+    },
+    {
+      "file": "nstdb/1.0.0/118e12.dat",
+      "bytes": 1950000,
+      "sha256": "7d25e59e68400aa40b435caed153b32f0333f2445f2f21d7409c612c0dc3761c"
+    },
+    {
+      "file": "nstdb/1.0.0/118e12.hea",
+      "bytes": 177,
+      "sha256": "3d4bb4b96d47a7b3900bf2207eefbe9f1e294901dcbddbb470ae190fb7f1b0b4"
+    },
+    {
+      "file": "nstdb/1.0.0/118e18.atr",
+      "bytes": 4622,
+      "sha256": "77afd5400648d128223d5029a49c442f5abd65ba997f732489cb8eed39d71551"
+    },
+    {
+      "file": "nstdb/1.0.0/118e18.dat",
+      "bytes": 1950000,
+      "sha256": "d0e5b78460e1b2fbcd6ca7435fa64b102ce747d3fdc4685f6761f6cf79cac9d8"
+    },
+    {
+      "file": "nstdb/1.0.0/118e18.hea",
+      "bytes": 175,
+      "sha256": "8274159d47e8f4f57dccb0b2de015ff8927a9f6975563e3fb9703903fd5dea71"
+    },
+    {
+      "file": "nstdb/1.0.0/118e24.atr",
+      "bytes": 4622,
+      "sha256": "77afd5400648d128223d5029a49c442f5abd65ba997f732489cb8eed39d71551"
+    },
+    {
+      "file": "nstdb/1.0.0/118e24.dat",
+      "bytes": 1950000,
+      "sha256": "fe313df01e72c7134cc1caee92394d02966569ac4ef6f5cc571a4cd70d94d78c"
+    },
+    {
+      "file": "nstdb/1.0.0/118e24.hea",
+      "bytes": 176,
+      "sha256": "87773e0313f872a4e13ef3fe5a6ff314080fc843baa11d99f8218e5e413d1cee"
+    },
+    {
+      "file": "nstdb/1.0.0/118e_6.atr",
+      "bytes": 4622,
+      "sha256": "77afd5400648d128223d5029a49c442f5abd65ba997f732489cb8eed39d71551"
+    },
+    {
+      "file": "nstdb/1.0.0/118e_6.dat",
+      "bytes": 2600000,
+      "sha256": "6cd17f65bf51bec446cefd3daf6bea9b285d280298fc3abae7c3661a34cb442e"
+    },
+    {
+      "file": "nstdb/1.0.0/118e_6.hea",
+      "bytes": 172,
+      "sha256": "f9c5fb86ecf3a8cd40d2b3f9f4b59d02afea3ea45eba3b448eed492aa1467ab4"
+    },
+    {
+      "file": "nstdb/1.0.0/119e00.atr",
+      "bytes": 4812,
+      "sha256": "5fbac194420ce9b2dd0aaf9e9973e0949c5871a8492574d8a3f02000d19cf28e"
+    },
+    {
+      "file": "nstdb/1.0.0/119e00.dat",
+      "bytes": 2600000,
+      "sha256": "776efbffe8a4f3ec2dc86d4cd0c82c2fc659c911412df4b1581d9dd09430d720"
+    },
+    {
+      "file": "nstdb/1.0.0/119e00.hea",
+      "bytes": 170,
+      "sha256": "e2957931f2e0a356f3c1e7dae1bc24795a4a574f86535c0c16ccdc2e3323f98d"
+    },
+    {
+      "file": "nstdb/1.0.0/119e06.atr",
+      "bytes": 4812,
+      "sha256": "5fbac194420ce9b2dd0aaf9e9973e0949c5871a8492574d8a3f02000d19cf28e"
+    },
+    {
+      "file": "nstdb/1.0.0/119e06.dat",
+      "bytes": 1950000,
+      "sha256": "08866e9afb2dc7e0dbcca61044b3da60d1361983f12a7155d77461a0639f0319"
+    },
+    {
+      "file": "nstdb/1.0.0/119e06.hea",
+      "bytes": 175,
+      "sha256": "91536e9f794ea4a947e05bcea761fff8b4f444be2a11920f36f49d44eff5d30d"
+    },
+    {
+      "file": "nstdb/1.0.0/119e12.atr",
+      "bytes": 4812,
+      "sha256": "5fbac194420ce9b2dd0aaf9e9973e0949c5871a8492574d8a3f02000d19cf28e"
+    },
+    {
+      "file": "nstdb/1.0.0/119e12.dat",
+      "bytes": 1950000,
+      "sha256": "d0aa322b0d5e8ea56d5245ce6660fd9effc6a170b1772c08493438a51c08465c"
+    },
+    {
+      "file": "nstdb/1.0.0/119e12.hea",
+      "bytes": 174,
+      "sha256": "6497aa15b9ee502cf832501a2272a09e74d71afecac322f8fc7ef8b43e9769a0"
+    },
+    {
+      "file": "nstdb/1.0.0/119e18.atr",
+      "bytes": 4812,
+      "sha256": "5fbac194420ce9b2dd0aaf9e9973e0949c5871a8492574d8a3f02000d19cf28e"
+    },
+    {
+      "file": "nstdb/1.0.0/119e18.dat",
+      "bytes": 1950000,
+      "sha256": "0d879b564d94bfbf7f8f57e2fe3adb5e2d9f58210aa22c9e16b68b2e112d8129"
+    },
+    {
+      "file": "nstdb/1.0.0/119e18.hea",
+      "bytes": 175,
+      "sha256": "50607b7b8f60487964832bc2b607d6203cd3e37487b07391be275adc0928b862"
+    },
+    {
+      "file": "nstdb/1.0.0/119e24.atr",
+      "bytes": 4812,
+      "sha256": "5fbac194420ce9b2dd0aaf9e9973e0949c5871a8492574d8a3f02000d19cf28e"
+    },
+    {
+      "file": "nstdb/1.0.0/119e24.dat",
+      "bytes": 1950000,
+      "sha256": "affba7ddda1f1f86b2fb79449e8c79ff9b674a3b480b5ab12139c7c435941acb"
+    },
+    {
+      "file": "nstdb/1.0.0/119e24.hea",
+      "bytes": 175,
+      "sha256": "a9be0c0f0daa1faf46364aaa8d8ffbe6d56ca7dd4572ef810409ceb98e5548fc"
+    },
+    {
+      "file": "nstdb/1.0.0/119e_6.atr",
+      "bytes": 4812,
+      "sha256": "5fbac194420ce9b2dd0aaf9e9973e0949c5871a8492574d8a3f02000d19cf28e"
+    },
+    {
+      "file": "nstdb/1.0.0/119e_6.dat",
+      "bytes": 2600000,
+      "sha256": "e01f43c58c57d15519707b60e5d5d59e115d85894c8418c9054758bb21dc399b"
+    },
+    {
+      "file": "nstdb/1.0.0/119e_6.hea",
+      "bytes": 171,
+      "sha256": "15e07dc4bbc56920d4584e5fb338f816e492774be6d4c71e82c6938c3aa331c2"
+    }
+  ],
+  "configuration": {
+    "records": [
+      "118",
+      "119"
+    ],
+    "nominal_snr_db": [
+      -6,
+      0,
+      6,
+      12,
+      18,
+      24
+    ],
+    "channels": [
+      "MLII",
+      "V1"
+    ],
+    "orders": [
+      2,
+      4,
+      6
+    ],
+    "highpass_hz": 0.5,
+    "lowpass_hz": 40,
+    "notch_default": null,
+    "mains_experiment": true,
+    "mains_frequency_hz": 50,
+    "mains_peak_amplitude_mv": 0.1
+  },
+  "methodology": {
+    "intervals": "[0,300) s learning; [300,420) noisy; alternate 120 s; keep last partial interval.",
+    "alignment": "No shift/resampling/gain fit. Audit annotation differences, verify quiet waveform shape; remove initial fixed NST header offset.",
+    "filtering": "Filter full records before interval selection; no transition or boundary samples excluded.",
+    "metrics": "Absolute original-reference metrics plus secondary separately mean-centered interval/pooled metrics; no filtered target.",
+    "pooling": "Recompute using concatenated samples of each interval type, rather than averaging dB.",
+    "timing": "Full-record validation/copy/filter wall seconds, repeated in interval rows; do not sum repeated timings.",
+    "nonfinite": "JSON null / CSV blank for infinity or undefined metrics (including perfect-match input SNR).",
+    "mains": "Optional controlled sinusoid with and without notch; not evidence of intrinsic dataset mains contamination.",
+    "waveform_figures": "Order 4 no notch, 330\u2013340 s; plotted relative time 0\u201310 s. PSD uses 300\u2013420 s."
+  },
+  "limitations": [
+    "Only two underlying ECG reference recordings; variants/channels/intervals are not independent patients.",
+    "Preconstructed NST records primarily contain electrode-motion contamination, not separate pure bw/ma experiments.",
+    "Nominal NST SNR uses QRS/noise calibration, unlike these whole-sample reference metrics.",
+    "Noise-free means no added fluctuating electrode noise; retained offsets and real ECG artifacts remain.",
+    "Research rhythm-analysis prototype; no general clinical validation or cardiovascular risk prediction."
+  ],
+  "rows": {
+    "measurements": 1224,
+    "reference_distortion": 204,
+    "mains_experiment": 816
+  }
+}

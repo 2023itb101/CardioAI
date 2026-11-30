@@ -106,4 +106,61 @@ These defaults are configurable engineering heuristics. Sparse normal QRS comple
 
 ## Scope and scientific limits
 
-The default 0.5–40 Hz passband is for rhythm analysis. It can distort ST segments, slow morphology and high-frequency details; neither clinical diagnostic fidelity nor future cardiovascular risk prediction is established. Synthetic tests establish numerical behavior, not performance on patients. MIT-BIH Arrhythmia and Noise Stress Test validation remains a later milestone, with locally cached data and patient-level separation before any learned model evaluation. Sensor specifications, sampling accuracy, ADC limits and units are unconfirmed. No later milestone algorithms are implemented here.
+The default 0.5–40 Hz passband is for rhythm analysis. It can distort ST segments, slow morphology and high-frequency details; neither clinical diagnostic fidelity nor future cardiovascular risk prediction is established. Synthetic tests establish numerical behavior, not performance on patients. Milestone 2 below adds limited paired real-record validation, with locally cached data and patient-level separation required before any learned model evaluation. Sensor specifications, sampling accuracy, ADC limits and units are unconfirmed. No R-peak detection or learned algorithms are implemented here.
+
+## Milestone 2: paired-record methodology
+
+The benchmark uses references 118/119 and six variants each at nominal SNRs −6, 0, 6, 12, 18 and 24 dB from the [Noise Stress Test Database](https://physionet.org/content/nstdb/1.0.0/). The preconstructed variants use electrode-motion noise, which overlaps ECG frequencies and can resemble cardiac morphology. Simple frequency filters cannot reliably separate all such contamination from the underlying ECG. This experiment does not separately validate pure baseline-wander or muscle-artifact recordings.
+
+The documented schedule has a noise-free learning interval `[0,300)` seconds and noisy intervals `[300+240k,420+240k)` for integers `k >= 0`, separated by noise-free intervals. At 360 Hz, convert boundaries to sample indices by multiplication. Intervals are half-open; each sample belongs to exactly one interval. The record is 650000 samples (about 1805.556 seconds), so the last noisy interval `[1740,1805.556)` is partial. There are seven noisy intervals, six later noise-free intervals and one learning interval.
+
+Process the complete recording first, then select evaluation samples. Filtering separately cropped windows would create artificial boundaries inside the record. This benchmark includes the actual recording boundaries and noise-switching transitions; it makes no claim to eliminate all transient error. Pooled metrics concatenate already-filtered samples of one interval type and then calculate the metric. Do not calculate an arithmetic mean of segment SNRs in dB, or treat disconnected intervals as a continuous input to filtering/PSD. Example PSDs use one continuous noisy interval.
+
+### Units, calibration and alignment
+
+WFDB converts ADC values using `physical = (digital - baseline) / adc_gain`. ADC gain units here are counts/mV. Both files must identify the requested lead by name, use 360 Hz and mV, and contain 650000 samples. The loader checks the digital checksum modulo 65536, accepting equivalent signed/unsigned representations, and checks each first sample against the header. SHA-256 hashes provide exact cached-file provenance.
+
+Actual initial noise-free physical differences equal approximately −5.12 mV. Define `b0 = median(observed-reference)` on the first five minutes and `observed_aligned = observed-b0`. Verify that `max(abs(observed-reference-b0))` is within one ADC step before accepting this calibration. The code removes only this fixed initial offset from the full observed recording; it never modifies the reference, fits a gain, chooses a lag or rescales to nominal SNR. Later noise-free intervals are checked for reference waveform agreement up to a constant offset, but those offsets are **not** removed from the primary metric.
+
+The [NST generator](https://physionet.org/physiotools/wag/nst-1.htm) can retain offsets when noise gain changes to preserve continuity. Thus a protocol-labelled noise-free interval does not necessarily match the original reference's DC level. “Reference” also does not mean an intrinsically artifact-free physiological recording.
+
+Annotation equality is audited independently. Record 119 has 35 position differences, maximum 31 samples, between current MIT-BIH and NST annotation files; labels and counts agree. This is consistent with [PhysioNet's history of corrected 119 annotations](https://archive.physionet.org/cd-updates/), though the benchmark does not infer the cause of every individual edit. No waveform shift is applied. Sample alignment is established by matching the initial and subsequent quiet waveforms. Annotations are not used for beat detection or interval selection.
+
+### Metrics and nominal SNR
+
+The primary metrics reuse the Milestone 1 equations on the original reference `r`, aligned observed `x` and filtered output `y`:
+
+```text
+SNR_in = 10 log10(sum(r²) / sum((x-r)²))
+SNR_out = 10 log10(sum(r²) / sum((y-r)²))
+improvement = SNR_out - SNR_in
+RMSE_out = sqrt(mean((y-r)²)).
+```
+
+These absolute metrics include baseline mismatch. Negative improvement is a valid result: the output's squared error exceeds the input's. The 0.5 Hz high-pass removes baseline present in the original ECG, while the reference remains unfiltered, so waveform error can increase even as the plot looks cleaner. Pearson correlation ignores constant offsets and complements, rather than replaces, RMSE/SNR.
+
+Secondary `centered_` metrics use `r-mean(r)`, `x-mean(x)` and `y-mean(y)` within the evaluated interval or pooled sample set. They help distinguish constant baseline errors from varying waveform errors. Pooled centering uses one mean over the pooled samples, so different offsets between quiet intervals remain in the pooled error. Centering does not remove baseline wander or electrode artifact and must not be presented as identical to the absolute metric.
+
+The dataset's nominal SNR is not the same calculation. NST estimates signal power using QRS amplitude and noise power using robust measurements of short noise chunks. Its scale depends on the source ECG/noise pair. Therefore measured input SNR need not equal the record's nominal label, and noise-free intervals should not be assigned that nominal SNR as their measured value. The nominal level remains a condition label in exported rows.
+
+### Filter order and controls
+
+Order 2/4/6 refers to each single-pass high-pass/low-pass stage. With order `N` per stage, the cascade has order `2N`, forward-backward effective order `4N` without a notch. Changing order changes transition roll-off and the complete waveform response. All comparisons retain 0.5/40 Hz cutoffs and identical evaluation samples; no order is selected using a hidden favourable subset. The adapter changes only the SOS coefficients and padding requirement while inheriting filtering, timing, validation and PSD from the working engine.
+
+Each original reference is also filtered with every order under the same interval schedule. This control records distortion rather than assuming the filtered reference is ground truth. Exact reference-versus-itself input SNR is infinite; exports represent it as null/blank, with input RMSE zero. Undefined correlation is also null. Time measures validation, copying and full-record filtering, excluding downloads, metrics and plots. Timings are repeated across interval rows and should be counted only once per processing operation.
+
+Primary comparisons keep notch disabled. A separate controlled experiment adds `A sin(2π f0 t)` with default `A=0.1 mV` peak and `f0=50 Hz`, then compares order 4 with/without the matching notch. The known contamination is present in that experiment even if the native dataset has no narrow mains peak. These results do not establish that a notch is appropriate for every recording. DC sensor power cannot prevent environmental mains coupling; inspect actual acquisition/PSD evidence before deciding to enable a notch.
+
+### What this experiment can establish
+
+The exported values test numerical filtration on these specific paired recordings and intervals. Two underlying ECG records cannot establish population-level clinical performance. Variants, leads and intervals are correlated observations. Future patient-based splits must keep all derivatives together, and broader validation needs more patients, artifact types and acquisition systems. No ECG abnormality classifier, future cardiovascular risk predictor, R-peak detector or machine learning component is included.
+
+### Actual findings from the executed benchmark
+
+On 2026-11-30, orders 2/4/6 each worsened absolute SNR in **9 of 24** pooled noisy cases. Their improvement ranges were respectively **−16.638 to +12.570**, **−16.577 to +12.385**, and **−16.533 to +12.374 dB**. Higher order did not yield a consistent improvement. Order 4 improved SNR in all nominal −6/0/6 dB cases, had mixed results at 12 dB, and worsened it in every 18/24 dB case. Even mean-centered order-4 improvement ranged from **−11.348 to +9.992 dB**; electrode-motion contamination cannot be solved simply by discarding baseline offset.
+
+Order-4 clean-reference RMSE over samples belonging to the noisy schedule was **0.876642 mV** (118 MLII), **0.547276 mV** (118 V1), **0.867321 mV** (119 MLII), and **0.585363 mV** (119 V1). The corresponding centered RMSE values were **0.134407**, **0.197795**, **0.155138**, and **0.237101 mV**. This difference quantifies the contribution of mean baseline removal, while residual centered error shows changes beyond a constant shift. These reference controls contain no added electrode-motion noise.
+
+The added-50-Hz experiment found a notch output-SNR benefit of only **0.000233–0.028301 dB** relative to the same order-4 filter without notch. That small result is consistent with attenuation already provided by the 40 Hz low-pass; it is not a reason to enable notch by default. All measurements are saved, including later quiet-interval failures: order 4 worsened absolute SNR in **10 of 24** pooled later-noise-free cases.
+
+After fixed-offset calibration, initial learning-interval residuals are near floating-point roundoff, so their input SNRs can be around 300 dB instead of mathematically infinite. The resulting huge negative SNR changes reflect a near-zero denominator and reference distortion, not a physically meaningful 300 dB loss of recording quality. Use RMSE and the clean-reference controls to interpret these intervals. This numerical special case does not affect the noisy-case ranges above. The final suite passed **88 tests**; this establishes the tested numerical behavior, not clinical accuracy.

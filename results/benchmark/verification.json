@@ -1,0 +1,12 @@
+{
+  "csv_json_rows_verified": {
+    "measurements": 1224,
+    "reference_distortion": 204,
+    "mains_experiment": 816
+  },
+  "cache_hashes_verified": 42,
+  "independently_recomputed_pooled_noisy_cases": 72,
+  "decoded_pngs": 51,
+  "pooled_noisy_samples_per_record": 282800,
+  "all_checks_passed": true
+}

@@ -1,0 +1,11 @@
+{
+  "metric_csv_json_rows_verified": 872,
+  "noise_summary_csv_json_rows_verified": 12,
+  "rerun_detection_and_segmentation_cases": 56,
+  "independent_bipartite_matching_count_checks": 56,
+  "original_signal_windows_verified": 122941,
+  "rr_rows_verified": 122885,
+  "source_hashes_verified": 42,
+  "decoded_pngs": 88,
+  "all_checks_passed": true
+}

@@ -178,4 +178,102 @@ Verification matched every exported CSV cell to its JSON counterpart, checked al
 - 0.5–40 Hz is a rhythm-analysis bandwidth; baseline/morphology distortion and residual in-band artifact remain. Offline zero-phase processing still requires future samples and has boundary/transition effects.
 - Pure baseline-wander/muscle-noise experiments, broader patient coverage, bandwidth sensitivity, repeated performance timings and hardware validation remain pending. ADC specifications, anti-aliasing and actual environmental interference are still unconfirmed.
 - Keep all derivatives of each reference/patient together for future evaluation splits. Do not treat six variants as six independent subjects.
-- R-peak detection, segmentation, features, EDA, classification and dashboard remain later work. Semester 2 agentic AI, explainability, reinforcement learning and personalized cardiovascular risk prediction remain unimplemented.
+- Milestone 3 below completes initial R-peak detection and fixed-window segmentation. Features, EDA, classification and dashboard remain later work. Semester 2 agentic AI, explainability, reinforcement learning and personalized cardiovascular risk prediction remain unimplemented.
+
+## Milestone 3 — R-peak detection and heartbeat segmentation
+
+Implemented and executed on **2026-11-30** with the existing **Python 3.14.4**, **NeuroKit2 0.3.0**, **WFDB 5.10.0**, NumPy 2.5.5 and SciPy 1.18.1 environment. Milestone 1/2 source modules were **not modified**. No dependencies were installed and no recordings were downloaded for this milestone.
+
+### Completed
+
+- Added `src/rpeak_detection.py`, `src/segmentation.py`, `benchmark_rpeaks.py`, `tests/test_rpeak_detection.py` and `tests/test_segmentation.py`.
+- Reused the existing filter engine, dataset loader, finite-sample validation, NST interval definitions and CSV/JSON export utility.
+- Implemented the documented NeuroKit `ecg_peaks(method="neurokit", correct_artifacts=False)` method with its installed defaults. No NeuroKit cleaning, artifact correction, polarity adaptation or test-record parameter tuning occurs.
+- Made preprocessing explicit: direct raw detection by default; `filter_raw=True` requests one existing-engine pass for raw input; explicitly filtered input cannot request a second preprocessing pass. Benchmark raw/filtered branches perform zero/one engine passes respectively.
+- Returned sorted unique original-grid peak indices, RR in seconds/ms, average heart rate `60/mean(RR seconds)`, status and measured processing time. Empty/one-peak detections have empty RR and undefined (`None`) rate. Invalid ECG raises clear errors; constant/short valid signals return safe detection statuses.
+- Implemented copied heartbeat windows with configurable 200 ms pre / 400 ms post defaults, explicit half-up sample rounding, retained original peak/start/stop samples and skipped-boundary counts. At 360 Hz windows have **216 samples**, with the peak at column **72**.
+- Added WFDB expert annotation selection retaining only the 19 documented beat symbols. Actual reference 118: **2278 beats** (`R=2166`, `A=96`, `V=16`), excluding 23 non-beats. Reference 119: **1987 beats** (`N=1543`, `V=444`), excluding 107 non-beats.
+- Used current MIT-BIH expert beat positions consistently for both references and NST variants. The loader's known 119 annotation differences (35 positions, maximum 31 samples) remain in metadata; no samples are relocated to improve scores.
+- Added inclusive **150 ms** default one-to-one chronological matching, TP/FP/FN, precision/recall/F1 and signed/absolute/RMSE/percentile timing errors. Matching maximizes count without minimizing timing error.
+- Detected and matched full recordings first. Stratified NST matches by the documented intervals: matched TP/FN use the expert time; unmatched FP uses the detection time. No artificial rematching at interval boundaries. RR/rate use consecutive full-record detections.
+- Evaluated **56 runs**: 14 cached recordings × MLII/V1 × raw/filtered. Reference controls use full-record metrics; NST reports full, individual intervals and pooled interval types.
+- Saved metrics, detection indices, segment centers, all RR intervals, fixed-window peak overlays, individual heartbeat plots, RR plots and noise-level performance figures. Updated README and STUDY_GUIDE with formulas, selection criteria, algorithm explanation and limitations.
+
+### Actual commands and automated results
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -u benchmark_rpeaks.py
+```
+
+First full suite: **140 passed in 9.54 seconds**, exit code 0. Added a test ensuring descriptive summaries preserve negative F1 changes and pool event counts, then reran the complete suite: **141 passed in 9.51 seconds**, exit code 0. No failures occurred in these Milestone 3 test runs. The final total includes all **88** existing tests and **53** new cases; the existing real-cache integration check ran without skipping.
+
+New tests cover reproducible valid synthetic ECG at 100/250/360 Hz, invalid frequencies/samples, flat/short input, no/one-peak detection, sorted unique results, input preservation, explicit one-pass preprocessing, RR formulas, average-rate convention, inclusive tolerance, duplicate-event rejection, one-to-one TP/FP/FN/timing calculations, empty matching, optimal match cardinality against a separate dynamic program, valid-beat annotation selection, boundary-crossing stratification, negative-result summaries, sample-duration conversion, custom/half-up windows, exact original-slice alignment, incomplete boundaries, empty segments, invalid locations and overlapping windows.
+
+The full offline benchmark completed twice successfully, with identical event counts and scores. The second run generated the final summaries and artifacts listed below. No thresholds, detector settings, cutoffs, tolerance or windows were changed in response to performance results. Timing varied between runs as expected.
+
+### Actual experimental findings
+
+The following micro scores sum TP/FP/FN over the **two references and both leads**, using only protocol-labelled noisy intervals, then calculate precision/recall/F1. These four lead observations are correlated, not four independent patients. Each row uses **3712 expert beats** across the pooled noisy portions.
+
+| Nominal SNR (dB) | Input | TP | FP | FN | Precision | Recall | F1 |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| −6 | Raw | 1565 | 1924 | 2147 | 0.448553 | 0.421606 | 0.434662 |
+| −6 | Filtered | 2008 | 2136 | 1704 | 0.484556 | 0.540948 | 0.511202 |
+| 0 | Raw | 2874 | 1354 | 838 | 0.679754 | 0.774246 | 0.723929 |
+| 0 | Filtered | 3037 | 1513 | 675 | 0.667473 | 0.818157 | 0.735173 |
+| 6 | Raw | 3551 | 695 | 161 | 0.836317 | 0.956627 | 0.892435 |
+| 6 | Filtered | 3522 | 820 | 190 | 0.811147 | 0.948815 | 0.874596 |
+| 12 | Raw | 3683 | 291 | 29 | 0.926774 | 0.992188 | 0.958366 |
+| 12 | Filtered | 3674 | 339 | 38 | 0.915525 | 0.989763 | 0.951197 |
+| 18 | Raw | 3711 | 83 | 1 | 0.978123 | 0.999731 | 0.988809 |
+| 18 | Filtered | 3712 | 103 | 0 | 0.973001 | 1.000000 | 0.986316 |
+| 24 | Raw | 3712 | 18 | 0 | 0.995174 | 1.000000 | 0.997581 |
+| 24 | Filtered | 3712 | 26 | 0 | 0.993044 | 1.000000 | 0.996510 |
+
+Across the **24** individual reference/lead/noise cases, filtered F1 **improved in 9, tied in 1 and worsened in 14**. Changes ranged **−0.026662 to +0.165940**. The largest decrease was 119e06/V1 (**0.944536 raw → 0.917874 filtered**). All four +6 dB cases worsened. The aggregated precision at 0 dB also worsened despite improved recall/F1. These negative findings are retained; no claim that filtration always improves detection is made.
+
+Original-reference full-record controls:
+
+| Reference / lead | Input | TP / FP / FN | F1 | Matched MAE (ms) |
+| --- | --- | --- | ---: | ---: |
+| 118 / MLII | Raw | 2276 / 1 / 2 | 0.999341 | 4.678041 |
+| 118 / MLII | Filtered | 2277 / 1 / 1 | 0.999561 | 3.665886 |
+| 118 / V1 | Raw | 2274 / 4 / 4 | 0.998244 | 12.437702 |
+| 118 / V1 | Filtered | 2276 / 4 / 2 | 0.998684 | 12.861258 |
+| 119 / MLII | Raw | 1987 / 0 / 0 | 1.000000 | 1.909635 |
+| 119 / MLII | Filtered | 1987 / 0 / 0 | 1.000000 | 1.817368 |
+| 119 / V1 | Raw | 1987 / 0 / 0 | 1.000000 | 23.102947 |
+| 119 / V1 | Filtered | 1987 / 0 / 0 | 1.000000 | 23.382542 |
+
+Perfect 119 event counts apply only to this method/recording/tolerance; the larger V1 timing error shows why F1=1 does not establish exact localization. Filtered reference average heart rates were **75.739521 bpm** (118 MLII), **75.805930 bpm** (118 V1), and **66.049249 bpm** (both 119 leads), using the stated detected-RR formula. These are uncorrected research outputs, not clinical measurements.
+
+There were **122941 detections**, **122941 complete segments**, **0 actual boundary skips**, and **122885 consecutive RR intervals** across all runs. Zero observed skips does not demonstrate boundary handling by itself; dedicated boundary tests verify it. Full-record detection time in the final run ranged **0.043408–0.078534 seconds**, including validation/copy and detection but excluding the separately measured prior filtration, plotting, matching and I/O. Do not sum repeated full-record timings across interval rows.
+
+### Generated artifacts and verification
+
+In `results/rpeaks/`:
+
+- `metrics.csv` / `metrics.json`: **872 rows** (8 reference-control rows plus 48 NST runs × 18 full/interval/pooled rows).
+- `noise_summary.csv` / `noise_summary.json`: **12** micro-count summary rows; `summary.json`: summaries and all 24 paired F1 changes.
+- `detections.json`: **56 runs**, including all detected indices, retained segmentation centers, rates and counts.
+- `rr_intervals.csv`: **122885 rows**, with original first/second peak samples and RR seconds/ms.
+- `metadata.json`: fixed settings, method, annotation/alignment audits, file hashes and limitations.
+- `precision_comparison.png`, `recall_comparison.png`, `f1_score_comparison.png`, `reference_performance.png`.
+- `examples/<record>_<lead>/ecg_peaks.png`, `rr_intervals.png`, `heartbeat_segments.png`: **84** example PNGs, plus four summary figures = **88 PNGs**.
+- `verification.json`: actual independent artifact checks.
+
+Verification passed for every exported metric/summary CSV cell against JSON (**872 + 12 rows**), all **56** repeated detections, all **122941** heartbeat slices against original sample windows and all **122885** RR rows. An independent SciPy sparse bipartite maximum matcher confirmed full-record TP cardinality in all **56** runs. Full-record, interval and pooled TP/FP/FN totals agree; independently constructed noisy-interval masks agree with the saved stratification. All **42** source-file hashes matched and all **88** PNGs decoded. Saved summaries matched recomputation. The F1 comparison, 119e_6/V1 peak overlay and 118/MLII segmented-heartbeat figures were visually inspected. `git diff --check` passed with only standard LF/CRLF notices; diffs confirmed that the existing source modules were unchanged.
+
+Waveform displays use fixed 30–40 s reference and 330–340 s NST views. Heartbeat figures show the first three complete detections per variant independently; for NST these are in the learning interval and do not illustrate noisy-period morphology. RR figures show the complete uncorrected detected sequence. All locations retain the original sample grid. Raw ECG arrays were never printed into AI context.
+
+### Limitations and pending tasks
+
+- Only **two underlying reference ECGs**, repeated leads/noise variants and primarily electrode-motion contamination; no independent patient-level or general clinical validation.
+- Direct raw detection intentionally bypasses recommended cleaning. The filtered branch uses a fixed rhythm-analysis passband and may introduce morphology changes or worsen detections.
+- Positive local maxima and the fixed 300 ms spacing can fail for inverted/biphasic/atypical or closely spaced beats. No post-result polarity/threshold tuning was performed.
+- Expert fiducial positions need not coincide with the same local maximum on both leads. A 150 ms tolerance can conceal timing errors; timing summaries include matched events only.
+- RR/rate and windows inherit missed/extra detections and ectopic beats. Windows may overlap or capture partial/adjacent cycles; segmentation does not classify beats or establish physiological boundaries.
+- Invalid empty ECG is rejected; an empty detected-peak list is valid. Undefined rates/timing use null/blank, while zero-denominator precision/recall/F1 use zero by documented convention.
+- Keep all derivatives of a reference/patient together in any future split. Broader records, artifact types and independent validation remain pending.
+- No feature extraction, HRV analysis, dataset classification pipeline or machine learning was implemented. EDA, later baseline classification/evaluation and dashboard remain future milestones; Semester 2 scope remains unimplemented.

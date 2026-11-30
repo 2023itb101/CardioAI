@@ -106,7 +106,7 @@ These defaults are configurable engineering heuristics. Sparse normal QRS comple
 
 ## Scope and scientific limits
 
-The default 0.5–40 Hz passband is for rhythm analysis. It can distort ST segments, slow morphology and high-frequency details; neither clinical diagnostic fidelity nor future cardiovascular risk prediction is established. Synthetic tests establish numerical behavior, not performance on patients. Milestone 2 below adds limited paired real-record validation, with locally cached data and patient-level separation required before any learned model evaluation. Sensor specifications, sampling accuracy, ADC limits and units are unconfirmed. No R-peak detection or learned algorithms are implemented here.
+The default 0.5–40 Hz passband is for rhythm analysis. It can distort ST segments, slow morphology and high-frequency details; neither clinical diagnostic fidelity nor future cardiovascular risk prediction is established. Synthetic tests establish numerical behavior, not performance on patients. Milestone 2 below adds limited paired real-record validation, with locally cached data and patient-level separation required before any learned model evaluation. Sensor specifications, sampling accuracy, ADC limits and units are unconfirmed. Milestone 3 below adds detection and segmentation; learned algorithms remain unimplemented.
 
 ## Milestone 2: paired-record methodology
 
@@ -153,7 +153,7 @@ Primary comparisons keep notch disabled. A separate controlled experiment adds `
 
 ### What this experiment can establish
 
-The exported values test numerical filtration on these specific paired recordings and intervals. Two underlying ECG records cannot establish population-level clinical performance. Variants, leads and intervals are correlated observations. Future patient-based splits must keep all derivatives together, and broader validation needs more patients, artifact types and acquisition systems. No ECG abnormality classifier, future cardiovascular risk predictor, R-peak detector or machine learning component is included.
+The exported values test numerical filtration on these specific paired recordings and intervals. Two underlying ECG records cannot establish population-level clinical performance. Variants, leads and intervals are correlated observations. Future patient-based splits must keep all derivatives together, and broader validation needs more patients, artifact types and acquisition systems. The filtration benchmark does not implement detection, classification or risk prediction; Milestone 3 adds a separate detection benchmark below.
 
 ### Actual findings from the executed benchmark
 
@@ -164,3 +164,98 @@ Order-4 clean-reference RMSE over samples belonging to the noisy schedule was **
 The added-50-Hz experiment found a notch output-SNR benefit of only **0.000233–0.028301 dB** relative to the same order-4 filter without notch. That small result is consistent with attenuation already provided by the 40 Hz low-pass; it is not a reason to enable notch by default. All measurements are saved, including later quiet-interval failures: order 4 worsened absolute SNR in **10 of 24** pooled later-noise-free cases.
 
 After fixed-offset calibration, initial learning-interval residuals are near floating-point roundoff, so their input SNRs can be around 300 dB instead of mathematically infinite. The resulting huge negative SNR changes reflect a near-zero denominator and reference distortion, not a physically meaningful 300 dB loss of recording quality. Use RMSE and the clean-reference controls to interpret these intervals. This numerical special case does not affect the noisy-case ranges above. The final suite passed **88 tests**; this establishes the tested numerical behavior, not clinical accuracy.
+
+## Milestone 3: R-peak detection and heartbeat segmentation
+
+### Detection algorithm and explicit preprocessing
+
+The documented [NeuroKit ECG peak API](https://neuropsychology.github.io/NeuroKit/functions/ecg.html#ecg-peaks) is called with `method="neurokit"` and `correct_artifacts=False`. Installed NeuroKit2 0.3.0 was inspected to verify that `ecg_peaks` does not clean the supplied ECG. We do not use `ecg_process`, `ecg_clean`, artifact correction, automatic inversion or morphology-specific parameter changes.
+
+The [method implementation](https://neuropsychology.github.io/NeuroKit/_modules/neurokit2/ecg/ecg_findpeaks.html) takes the ECG gradient's absolute value, smooths it over 100 ms, and compares it with 1.5 times a 750 ms moving average. Above-threshold regions are QRS candidates. Candidates shorter than 0.4 times the mean candidate duration are rejected. The most prominent positive local maximum in each accepted region is selected, subject to a 300 ms minimum spacing. All these installed defaults are retained.
+
+Conceptually, with `MA` denoting a boxcar moving average:
+
+```text
+g[n] = abs(gradient(x)[n])
+s[n] = MA_100ms(g)[n]
+threshold[n] = 1.5 * MA_750ms(s)[n]
+candidate[n] = s[n] > threshold[n].
+```
+
+Gradient smoothing is part of peak detection. It does not imply an extra pass through the ECG filtration engine. The wrapper either detects the supplied signal directly or, only when explicitly requested for raw data, applies the existing filter once. Passing `input_kind="filtered", filter_raw=True` is rejected. The benchmark compares direct raw detection against one complete-record application of the default 0.5–40 Hz engine followed by detection. The raw branch deliberately tests the method without its normally recommended cleaned input.
+
+No-detection and single-detection results are valid outcomes, not exceptions. Invalid empty ECG arrays, non-finite samples or unsupported shapes raise `ValueError`. Very short valid arrays return `insufficient_samples` without calling the detector; constant signals return no peaks. A nonzero rounded 100 ms smoothing length is required. Returned locations are sorted unique integer samples on the original grid, with no delay correction or index relocation.
+
+Positive-maximum selection can fail for inverted/biphasic morphology or select a different fiducial than the expert. Electrode motion can resemble QRS activity. The 300 ms spacing can suppress closely spaced beats (roughly a 200 bpm limit), and fixed thresholds need not work across every rhythm. These are limitations, not reasons to tune this benchmark after observing its errors.
+
+### RR and average heart rate
+
+For sorted unique peak samples `p[0], ..., p[K-1]` and sampling frequency `fs`:
+
+```text
+RR_seconds[i] = (p[i+1] - p[i]) / fs
+RR_milliseconds[i] = 1000 * RR_seconds[i]
+average_HR_bpm = 60 / mean(RR_seconds)
+               = 60 * fs * (K-1) / (p[K-1] - p[0]), for K >= 2.
+```
+
+For RR intervals 1.0 and 0.5 seconds, this average is 80 bpm, not the 90 bpm obtained by averaging instantaneous rates 60 and 120. With fewer than two peaks, RR arrays are empty and heart rate is `None`. No artificial rate is returned. Consecutive full-record detections are used; no rate is calculated across concatenated separated noise intervals. There is no ectopic removal, missed-beat correction, interpolation or HRV analysis. Detector errors propagate into these quantities.
+
+### Fixed windows and sample alignment
+
+Given durations `Tpre` and `Tpost` in milliseconds:
+
+```text
+pre = floor(Tpre * fs / 1000 + 0.5)
+post = floor(Tpost * fs / 1000 + 0.5)
+heartbeat_i = ECG[p[i]-pre : p[i]+post]
+relative_time[j] = (j-pre) / fs, 0 <= j < pre+post.
+```
+
+Half-up rounding is explicit, avoiding ambiguity in half-sample cases. Both durations must be positive and round to at least one sample. Defaults 200/400 ms at 360 Hz give `pre=72`, `post=144`, width 216 and peak column 72. The right endpoint is excluded. A window is complete only if `p[i]-pre >= 0` and `p[i]+post <= recording_length`. Skip other windows and report their count; return a correctly shaped `(0, width)` array if none remain.
+
+Each returned row is a copy of its original slice, with original peak, start and exclusive stop indices retained. No padding, amplitude normalization, alignment shifting or time warping occurs. Adjacent windows may overlap. A fixed 600 ms excerpt can contain part of another beat or omit part of the current cycle; it is not a physiological boundary detector. The raw/filtered heartbeat figures independently show the first three complete detections, which need not represent the same expert beats and lie in the initial noise-free learning period for NST.
+
+### Expert annotation selection
+
+Only standard beat events in the [PhysioNet annotation table](https://physionet.org/static/lightwave/doc/annotations.html) are retained: `N L R B A a J S V r F e j n E / f Q ?`. This includes normal, bundle-branch, supraventricular, ventricular, escape, fusion, paced and unclassified/learning beat events. Non-beat rhythm, artifact, waveform and pacemaker-spike markers are excluded, including `+`, `~`, `|`, `^`, flutter markers and nonconducted P waves. This is event selection, not beat-type classification. All retained beats are evaluated, including ectopic beats; no normal-only subset is selected.
+
+The actual reference selection is 2278 beats for 118 (`R=2166, A=96, V=16`) and 1987 for 119 (`N=1543, V=444`). Respectively 23 and 107 non-beat annotations are excluded. Local WFDB reads supply these events. For paired comparisons, use the current MIT-BIH `atr` file consistently for both original and NST ECG, since the latter retain older 119 positions. The loader's annotation-position differences remain in metadata; no waveform or annotation is shifted to improve scores. Expert beat fiducials need not coincide with an identical positive maximum in every lead.
+
+### One-to-one temporal matching
+
+With tolerance `tau` milliseconds, a detection `d` and expert sample `r` are eligible when
+
+```text
+abs(d-r) * 1000 / fs <= tau.
+```
+
+The default 150 ms equals 54 samples at 360 Hz, inclusive. Tolerance is configurable and positive. Sort both event lists; reject duplicate input events for evaluation. At each step, match the earliest feasible pair; otherwise discard whichever event is too early to match any remaining opposite event. Each detection and expert event is used at most once. This chronological greedy rule maximizes match count for a fixed tolerance, but is not nearest-neighbour matching and does not minimize total timing error. Tests compare its match count with an independent dynamic-programming optimum.
+
+Detection and matching operate on full recordings. For NST interval reports, matched pairs and missed references follow the expert sample location; unmatched detections follow their own sample location. Thus a matched detection just across an interval boundary stays with its expert anchor and is not counted again. Interval TP/FP/FN totals and the three pooled-type totals each reproduce the full-record counts. The noisy/quiet protocol is reused from Milestone 2 without adjusting it to observed performance. Reference controls are reported over their full recording only.
+
+### Performance and localization formulas
+
+```text
+TP = number of matched pairs
+FP = number of unmatched detections
+FN = number of unmatched expert beats
+precision = TP / (TP+FP)
+recall = TP / (TP+FN)
+F1 = 2*TP / (2*TP+FP+FN)
+error_ms[i] = (detected_sample[i] - expert_sample[i]) * 1000 / fs
+MAE_ms = mean(abs(error_ms))
+timing_RMSE_ms = sqrt(mean(error_ms²)).
+```
+
+Zero denominators give precision/recall/F1 zero by explicit convention. Timing statistics are undefined with no matched pairs and exported as JSON null/CSV blank. Mean signed, median absolute and 95th-percentile absolute errors are also saved. Positive signed error means a late detection. There is no natural point-event true-negative count, so sample-based specificity/accuracy is not reported. Timing describes matched events only; it can look good while recall is poor. The permissive 150 ms tolerance may conceal substantial localization error.
+
+The summary across the two references and both leads sums TP/FP/FN before computing precision/recall/F1 (micro pooling); it does not average F1 values. Leads and noise variants are correlated repeats, so these pooled scores are descriptive counts, not estimates from four independent patients.
+
+### Actual findings and interpretation
+
+With fixed detector defaults and no test-record-specific tuning, noisy-interval micro F1 changed from raw to filtered as follows: **−6 dB: 0.434662 → 0.511202; 0 dB: 0.723929 → 0.735173; 6 dB: 0.892435 → 0.874596; 12 dB: 0.958366 → 0.951197; 18 dB: 0.988809 → 0.986316; 24 dB: 0.997581 → 0.996510**. Individual noisy cases improved in 9, tied in 1 and worsened in 14 out of 24. F1 changes ranged **−0.026662 to +0.165940**. Filtration does not guarantee better detection, and waveform SNR improvement alone is not a surrogate for peak-detection accuracy.
+
+On reference recordings, raw F1 ranged **0.998244–1.000000** and filtered F1 **0.998684–1.000000**. Both 119 leads reached F1=1 within tolerance, yet their mean absolute timing error differed by lead: filtered MLII **1.817368 ms**, filtered V1 **23.382542 ms**. Thus perfect event counts do not demonstrate exact localization or clinical correctness. At −6 dB many false/missed detections remain despite filtration.
+
+All 122941 detected peaks produced complete windows in this run, with zero actual boundary skips; separate boundary tests verify that incomplete windows are correctly skipped. The benchmark saved 872 metric rows, 56 runs and 88 PNGs. Final test results and independent artifact verification are recorded in `PROGRESS.md`. Only two underlying reference ECGs and primarily electrode-motion contamination are represented. This is a descriptive development experiment, not independent clinical validation. No feature extraction, machine learning, risk prediction or Semester 2 techniques are implemented.

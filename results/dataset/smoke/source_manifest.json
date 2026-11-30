@@ -1,0 +1,32 @@
+[
+  {
+    "file": "118.hea",
+    "sha256": "48a3d0c4e7742ca0e39a2cbb3ea5142a4d41261adbd0bb25651e0fcd9c6aef2b",
+    "bytes": 167
+  },
+  {
+    "file": "118.dat",
+    "sha256": "66ea4b70b7d64abd0f49089ae1b8f0f577664c46e5b29ac23b291934e063df15",
+    "bytes": 1950000
+  },
+  {
+    "file": "118.atr",
+    "sha256": "77afd5400648d128223d5029a49c442f5abd65ba997f732489cb8eed39d71551",
+    "bytes": 4622
+  },
+  {
+    "file": "119.hea",
+    "sha256": "658f01382d7280a06e2f4c06363569d477394a6898c69ee788bb383f6092df63",
+    "bytes": 158
+  },
+  {
+    "file": "119.dat",
+    "sha256": "02a286a28e69b441568add915f16a2856b22bab893bf8729ee9654411ed3a5aa",
+    "bytes": 1950000
+  },
+  {
+    "file": "119.atr",
+    "sha256": "fd919c8ea20eed4a22fb37984977f30ce48d382eefd2d90934bf947a88e0fd7b",
+    "bytes": 4812
+  }
+]

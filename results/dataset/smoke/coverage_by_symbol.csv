@@ -1,0 +1,8 @@
+annotation_symbol,class_label,exclusion_reason,is_beat,annotation_count,matched_count,retained_count,detection_coverage,retention_coverage
++,,non_beat,False,104,0,0,,
+A,1.0,,True,96,96,96,1.0,1.0
+N,0.0,,True,1543,1543,1543,1.0,1.0
+R,1.0,,True,2166,2165,2165,0.9995383194829178,0.9995383194829178
+V,1.0,,True,460,460,460,1.0,1.0
+x,,non_beat,False,10,0,0,,
+~,,non_beat,False,16,0,0,,

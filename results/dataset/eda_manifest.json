@@ -1,0 +1,33 @@
+{
+  "feature_analysis_source": "train.csv only",
+  "training_patients": 36,
+  "training_rows": 77227,
+  "test_reporting": "Only counts, class/symbol composition, patient counts, schema checks and matching coverage; no test feature exploration.",
+  "feature_columns": [
+    "previous_rr_ms",
+    "next_rr_ms",
+    "previous_next_rr_ratio",
+    "local_mean_rr_ms",
+    "local_std_rr_ms",
+    "rr_deviation_ms",
+    "local_heart_rate_bpm",
+    "r_amplitude",
+    "amplitude_max",
+    "amplitude_min",
+    "amplitude_peak_to_peak",
+    "amplitude_mean",
+    "amplitude_median",
+    "amplitude_std",
+    "amplitude_variance",
+    "energy",
+    "rms",
+    "skewness",
+    "kurtosis_excess",
+    "qrs_region_energy",
+    "qrs_to_total_energy_ratio"
+  ],
+  "feature_statistics_rows": 21,
+  "preprocessing": "No scaling, imputation, oversampling or feature selection.",
+  "train_sha256": "9a4861c1112769e21a102f24b6663bb38ea14b3b7c7ad7a91cbd347b655c4059",
+  "test_sha256": "ee0ba5ded0bc5601ff2b6e3909b586d193cdf7a713effd8c7489f9c8f82a09de"
+}

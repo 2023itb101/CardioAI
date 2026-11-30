@@ -1,0 +1,17 @@
+{
+  "supervised_rows_verified_against_source_annotations_and_features": 100397,
+  "independent_bipartite_matching_count_checks": 46,
+  "eligible_recordings": 46,
+  "excluded_records": [
+    "102",
+    "104"
+  ],
+  "patient_overlap": 0,
+  "split_reproduced_exactly": true,
+  "preserved_missing_feature_cells": 175,
+  "source_hashes_verified": 144,
+  "training_feature_statistics_verified": 21,
+  "training_correlation_cells_verified": 441,
+  "decoded_pngs": 9,
+  "all_checks_passed": true
+}

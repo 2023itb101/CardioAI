@@ -1,0 +1,63 @@
+{
+  "target_column": "class_label",
+  "classes": {
+    "0": "normal_N",
+    "1": "selected_abnormal_beat"
+  },
+  "included_symbols": {
+    "0": [
+      "N"
+    ],
+    "1": [
+      "L",
+      "R",
+      "B",
+      "A",
+      "a",
+      "J",
+      "S",
+      "V",
+      "r",
+      "F",
+      "e",
+      "j",
+      "n",
+      "E"
+    ]
+  },
+  "excluded_beat_symbols": [
+    "/",
+    "f",
+    "Q",
+    "?"
+  ],
+  "excluded_non_beat_symbols": [
+    "",
+    "[",
+    "!",
+    "]",
+    "x",
+    "(",
+    ")",
+    "p",
+    "t",
+    "u",
+    "`",
+    "'",
+    "^",
+    "|",
+    "~",
+    "+",
+    "s",
+    "T",
+    "*",
+    "D",
+    "=",
+    "\"",
+    "@"
+  ],
+  "unrecognized_policy": "Exclude every symbol not explicitly included; never infer abnormal from an unknown code.",
+  "matching_policy": "Match all standard beat annotations before excluding paced/unknown beats; exclude unmatched detections.",
+  "scope": "Binary heartbeat-level research labels; N does not imply a healthy patient or normal rhythm.",
+  "source": "https://physionet.org/static/lightwave/doc/annotations.html"
+}

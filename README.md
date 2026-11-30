@@ -1,8 +1,8 @@
-# CardioAI — ECG filtration, detection, segmentation and features
+# CardioAI — ECG processing and labeled heartbeat data
 
 An Explainable Agentic AI Framework with Reinforcement Learning for Personalized Cardiovascular Risk Prediction.
 
-Milestone 1 implements an **offline ECG filtration engine**; Milestone 2 adds acquisition and paired-record filtration validation; Milestone 3 adds **R-peak detection and heartbeat segmentation**; Milestone 4 adds **heartbeat features and recording-level RR variability**. This is a research prototype, not a medical diagnostic tool. ECG abnormality classification and future cardiovascular risk prediction are different tasks; neither is implemented here. Explainable AI, agentic AI and reinforcement learning belong to Semester 2.
+Milestones 1–4 implement offline ECG filtration, validation, beat detection, segmentation and features. Milestone 5 adds a **labeled heartbeat dataset, patient-wise holdout and training-only EDA**. This is a research prototype, not a medical diagnostic tool. Heartbeat classification and future cardiovascular risk prediction are different tasks; no classifier or prospective risk predictor has been trained. Explainable AI, agentic AI and reinforcement learning belong to Semester 2.
 
 ## Run in the existing environment
 
@@ -64,7 +64,7 @@ The sensor uses DC power, so a mains notch is not automatically needed. Environm
 
 The elapsed time includes validation/copying and filtration, excluding synthesis, metrics, I/O and plotting. Full-recording reference metrics are always reported for synthetic runs. Separately labelled interior metrics exclude three seconds at each edge when enough samples exist. Clean-reference filtration is also measured to expose inherent distortion. Undefined or infinite metrics are JSON `null`; quality flags are engineering heuristics with potential false positives, not clinically validated scores.
 
-Milestones 2–4 add real-record validation, detection, segmentation and feature extraction below. Later dataset preparation must prevent patient-level leakage. No models or dashboard are included.
+Milestones 2–5 add real-record validation, detection, segmentation, features and patient-separated dataset preparation below. No models or dashboard are included.
 
 ## Milestone 2: cached PhysioNet benchmark
 
@@ -254,3 +254,72 @@ Outputs in `results/features/`:
 - `verification.json`: independent numerical/artifact checks performed in this session.
 
 Total load-through-variability processing was **0.364 s** for 118 and **0.350 s** for 119 in the final run, excluding plots/output writing. Timings vary and do not establish continuous real-time performance. All 21 features for all rows, recording summaries, missingness, correlation cells, source hashes and plots were checked. Correlations/distributions describe repeated beats from two ECGs and can reflect mathematical coupling and recording differences; they are not independent-subject evidence. No noisy variants are combined as independent training examples. Classification, balancing and model training remain unimplemented.
+
+## Milestone 5: labeled dataset and EDA
+
+```powershell
+# Small cached-record generation check (118/119); deliberately no holdout here
+.\.venv\Scripts\python.exe build_dataset.py --smoke --offline
+# Acquire missing original records with WFDB, reusing the existing cache
+.\.venv\Scripts\python.exe build_dataset.py --download-only
+# Full build, followed by feature EDA from training patients only
+.\.venv\Scripts\python.exe build_dataset.py --offline
+.\.venv\Scripts\python.exe explore_dataset.py
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+`build_dataset.py` without `--offline` can acquire missing files automatically. If network access fails, run the download-only command locally with internet access, then rerun offline. `--no-cache` recomputes derived tables. All 48 original MIT-BIH file sets are now cached under `data/mitdb/1.0.0/`; existing 118/119 files were reused. No NST recording is accepted for the primary dataset. Compressed per-record derived tables live under ignored `data/dataset_cache/`, keyed by source hashes, processing-code hashes, dependency versions and matching tolerance.
+
+The existing filter, detector, segmenter and 21-feature engine are unchanged. The new acquisition adapter extends the earlier two-record loader's scope to the full original release. It validates record IDs, header length/fs, MLII presence, mV units, digital checksum/initial sample and expert annotation availability. Selection is by **channel name**, not channel number: record 114 correctly uses channel index 1. Records **102 and 104** lack MLII and are explicitly excluded; V5/V1 data is never silently substituted.
+
+### Binary labels and metadata
+
+| Role | Annotation symbols |
+| --- | --- |
+| Class 0 | `N` only |
+| Class 1 | `L R B A a J S V r F e j n E` |
+| Excluded beats | `/ f` (paced/paced fusion), `Q ?` (unknown/unclassified) |
+| Excluded non-beats | empty code, `[ ! ] x ( ) p t u`, backtick, apostrophe, `^ | ~ + s T * D =`, double quote, `@` |
+
+Every unrecognized code is also excluded. The exact machine-readable lists are in `label_mapping.json`. This is a custom **N-versus-selected-abnormal heartbeat** mapping, not an AAMI class grouping. `F` (ventricular/normal fusion) is included; `f` (paced fusion) is excluded. Case matters: `N` and `n` have different meanings. An N beat does not imply a healthy patient or a normal rhythm, and non-beat flutter markers are not supervised heartbeat examples.
+
+All standard beat annotations compete in the existing full-record one-to-one 150 ms matching method **before** paced/unknown exclusions. A complete detected window is retained only if its matched expert symbol belongs to the binary mapping. Unmatched detections are excluded from supervision and counted. Matching is chronological earliest-feasible, maximizing count rather than minimizing timing error; ambiguous close events can still be misassigned. Both detection and retained-window coverage are reported by class/symbol to expose selection bias.
+
+Each row contains **21 unchanged feature columns, 16 metadata columns and `class_label`**, for 38 columns total. Metadata includes patient/record/channel, detected peak, original annotation row index, annotation sample/symbol, signed matching error and acquisition/window provenance. `annotation_index` is the row in the original `atr` event sequence, including non-beats; it is not the ordinal position after beat selection. `feature_columns.json` is the explicit numeric predictor allowlist; never select all numeric columns as predictors. No annotation or identifier is used to generate the 21 features.
+
+### Verified subjects and holdout
+
+The [official MIT-BIH directory](https://physionet.org/physiobank/database/html/mitdbdir/intro.htm) documents **48 records from 47 subjects**, with **201/202 from one subject**. The released-data grouping is encoded explicitly in `RECORD_TO_PATIENT`; all other original records are single-record groups under that documented count. IDs such as `mitdb_subject_201_202` are dataset-derived pseudonymous subject keys, not hospital identifiers or identities inferred from demographics. Unknown recordings have no assumed patient mapping and are rejected.
+
+The holdout permutes sorted patient keys with seed **42**, reserves `ceil(0.2 * patient_count)` test patients and accepts the first candidate having both classes in each set. Only class availability is checked; no feature values, class-ratio optimization or test-set/model performance selects the split. The actual full build accepted **candidate 1**. Records 201/202 are both in training. No scaling, imputation, oversampling, balancing or feature selection occurs before or after the split in this milestone. Undefined feature values remain missing.
+
+The cached 118/119 smoke run generated **4264 supervised beats**. It intentionally stops before splitting: only one of these patients contributes class N, so both-class patient-separated training/testing cannot be obtained from those two records. No beat-wise substitute split is made. The full build below completes the required holdout.
+
+### Actual dataset and EDA findings
+
+**275 tests passed in 10.29 seconds**, including all 209 existing tests. The full pipeline processed **46 eligible recordings / 45 contributing patients**, excluding two MLII-incompatible records, and generated **100397 supervised beats**.
+
+| Dataset | Patients | Recordings | Class 0 (N) | Class 1 | Total beats |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| All | 45 | 46 | 74585 | 25812 | 100397 |
+| Train | 36 | 37 | 58357 | 18870 | 77227 |
+| Test | 9 | 9 | 16228 | 6942 | 23170 |
+
+The full class balance is **74.29% / 25.71%**, or **2.8895:1** majority/minority. The split is exactly 80:20 **patients**; test beats comprise approximately 23.08%, because patient sizes differ. All patients are disjoint and both classes are present in each set. The test records are `106, 200, 203, 208, 212, 215, 219, 232, 234`; this list was not selected using model scores.
+
+Of **105020 detections** and **105078 expert beat events** in eligible recordings, 104310 matched: **710 detections** and **768 expert beats** were unmatched. After matching, **3892** paced/unknown matches were excluded and **21** included matches lacked complete windows, leaving 100397 rows. Retention was **99.7259%** for N annotations versus **97.7987%** for selected abnormal annotations. APC `A` retention was **95.9544%**, so the exported data is not an unbiased sample of the annotation population. Only two `S` examples are retained; the included symbols `B/r/n` do not occur in the eligible annotation population. Binary class presence does not guarantee each subtype appears in each split.
+
+EDA feature statistics, missingness by feature, class-conditional feature distributions and correlations use **training data only**. Test reporting is descriptive label/patient counts plus schema/alignment verification. There are **175** missing feature cells overall, including **141** in training and **34** in testing, preserved unchanged. No clinical/predictive conclusion is drawn from the EDA. Features retain offline future-RR context, and context may include excluded or unmatched detections even though those detections do not become labeled training rows.
+
+Outputs in `results/dataset/`:
+
+- Required tables: `heartbeat_dataset.csv`, `train.csv`, `test.csv`.
+- Required manifests: `feature_columns.json`, `label_mapping.json`, `split_manifest.json`, `dataset_summary.json`.
+- `dataset_schema.json`, `feature_definitions.csv`, `source_manifest.json`, `recording_audit.json`, and class/symbol coverage CSVs.
+- `feature_statistics.csv`, `feature_missing_values.csv`, `train_feature_correlations.csv`, `train_correlation_pair_counts.csv`, descriptive label/patient-count CSVs and `eda_manifest.json`.
+- **9 PNGs:** training correlation, three training feature-distribution panels, training missingness, overall/train/test class counts, annotation-symbol counts, counts per patient and annotation-class coverage.
+- `verification.json`: all 100397 rows checked against source annotation indices/symbols and regenerated features; 46 independent matching-count checks, 144 file hashes, exact split reconstruction, training statistics and all plots verified.
+
+The three large required dataset CSVs are generated locally and ignored by Git; compressed intermediates remain in `data/`. Small manifests, audits and plots remain reviewable. The final full build took **27.108 s** with no derived-cache hits; this is a single-run observation, not a performance guarantee.
+
+This dataset supports a later heartbeat-level binary classification experiment. It is **not clinical diagnosis or prospective cardiovascular risk prediction**. Lead/symbol exclusions, imperfect detection/matching, selected-record enrichment, correlated beats and patient distribution shifts limit interpretation. Preserve the manifest and use training-only preprocessing and patient-grouped validation for future model work. **No model training, balancing, scaling, imputation or feature selection has been implemented.**

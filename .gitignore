@@ -10,3 +10,8 @@ data/*
 results/*.npy
 results/*.npz
 .env
+# Regenerable full dataset tables; source recordings/intermediates stay in data/.
+/results/dataset/heartbeat_dataset.csv
+/results/dataset/train.csv
+/results/dataset/test.csv
+/results/dataset/smoke/heartbeat_dataset.csv

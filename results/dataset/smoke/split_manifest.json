@@ -1,0 +1,5 @@
+{
+  "mode": "generation_smoke_only",
+  "split_performed": false,
+  "reason": "Smoke tests validate cached-record generation; run full build for the patient-wise holdout."
+}

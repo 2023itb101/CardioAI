@@ -1,0 +1,32 @@
+column,role,units,definition
+recording_id,metadata,text,Provenance/availability only; excluded from FEATURE_COLUMNS.
+signal_channel,metadata,text,Provenance/availability only; excluded from FEATURE_COLUMNS.
+rpeak_sample,metadata,sample,Provenance/availability only; excluded from FEATURE_COLUMNS.
+rpeak_time_seconds,metadata,s,Provenance/availability only; excluded from FEATURE_COLUMNS.
+sampling_frequency_hz,metadata,Hz,Provenance/availability only; excluded from FEATURE_COLUMNS.
+amplitude_unit,metadata,text,Provenance/availability only; excluded from FEATURE_COLUMNS.
+segment_start_sample,metadata,sample,Provenance/availability only; excluded from FEATURE_COLUMNS.
+segment_stop_sample,metadata,sample,Provenance/availability only; excluded from FEATURE_COLUMNS.
+local_rr_count,metadata,interval count,Provenance/availability only; excluded from FEATURE_COLUMNS.
+qrs_region_complete,metadata,boolean,Provenance/availability only; excluded from FEATURE_COLUMNS.
+previous_rr_ms,feature,ms,Interval from the previous to this detected peak; first peak missing.
+next_rr_ms,feature,ms,Interval from this to the next detected peak; last peak missing; requires future samples.
+previous_next_rr_ratio,feature,dimensionless,Previous RR / next RR; missing if either neighbour absent.
+local_mean_rr_ms,feature,ms,Mean RR in truncated configured previous/future interval context.
+local_std_rr_ms,feature,ms,Sample SD (ddof=1) of local RR; requires >=2 and configured minimum.
+rr_deviation_ms,feature,ms,Previous RR minus local RR mean; missing if either unavailable.
+local_heart_rate_bpm,feature,beats/min,"60000 / local mean RR in ms, not average instantaneous rates."
+r_amplitude,feature,mV,"Amplitude at detected peak column, not necessarily segment maximum."
+amplitude_max,feature,mV,Maximum sample amplitude in heartbeat window.
+amplitude_min,feature,mV,Minimum sample amplitude in heartbeat window.
+amplitude_peak_to_peak,feature,mV,Maximum minus minimum amplitude.
+amplitude_mean,feature,mV,Arithmetic sample mean.
+amplitude_median,feature,mV,Median sample amplitude.
+amplitude_std,feature,mV,Population sample-amplitude SD (ddof=0).
+amplitude_variance,feature,mV^2,Population sample-amplitude variance (ddof=0).
+energy,feature,mV^2,Discrete sum of squared amplitudes; depends on sample count/fs; not joules.
+rms,feature,mV,Square root of mean squared amplitude.
+skewness,feature,dimensionless,Population standardized third central moment; constant windows missing.
+kurtosis_excess,feature,dimensionless,Population standardized fourth central moment minus 3; constant windows missing.
+qrs_region_energy,feature,mV^2,"Discrete squared-amplitude sum in fixed R-centered region, default [-50,+50) ms; not clinical QRS duration."
+qrs_to_total_energy_ratio,feature,dimensionless,Fixed-region energy / total energy; missing for zero total or incomplete region.

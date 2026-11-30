@@ -373,3 +373,104 @@ The default MLII pipeline produced **4265 feature rows**: 2278 for 118 and 1987 
 No intervals were removed/interpolated or declared NN; SDNN/pNN50 are missing for both records. These differing values cannot be attributed to clinical autonomic function: detector errors, ectopic beats, recording conditions and duration have not been controlled. Features are numerical descriptions of this supplied ECG processing chain, not validated clinical biomarkers.
 
 The final suite passed **209 tests in 9.95 seconds**. Independent checks recomputed all 21 columns for all rows, including comparison of skewness/kurtosis with SciPy, verified RR variability with integer-grid p50 counting, and checked 441 correlation cells with their pair counts. Seven plots were generated. Feature correlations exclude metadata and use available pairs without imputation; they can reflect mathematical dependence and between-record differences. No inferential significance or independent-patient sample size follows from thousands of beats in two recordings. Keep recording/patient groups together for future splits. No noisy-variant training examples, classification, balancing or model training were added.
+
+## Milestone 5: labeled data, subjects and leakage-aware EDA
+
+### Original-record acquisition and lead eligibility
+
+Use the original [MIT-BIH Arrhythmia release](https://physionet.org/content/mitdb/1.0.0/), not its synthetic NST derivatives. WFDB downloads missing `.hea`, `.dat` and expert `.atr` files into the existing versioned cache. The new full-release adapter is necessary because the previous paired-record loader deliberately accepts only 118/119; neither that loader nor the processing engines are rewritten.
+
+For this release the expected grid is 360 Hz and 650000 samples. Verify the requested original ID against the header, select exactly one MLII lead by name, require mV units, compare decoded checksum modulo 65536 and initial sample with the header, check annotation availability/fs and validate beat locations. Checksum comparison accepts equivalent signed/unsigned encodings. Missing/corrupted files are errors; metadata exclusions are recorded explicitly rather than silently repaired.
+
+Record 114 has reversed signal order, so MLII is channel 1. Records 102/104 do not have MLII and are excluded. The experiment has 46 eligible original records, rather than mixing different leads for an apparently larger dataset. All 48 file sets remain cached for provenance. No NST waveform, repeated noise level or extra channel becomes an independent primary example.
+
+### Label policy and what the target means
+
+Let `s` be the expert beat symbol. Define a partial target function:
+
+```text
+y(s) = 0, if s = N
+       1, if s is in {L,R,B,A,a,J,S,V,r,F,e,j,n,E}
+       undefined, otherwise.
+```
+
+The class-1 set includes conduction abnormalities, selected premature/supraventricular events, ventricular events, escape beats and nonpaced fusion. The policy is deliberately N-only for class 0; it is not the broader AAMI N-family grouping. In particular, bundle-branch and escape symbols do not silently become normal. The [standard PhysioNet symbol table](https://physionet.org/static/lightwave/doc/annotations.html) defines the events; the binary aggregation is this project's documented research choice.
+
+Excluded beat symbols are `/` and `f` (paced/paced fusion), plus `Q` and `?` (unknown/unclassified). Excluded standard non-beat codes are the empty code, `[ ! ] x ( ) p t u`, backtick, apostrophe, `^ | ~ + s T * D =`, double quote and `@`. All other/unrecognized codes are excluded too. `F` and `f`, and `N` and `n`, have distinct meanings. Non-beat flutter markers are not relabelled as abnormal heartbeats. An expert N event does not establish a healthy patient, absence of disease or normal rhythm.
+
+The included symbols observed in the final table are `A E F J L N R S V a e j`. `B/r/n` do not occur in the eligible annotation population. The 14-symbol class-1 definition therefore does not imply representative data for every subtype. For example only two `S` and sixteen `e` rows are retained.
+
+### Attach labels after feature generation
+
+For each eligible record, process the complete raw MLII signal using the unchanged default filter, detector and segmenter. Compute all 21 existing features on complete windows, with full original detected-peak context, before reading any annotation labels into the feature table. No label changes signal polarity, detector settings, window geometry or missing values.
+
+Match every standard beat event to full-record detections using the existing inclusive 150 ms chronological one-to-one rule. Only after matching do we exclude unknown/paced matches. Dropping those competitors before matching could attach their detections to another included beat. The chronological rule still maximizes count rather than minimizing timing error, so closely spaced ambiguous events can be assigned incorrectly; full competition does not establish perfect label alignment.
+
+Each retained supervised row must satisfy all of:
+
+1. A detected peak has a complete verified heartbeat feature window.
+2. It has a unique expert beat match within tolerance.
+3. The matched expert symbol maps to class 0 or 1.
+
+The metadata retains recording/patient, original detected sample, original annotation row index, expert sample/symbol and signed timing error. `annotation_index` points into the complete original WFDB event sequence, not a compressed list of beats. Original annotation indices and detected samples are unique within each recording. The predictor allowlist remains exactly the 21 Milestone 4 columns; numeric metadata such as annotation samples, matching errors, fs and patient keys must not enter a future model via automatic numeric-column selection.
+
+Context RR features still use all original detections, including neighbours later excluded from supervised examples. Rebuilding context from only labelled N/abnormal rows would create artificial intervals across removed beats and introduce annotation-dependent feature generation. Consequently a retained beat can have paced/unknown/unmatched neighbouring detections; no claim of purified physiological context is made.
+
+### Coverage, selection bias and count conservation
+
+For each mapped class or observed beat symbol `c`, report:
+
+```text
+detection coverage(c) = matched expert annotations(c) / expert annotations(c)
+retention coverage(c) = supervised complete windows(c) / expert annotations(c).
+```
+
+Use total counts, not unweighted averages of record percentages. Non-beat annotation counts are also reported, but have no beat-matching coverage. The denominators cover the 46 eligible MLII records; excluded-lead recordings are outside this cohort.
+
+The actual full-record counts obey:
+
+```text
+detections = 105020 = 104310 matched + 710 unmatched detections
+expert beats = 105078 = 104310 matched + 768 missed expert beats
+supervised rows = 104310 - 3892 excluded-symbol matches
+                          - 21 included matches without complete windows
+                = 100397.
+```
+
+Among eligible annotated N events, 74602/74790 matched and 74585/74790 were retained. Among selected abnormal events, 25816/26393 matched and 25812/26393 were retained. Retention is therefore **99.7259% versus 97.7987%**. APC `A` retention is **2443/2546 = 95.9544%**, LBBB `L` **7836/8075 = 97.0402%**, and ventricular `V` **6894/7124 = 96.7715%**. Lower abnormal coverage exposes selection bias: the final class distribution is conditioned on detection and complete segmentation, not just annotation prevalence. Excluded paced/unknown annotations and missing MLII also alter the cohort. A good future classifier on this table would not by itself establish good performance on missed beats or all ECG events.
+
+### Verified patient groups
+
+The [MIT-BIH directory introduction](https://physionet.org/physiobank/database/html/mitdbdir/intro.htm) states that 48 records come from 47 subjects and that 201/202 share one subject. Together those facts establish one two-record group and single-record groups for the others. `RECORD_TO_PATIENT` encodes the released subject relation; it does not derive identity from similar age/sex or assume every record is a new patient. Dataset keys such as `mitdb_subject_201_202` are pseudonymous grouping identifiers, not hospital IDs. Unknown recordings are rejected instead of assigned invented subject membership.
+
+Excluding records 102/104 leaves **46 records from 45 patients**, all contributing at least one supervised row. Both 201/202 must remain on the same side of any future split. If a future database extension changes identity information, revise the verified mapping rather than inferring groups from filename prefixes. NST variants must remain attached to their source patient in any separate robustness work, never added here as independent patients.
+
+### Patient-wise holdout and what reproducibility guarantees
+
+For `P` contributing patients, reserve `ceil(0.2 P)` test patients using a seed-42 permutation of sorted group keys. Enforce only that both binary classes occur in both sets. If needed, take the first later candidate from the same seeded sequence satisfying that feasibility rule; never optimize class ratios, features, model scores or test performance. The actual 45-patient dataset accepted **the first permutation**: 36 train / 9 test patients. This is a reproducible random subject holdout, not a claim to use another study's prescribed MIT-BIH split.
+
+The sets satisfy `train_patients ∩ test_patients = empty`, and their union is the complete patient set. Records 201/202 are in training together. With different beat counts per patient, an 80:20 subject split need not give 80:20 rows: this run yields **77227 training beats / 23170 test beats** (about 76.92:23.08). The split manifest preserves assignments, class counts, seed, candidate number, verified mapping source and dataset/split SHA-256 hashes.
+
+The small cached-record generation test (118/119) produced 4264 supervised rows, but cannot supply a two-class patient holdout: class N occurs in only patient 119. It intentionally does not split or substitute a leaking random-beat split. The full release build completes the holdout.
+
+### Missing values and training-only exploration
+
+Filtration/detection/segmentation are fixed per-record algorithms, not learned preprocessing fitted to the whole dataset. No scaling, imputation, feature selection, oversampling or balancing is performed. **175** feature cells remain missing: **141 train / 34 test**. In the training set, missing counts are previous RR 35, next RR 18, neighbour ratio 53 and RR deviation 35. Missingness need not disappear just because a row has a valid expert label. Future learned preprocessing must be fitted inside training folds and applied unchanged to held-out patients.
+
+Feature statistics, distributions by class, missingness plots and 21×21 correlations are calculated from **training patients only**. Histograms use within-class density for visual comparison; that does not resample or balance the underlying data. Pairwise correlations use available training observations and export pair counts. Test data is used for schema/source verification and descriptive label/patient counts, not feature-distribution exploration, feature selection or performance-based split selection. No predictive model or test score exists in this milestone.
+
+Record-specific morphology and algebraic relationships among energy/RMS/variance can dominate correlations. Beats from one patient are correlated, so thousands of beat rows do not create thousands of independent subjects. The original database intentionally contains enriched arrhythmia cases; neither its label distribution nor this filtered table estimates population disease prevalence.
+
+### Actual build results and verification
+
+| Partition | Patients / records | N rows | Selected abnormal rows | Total |
+| --- | --- | ---: | ---: | ---: |
+| Full | 45 / 46 | 74585 | 25812 | 100397 |
+| Train | 36 / 37 | 58357 | 18870 | 77227 |
+| Test | 9 / 9 | 16228 | 6942 | 23170 |
+
+The majority/minority ratio is **74585/25812 = 2.889547:1**, with 74.29% N and 25.71% selected abnormal. Each split contains both binary classes, but rare subtypes are not guaranteed to appear in both. The table has 38 columns: 16 metadata, 21 unchanged numeric candidates and one target.
+
+All **275 tests passed in 10.29 seconds**. Independent verification regenerated all feature columns and checked original expert row/sample/symbol assignments for all 100397 rows, confirmed maximal match counts using a separate sparse bipartite matcher on all 46 eligible records, reconstructed the patient split exactly, checked all 144 source hashes and validated training statistics/correlations and nine PNGs. Large exported CSVs are local regenerable artifacts ignored by Git; per-record compressed caches remain under `data/`. Small manifests and audits document exclusions and provenance.
+
+These are labels for a later **heartbeat-level classification** experiment. They do not diagnose patients, predict future cardiovascular events or validate a clinical system. Detector-dependent sampling, excluded leads/symbols, arrhythmia enrichment, subtype scarcity, offline future-dependent features and a single random patient holdout remain limitations. A future classifier will need training-only preprocessing and patient-grouped validation; no training, balancing or feature selection has been implemented here.

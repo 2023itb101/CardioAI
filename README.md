@@ -1,8 +1,40 @@
-# CardioAI — offline ECG processing and baseline heartbeat classification
+# CardioAI — ECG Intelligence Research Platform
 
 An Explainable Agentic AI Framework with Reinforcement Learning for Personalized Cardiovascular Risk Prediction.
 
 Milestones 1–4 implement offline ECG filtration, validation, beat detection, segmentation and features. Milestone 5 adds a **labeled heartbeat dataset, patient-wise holdout and training-only EDA**. Milestone 6 adds patient-grouped baseline training and held-out evaluation. Milestone 7 integrates the existing engines, saved model and experimental artifacts in a local Streamlit dashboard. This is a research prototype, not a medical diagnostic tool. The models classify individual heartbeat windows; they do not predict future cardiovascular disease risk. Explainable AI, agentic AI and reinforcement learning belong to Semester 2.
+
+## Current status
+
+**Milestones 1–7 are complete.** Latest verified run: **364 tests passed in 52.72 seconds** on **2026-11-30**, using Python **3.14.4**. Historical test counts in the detailed milestone sections refer to those earlier runs.
+
+| Milestone | Completed capability |
+| --- | --- |
+| 1 | Configurable offline ECG filtration, quality indicators and synthetic validation |
+| 2 | Cached MIT-BIH / Noise Stress Test acquisition and real-record filtration benchmarking |
+| 3 | R-peak detection, heartbeat segmentation and expert-annotation matching |
+| 4 | 21 heartbeat features and descriptive recording-level RR variability |
+| 5 | Binary labeled dataset, reproducible patient-wise split and training-only EDA |
+| 6 | Baseline classification, patient-grouped CV, held-out evaluation and saved pipelines |
+| 7 | Integrated local Streamlit dashboard and compatibility-checked inference |
+
+The primary dataset contains **100,397 labeled heartbeats** from **46 eligible recordings / 45 patients**, with **74,585 N / 25,812 selected abnormal** beats. Training uses **77,227 beats / 36 patients**; testing uses **23,170 beats / 9 patients**, with **zero patient overlap**. Records 201/202 remain grouped as one subject; records 102/104 are excluded because MLII is unavailable.
+
+The selected model is **unweighted Logistic Regression**, chosen using training patient-grouped CV alone:
+
+| Measurement | Verified result |
+| --- | ---: |
+| Five-fold CV abnormal F1, mean ± SD | 0.5763 ± 0.1340 |
+| Held-out accuracy | 0.8040 |
+| Held-out abnormal F1 | 0.6381 |
+| Held-out sensitivity | 0.5768 |
+| Held-out specificity | 0.9012 |
+| Held-out AUROC | 0.8691 |
+| Held-out average precision | 0.7865 |
+
+These metrics apply to matched, eligible heartbeat windows. Severe patient/subtype failures and lower abnormal-beat retention remain documented below; the dashboard does not establish clinical validity.
+
+Jump to [dashboard launch](#launch-the-research-dashboard), [baseline models](#milestone-6-baseline-models), [project structure](#project-structure-and-outputs), [filtration benchmark](#milestone-2-cached-physionet-benchmark), [R-peak validation](#milestone-3-r-peaks-and-heartbeat-windows), [feature extraction](#milestone-4-feature-extraction-and-recording-variability), or [labeled dataset and EDA](#milestone-5-labeled-dataset-and-eda). See [PROGRESS.md](PROGRESS.md) for actual execution records and [STUDY_GUIDE.md](STUDY_GUIDE.md) for algorithms and formulas.
 
 ## Launch the research dashboard
 
@@ -13,6 +45,8 @@ From the project root, using the existing Python 3.14.4 environment:
 ```
 
 Open **http://127.0.0.1:8501**. The project configuration binds the server to localhost, disables usage telemetry and provides a restrained scientific theme. Streamlit **1.67.0** was already installed and is now recorded in requirements.txt. No new packages, model training or complete dataset regeneration are needed.
+
+The dashboard reuses existing files in `data/`, `models/` and `results/`. Large dataset CSVs, cached recordings and Joblib model binaries are intentionally ignored by Git, so a fresh checkout needs those local artifacts restored or generated through the documented milestone commands. The app does not download recordings or train models automatically; missing artifacts produce visible messages. CSV signal analysis can be used without a trained model, while classification requires `models/selected_model.joblib` and its matching `model_metadata.json`.
 
 The dashboard is titled **CardioAI — ECG Intelligence Research Platform** and has five workspaces:
 
@@ -135,18 +169,33 @@ The **0.5–40 Hz default passband targets rhythm analysis**. It can alter ECG m
 
 The sensor uses DC power, so a mains notch is not automatically needed. Environmental coupling through electrodes, cables and nearby devices remains possible. Inspect the PSD and enable a notch when justified. The low-pass already attenuates 50/60 Hz, and an extra notch can unnecessarily change the waveform. Sensor, microcontroller, ADC limits and units remain unconfirmed.
 
-## Files and outputs
+## Project structure and outputs
 
-- `src/preprocessing.py`: filtering, input validation, CSV loading, Welch PSD and timing.
-- `src/signal_quality.py`: flatline, known-limit clipping, relative variation flags and reference metrics.
-- `src/visualization.py`: noninteractive time and frequency comparison graphs.
-- `tests/test_preprocessing.py`: numerical, validation, quality, plotting and CSV integration checks.
-- `data/`: local input/cache directory; datasets are not downloaded by this milestone.
+| Files or directory | Purpose |
+| --- | --- |
+| `app.py`, `.streamlit/config.toml` | Dashboard entry point, localhost settings and scientific theme |
+| `src/preprocessing.py`, `src/signal_quality.py`, `src/visualization.py` | Filtering, validation, CSV loading, quality indicators, PSD and saved graphs |
+| `src/dataset_loader.py`, `src/evaluation.py` | Paired MIT-BIH/NST acquisition and filtration evaluation |
+| `src/rpeak_detection.py`, `src/segmentation.py` | NeuroKit peak detection, RR summaries, expert matching and aligned heartbeat windows |
+| `src/feature_extraction.py`, `src/hrv.py` | Unchanged 21-feature engine and RR / caller-validated NN statistics |
+| `src/dataset_builder.py`, `src/label_mapping.py`, `src/data_split.py` | Original-record dataset preparation, binary label policy and verified patient grouping |
+| `src/model_training.py`, `src/model_evaluation.py` | Leakage-safe pipelines, grouped CV, persistence and classification metrics |
+| `src/inference.py` | Local input orchestration, model compatibility checks and saved-pipeline prediction |
+| `demo_filter.py`, `benchmark_filters.py`, `benchmark_rpeaks.py`, `demo_features.py` | Reproducible signal-processing demonstrations and validation |
+| `build_dataset.py`, `explore_dataset.py`, `train_models.py` | Dataset preparation, training-only EDA and baseline experiments |
+| `tests/` | Automated numerical, validation, leakage, persistence, inference and dashboard smoke tests |
+| `data/` | Ignored local WFDB recordings, intermediate caches and scratch verification files |
+| `models/` | Fitted pipelines, selected model, model metadata and usage documentation |
+| `results/benchmark/`, `results/rpeaks/`, `results/features/` | Saved filtration, detection and feature experiments |
+| `results/dataset/`, `results/ml/`, `results/dashboard/` | Dataset/EDA exports, ML evaluation and dashboard verification |
+| `requirements.txt` | Dependency versions verified in the existing environment |
+| `STUDY_GUIDE.md`, `PROGRESS.md` | Mathematical foundations, interpretation, actual results and remaining scope |
+
+The synthetic filtration demonstration also saves:
+
 - `results/ecg_comparison.png`, `results/psd_comparison.png`: saved comparison graphs.
 - `results/ecg_signals.csv`: time, raw, filtered and (synthetic runs only) clean reference.
 - `results/metrics.json`: parameters, versions, filter-only timing, quality flags and actual measurements.
-- `STUDY_GUIDE.md`: equations, interpretation and limitations.
-- `PROGRESS.md`: executed checks, measured results and pending work.
 
 The elapsed time includes validation/copying and filtration, excluding synthesis, metrics, I/O and plotting. Full-recording reference metrics are always reported for synthetic runs. Separately labelled interior metrics exclude three seconds at each edge when enough samples exist. Clean-reference filtration is also measured to expose inherent distortion. Undefined or infinite metrics are JSON `null`; quality flags are engineering heuristics with potential false positives, not clinically validated scores.
 
@@ -166,7 +215,7 @@ Milestones 2–5 add real-record validation, detection, segmentation, features a
 
 WFDB 5.10.0 is included in `requirements.txt`. First-time acquisition requires network access. If a network or permission restriction prevents download, run the first command locally with internet access, then rerun using `--offline`. Cached runs make no network requests. The initial restricted-network attempt in this development session failed; a permitted network run downloaded the requested files successfully.
 
-`src/dataset_loader.py` obtains MIT-BIH Arrhythmia references **118 and 119** and their twelve Noise Stress Test variants at **−6, 0, 6, 12, 18 and 24 dB**. Cache directories are `data/mitdb/1.0.0/` and `data/nstdb/1.0.0/`; full datasets and pure `bw`, `ma`, `em` noise records are not downloaded. Only paired records needed for this milestone are acquired. Database version, decoded checksums, initial samples, both named leads (**MLII**, **V1**), **360 Hz**, **mV** units and **650000 samples** are checked. `metadata.json` includes SHA-256 hashes of every cached file. Nonempty corrupted cache files fail verification; remove the identified damaged file and rerun `--download-only` to repair it.
+`src/dataset_loader.py` obtains MIT-BIH Arrhythmia references **118 and 119** and their twelve Noise Stress Test variants at **−6, 0, 6, 12, 18 and 24 dB**. Cache directories are `data/mitdb/1.0.0/` and `data/nstdb/1.0.0/`. This paired benchmark downloader acquires only those required records, not the pure `bw`, `ma`, `em` noise recordings. Milestone 5 subsequently cached all **48 original MIT-BIH records** in the same MIT-BIH directory. Database version, decoded checksums, initial samples, both named leads (**MLII**, **V1**), **360 Hz**, **mV** units and **650000 samples** are checked for the paired benchmark. `metadata.json` includes SHA-256 hashes of every cached benchmark file. Nonempty corrupted cache files fail verification; remove the identified damaged file and rerun `--download-only` to repair it.
 
 `src/evaluation.py` reuses `ECGFilterEngine` through a small SOS-design adapter for single-pass high/low-pass orders **2, 4 and 6**. The existing fourth-order engine is unchanged. All comparisons use the same 0.5–40 Hz cutoffs, full recordings, channels, intervals and original reference target. Notch is disabled in the primary benchmark. `--mains-experiment` adds a known **0.1 mV peak 50 Hz sinusoid**, then compares order 4 with no notch versus a 50 Hz notch (Q=30). Use `--mains-frequency 60` or `--mains-amplitude` to change this separate experiment. This tests a controlled interference condition and does not assert intrinsic mains contamination in NST recordings. DC power does not rule out environmental mains coupling.
 
@@ -269,7 +318,7 @@ Pooled noisy-interval F1, calculated by summing TP/FP/FN across the two referenc
 | 18 | 0.988809 | 0.986316 |
 | 24 | 0.997581 | 0.996510 |
 
-Filtering improved F1 in **9/24** individual noisy cases, tied in **1/24** and worsened it in **14/24**. Original-reference F1 ranged from **0.998244–1.000000 raw** and **0.998684–1.000000 filtered**; even a perfect F1 within 150 ms does not imply exact R-peak localization. Fixed detector settings, tolerance and windows were declared before running; no parameters were tuned on these recordings. This is a descriptive development benchmark using **two underlying ECGs**, not independent clinical validation. Preserve patient/reference grouping for future splits. Milestone 4 adds separate feature extraction below; machine learning remains unimplemented.
+Filtering improved F1 in **9/24** individual noisy cases, tied in **1/24** and worsened it in **14/24**. Original-reference F1 ranged from **0.998244–1.000000 raw** and **0.998684–1.000000 filtered**; even a perfect F1 within 150 ms does not imply exact R-peak localization. Fixed detector settings, tolerance and windows were declared before running; no parameters were tuned on these recordings. This is a descriptive development benchmark using **two underlying ECGs**, not independent clinical validation. Preserve patient/reference grouping for future splits. Milestone 4 adds feature extraction below; Milestones 6 and 7 provide the separate baseline-classification experiment and integrated dashboard.
 
 The NeuroKit method uses gradient thresholding and positive local maxima; inverted/biphasic QRS, fast rhythms, ectopic beats and electrode motion can cause errors. Detected RR/rates and windows include such mistakes; they are not clinical measurements or beat-type labels. See [NeuroKit ECG documentation](https://neuropsychology.github.io/NeuroKit/functions/ecg.html#ecg-peaks), [NeuroKit method source](https://neuropsychology.github.io/NeuroKit/_modules/neurokit2/ecg/ecg_findpeaks.html), [PhysioNet beat annotation criteria](https://physionet.org/static/lightwave/doc/annotations.html), and `STUDY_GUIDE.md` for details.
 

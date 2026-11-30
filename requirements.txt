@@ -1,0 +1,6 @@
+# Versions verified using the existing Python 3.14.4 virtual environment.
+numpy==2.5.5
+scipy==1.18.1
+matplotlib==3.11.2
+neurokit2==0.3.0
+pytest==9.2.0

@@ -1,0 +1,85 @@
+{
+  "source": "synthetic_neurokit2",
+  "configuration": {
+    "fs": 250,
+    "duration": 30,
+    "seed": 42,
+    "highpass": 0.5,
+    "lowpass": 40.0,
+    "baseline_amplitude": 0.5,
+    "baseline_frequency": 0.2,
+    "dc_offset": 0.3,
+    "high_frequency_amplitude": 0.15,
+    "high_frequency": 80.0,
+    "mains_amplitude": 0.0,
+    "notch": null,
+    "csv": null,
+    "column": 0,
+    "skip_header": 0,
+    "adc_min": null,
+    "adc_max": null,
+    "output_dir": "results"
+  },
+  "versions": {
+    "python": "3.14.4",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "neurokit2": "0.3.0"
+  },
+  "sample_count": 7500,
+  "duration_seconds": 30.0,
+  "processing_seconds": 0.0005946997553110123,
+  "quality_raw": {
+    "flatline_detected": false,
+    "longest_flatline_seconds": 0.0,
+    "clipping_detected": null,
+    "clipping_fraction": null,
+    "amplitude_variation_ratio": 2.6208257501247676,
+    "excessive_amplitude_variation": false
+  },
+  "quality_filtered": {
+    "flatline_detected": false,
+    "longest_flatline_seconds": 0.0,
+    "clipping_detected": null,
+    "clipping_fraction": null,
+    "amplitude_variation_ratio": 11.987866270450793,
+    "excessive_amplitude_variation": true
+  },
+  "metrics_full_recording": {
+    "before": {
+      "snr_db": -8.964818973833625,
+      "rmse": 0.4756574397610112,
+      "pearson_correlation": 0.40524621859790066
+    },
+    "after": {
+      "snr_db": 5.113752450577703,
+      "rmse": 0.0940514992074129,
+      "pearson_correlation": 0.915791454241189
+    },
+    "clean_filter_distortion": {
+      "snr_db": 5.278281899990402,
+      "rmse": 0.09228672837746378,
+      "pearson_correlation": 0.9214388248609887
+    }
+  },
+  "metrics_interior": {
+    "excluded_seconds_each_edge": 3,
+    "before": {
+      "snr_db": -8.986978553405251,
+      "rmse": 0.4797426996196027,
+      "pearson_correlation": 0.4065195807019795
+    },
+    "after": {
+      "snr_db": 6.479251565828568,
+      "rmse": 0.08085313589511849,
+      "pearson_correlation": 0.9807877047901308
+    }
+  },
+  "limitations": [
+    "Synthetic engineering demonstration, not clinical validation.",
+    "Offline rhythm-analysis bandwidth; edge effects and morphology changes remain.",
+    "Quality thresholds depend on amplitude units; no ADC limits assumed.",
+    "CSV has no known clean reference; reference metrics are unavailable.",
+    "Undefined or infinite numerical metrics are saved as JSON null."
+  ]
+}

@@ -15,3 +15,8 @@ results/*.npz
 /results/dataset/train.csv
 /results/dataset/test.csv
 /results/dataset/smoke/heartbeat_dataset.csv
+# Regenerable fitted estimators and row-level classification exports.
+/models/**/*.joblib
+/models/*.joblib
+/results/ml/test_predictions.csv
+/results/ml/smoke/training_smoke_predictions.csv

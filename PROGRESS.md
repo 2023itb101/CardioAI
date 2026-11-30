@@ -497,4 +497,115 @@ The seed-42 patient split reconstructed **exactly**, including feature values an
 - Thousands of correlated beats are not independent patients. Keep all 201/202 and any future derivatives grouped, and fit future preprocessing/model choices inside patient-grouped training validation.
 - Future RR/local context, post-peak windows and zero-phase processing make these offline features. They do not establish a causal or prospective prediction setting.
 - Missing feature values remain missing. Training-only imputation/scaling and any balancing/selection require a later explicit workflow; none were applied here.
-- Baseline model training, classification evaluation, dashboard and all Semester 2 explainability/agentic/RL/personalized-risk work remain pending.
+- Milestone 6 below completes baseline training and conditional classification evaluation. Dashboard and all Semester 2 explainability/agentic/RL/personalized-risk work remain pending.
+
+## Milestone 6 — baseline machine learning classification and evaluation
+
+Completed **2026-11-30** in the existing **Python 3.14.4** environment. Reused exported Milestone 5 tables; no full dataset regeneration, acquisition, filter/detector/segmentation/feature-engine changes or new dependency installation occurred. Recorded the already installed **scikit-learn 1.9.1 / Joblib 1.6.0** in requirements.txt.
+
+### Implementation and experiment protocol
+
+- Added `src/model_training.py`, `src/model_evaluation.py`, `train_models.py`, two requested test modules, `models/` and `results/ml/`.
+- Verified the exact 21-feature allowlist/order, source split hashes, existing 38-column dataset schema, original patient identities, annotation-label consistency, unique detected/annotation keys, class counts and manifest memberships. Verified **zero train/test patient overlap**; both 201/202 remain in training. Rejected corrupt/duplicate inputs rather than silently changing the split.
+- Predictive matrices contain only the 21 declared features. A persisted Pipeline schema guard rejects metadata, reordered/extra/missing/duplicate columns, strings and infinity. NaN is allowed and source missingness preserved (**141 train / 34 test**).
+- Each Pipeline fits median imputation within the current CV fitting partition; Logistic Regression also fits StandardScaler there. RF has no scaler. `keep_empty_features=True` preserves entirely missing columns with the explicit zero fallback. Fold/final audits show **no entirely missing training feature** in this actual experiment.
+- Fixed LR: C=1, lbfgs, max_iter=3000, random_state=42. Convergence warnings are errors. Fixed RF: **100 trees**, max_depth=16, min_samples_leaf=2, sqrt features, bootstrap=True, random_state=42, n_jobs=4. Each model family has unweighted/balanced variants. Majority DummyClassifier is a reference. No SMOTE, deep learning, feature selection, calibration or hyperparameter search was implemented.
+- Full CV uses **five shuffled StratifiedGroupKFold folds, seed 42**. Validation patient counts **6,8,8,7,7**; fitting counts **30,28,28,29,29**. Every fitting/validation partition contains both classes, every validation row appears once and all fold patient overlaps are zero. No held-out patient enters CV.
+- Select using arithmetic mean abnormal F1; balanced accuracy then AP resolve ties. Exclude the dummy from selection. Saved the decision before held-out predictions. **Unweighted Logistic Regression** was selected using training CV alone. Refit all five fixed configurations on the complete training set; evaluate on the unchanged held-out set at the classifier's default prediction rule. No test-based changes followed the scores.
+- Implemented accuracy, balanced accuracy, precision, sensitivity, specificity, abnormal/macro F1, AUROC, AP, true-row/predicted-column confusion matrices and fit/inference times. Single-class patient balanced accuracy/AUROC/AP and absent-class rates are explicitly missing; undefined positive precision/F1 use zero by convention. Annotation rows report binary target recall, not multiclass subtype recognition.
+
+### Actual executions, smoke corrections and tests
+
+```powershell
+.\.venv\Scripts\python.exe train_models.py --smoke
+.\.venv\Scripts\python.exe train_models.py
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+The initial **41 new tests passed in 4.79 s**. The first integration smoke exposed a training patient with fewer than 80 eligible beats; corrected the sample to `min(80, patient_rows)` without replacement and added a regression test. The next smoke exposed floating-point summation differences in parallel RF probabilities (maximum observed difference **2.22e-16**). Reload verification now requires exact predicted classes and probability absolute tolerance **1e-14**, with zero relative tolerance, rather than bitwise probability identity. No estimator parameters or dataset values were changed by those fixes.
+
+The corrected training-only smoke succeeded **before full training**, using **2859 rows / 36 training patients**, three grouped folds and five-tree forests. It never evaluates held-out patients; its resubstitution scores are not generalization estimates. The final smoke was rerun successfully after output-metadata clarification. Smoke artifacts remain separate.
+
+The full experiment executed once and finished successfully in **60.682078 s**, including CV, final fits, serialization verification, plotting and exports. Later verification only reloaded models/recomputed metrics; it did not refit or tune candidates. Explicit JSON confusion matrices and a clearer probability-tolerance metadata field were added from the saved counts without changing predictions.
+
+Full suite after implementation: **317 passed in 13.00 s**. Final full suite after the metadata change: **317 passed in 12.66 s**, exit code 0: all **275 prior tests + 42 new tests**, no skips/failures. New tests cover known metric formulas, majority baseline, invalid/empty inputs, single-class undefined metrics, symbol alignment, schema enforcement, metadata exclusion, missing-value preservation, entirely missing fitting columns, training-only median/scaler statistics, immutable statistics on extreme evaluation values, grouped fold separation/reproducibility, infeasible folds, cloned-pipeline isolation, selection criteria, patient-size-safe smoke sampling, repeated fits, Joblib persistence, input hash/schema/membership/label corruption and duplicate handling.
+
+### Actual training-only cross-validation results
+
+Mean ± sample SD across five folds; these are not confidence intervals or independent patient estimates.
+
+| Configuration | Abnormal F1 | Balanced accuracy | Average precision |
+| --- | ---: | ---: | ---: |
+| **Logistic unweighted: selected** | **0.576256 ± 0.134002** | **0.725489 ± 0.078826** | **0.665760 ± 0.096671** |
+| Logistic balanced | 0.535178 ± 0.070408 | 0.707401 ± 0.052042 | 0.647388 ± 0.085246 |
+| Forest unweighted | 0.484170 ± 0.124412 | 0.665205 ± 0.083369 | 0.514425 ± 0.039532 |
+| Forest balanced | 0.482574 ± 0.122423 | 0.667884 ± 0.087579 | 0.528618 ± 0.075811 |
+| Majority dummy | 0.000000 ± 0.000000 | 0.500000 ± 0.000000 | 0.244974 ± 0.021580 |
+
+### Actual untouched holdout results
+
+Training: **77227 beats / 36 patients**, 58357 N / 18870 abnormal. Testing: **23170 beats / 9 patients**, 16228 N / 6942 abnormal. Ordered feature count remains **21**. All metrics below use abnormal=1 and only eligible matched windows.
+
+| Configuration | Accuracy | Balanced accuracy | Precision | Sensitivity | Specificity | F1 | Macro F1 | AUROC | AP |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Logistic unweighted: selected** | **0.804014** | **0.739000** | **0.714107** | **0.576779** | **0.901220** | **0.638138** | **0.751877** | **0.869082** | **0.786450** |
+| Logistic balanced | 0.757488 | 0.740158 | 0.579193 | 0.696917 | 0.783399 | 0.632625 | 0.725815 | 0.860918 | 0.787203 |
+| Forest unweighted | 0.742857 | 0.660391 | 0.592342 | 0.454624 | 0.866157 | 0.514425 | 0.669775 | 0.811992 | 0.697702 |
+| Forest balanced | 0.754812 | 0.698723 | 0.597045 | 0.558773 | 0.838674 | 0.577275 | 0.702303 | 0.841466 | 0.725302 |
+| Majority dummy | 0.700388 | 0.500000 | 0.000000 | 0.000000 | 1.000000 | 0.000000 | 0.411899 | 0.500000 | 0.299612 |
+
+Selected confusion matrix: **[[14625,1603],[2938,4004]]**, rows true N/abnormal, columns predicted N/abnormal. The dummy's 70.04% accuracy already reflects test prevalence; accuracy alone is inadequate. Balanced LR improves sensitivity but lowers precision/specificity and F1. Better secondary held-out scores in another configuration did not replace the CV selection.
+
+Single-run final fit / inference seconds (inference includes both predict and predict_proba, excludes ECG processing):
+
+| Configuration | Fit seconds | Inference seconds |
+| --- | ---: | ---: |
+| Dummy | 0.108662 | 0.010798 |
+| Logistic unweighted | 0.345180 | 0.016191 |
+| Logistic balanced | 0.431520 | 0.014685 |
+| Forest unweighted | 5.527552 | 0.115444 |
+| Forest balanced | 5.181111 | 0.104500 |
+
+These are single-run wall-clock observations, not continuous real-time or repeated performance guarantees.
+
+### Patient/symbol failures and separate detection coverage
+
+Selected-model patient results expose severe heterogeneity:
+
+| Patient record | Eligible test beats | Abnormal beats | Abnormal F1 | Sensitivity | Specificity |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 106 | 2026 | 519 | 0.983732 | 0.990366 | 0.992037 |
+| 200 | 2596 | 857 | 0.970606 | 0.943991 | 0.999425 |
+| 203 | 2814 | 307 | 0.307383 | 0.745928 | 0.619465 |
+| 208 | 2943 | 1364 | 0.914919 | 0.847507 | 0.995567 |
+| 212 | 2747 | 1825 | **0.010899** | **0.005479** | 1.000000 |
+| 215 | 3357 | 165 | 0.850340 | 0.757576 | 0.998747 |
+| 219 | 2154 | 72 | 0.182529 | 0.972222 | 0.699808 |
+| 232 | 1780 | 1780 | 0.758717 | 0.611236 | undefined |
+| 234 | 2753 | 53 | 0.107143 | **0.056604** | 1.000000 |
+
+Patient 212 has **10/1825** abnormal beats correctly classified; 234 has **3/53**. Patient 232 contains no N, so its specificity/balanced accuracy/AUROC/AP are missing. Per-symbol correct binary classifications: N **14625/16228**, A **999/1422**, F **169/376**, R **104/2222**, V **2732/2867**, J **0/50**, S **0/2**, a **0/2**, j **0/1**. R recall **0.046805** and several zero-recall subtypes are explicit negative findings. Absent test symbols have no invented score. No test-driven corrective tuning occurred.
+
+The copied detection coverage tables describe the **full eligible source cohort**, separately from classifier metrics: 105020 detections, 105078 expert beats, 104310 matched, 710 unmatched detections and 768 missed expert beats. Retained-window coverage is **74585/74790 = 99.7259% N** and **25812/26393 = 97.7987% selected abnormal**. These full-cohort denominators are not the test-only classification denominators and must not be multiplied into pooled classifier metrics as a claimed end-to-end result. The classifier excludes missed, paced/unknown, unmatched and incomplete-window events by the existing protocol.
+
+### Generated artifacts and verification
+
+Under `results/ml/`:
+
+- Required `model_comparison.csv` (**5 configurations**), `cross_validation_results.csv` (**25 fold/configuration rows**), `test_predictions.csv` (**23170 rows**), `per_patient_metrics.csv` (**45 rows**), `per_annotation_metrics.csv` (**45 rows**), `evaluation_summary.json`, `feature_importance.csv` (**42 rows**).
+- `cross_validation_summary.csv`, `cv_folds.json`, pre-evaluation `selection.json`, `logistic_coefficients.csv` (**42 rows**), separate `detection_coverage_by_class.csv` / `detection_coverage_by_symbol.csv`, and `verification.json`.
+- **Seven PNGs**: confusion matrices, combined ROC/PR, model performance, CV performance, RF importance, LR coefficients and per-patient F1. Final confusion matrices and per-patient plots were visually inspected.
+
+Under `models/`: five complete fitted pipelines, separate **selected_model.joblib**, documentation and **model_metadata.json**. Metadata includes the ordered features, exact parameters, software, split/model hashes, selection criterion, evaluation counts/results, confusion matrices and persistence verification. Software: Python 3.14.4, NumPy 2.5.5, SciPy 1.18.1, pandas 3.1.1, scikit-learn 1.9.1, Joblib 1.6.0, Matplotlib 3.11.2. Joblib binaries and full row-level prediction exports are ignored by Git; small summaries/plots remain reviewable. The smoke has separate artifacts and model metadata.
+
+Independent verification reloaded all **six** saved full-run pipelines and verified class predictions on **all 23170 test rows**, probabilities within `1e-14`, model hashes and exact input feature ordering. It independently checked medians against training data only and LR means/variances against imputed training data. It recomputed all **5 global**, **45 patient** and **45 symbol** metric rows using confusion counts, rank-based AUROC and threshold-based AP, reproduced CV folds and their 77227-row validation partition, verified CV means/SD and selected configuration, confirmed original missing cells, copied coverage tables, coefficient/importance schemas and decoded all **7 PNGs**. All checks passed. Source split hashes remain unchanged. `git diff --check` passed with standard LF/CRLF notices; no pre-existing tracked source module changed.
+
+### Limitations and pending work
+
+- This is **offline binary heartbeat classification**, not clinical diagnosis or future cardiovascular disease risk prediction. An N label is not a healthy-patient assertion.
+- Conditional matched-window metrics cannot establish end-to-end all-beat classification; detector-dependent under-retention of abnormal events, MLII exclusions and paced/unknown exclusions remain selection biases.
+- Only 36 training and 9 held-out patients; correlated beats, subtype scarcity, different morphology and severe patient/subtype failures limit generalization. Fold SD is not a confidence interval. No external validation or population prevalence claim is made.
+- Future RR, complete post-peak windows and zero-phase filtering retain offline future dependence. No causal streaming evaluation was performed.
+- Weighted models are not necessarily better or probability-calibrated. Feature importance and coefficients do not establish causality or clinical significance; correlated predictors complicate interpretation.
+- The same single holdout must not become an iterative tuning set. Future model-design changes require an explicit training-only validation protocol and fresh independent evaluation.
+- Streamlit, SHAP, deep learning, SMOTE, agentic AI, reinforcement learning and personalized prospective risk work remain unimplemented.

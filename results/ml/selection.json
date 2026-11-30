@@ -1,0 +1,8 @@
+{
+  "selected_model": "logistic_unweighted",
+  "selection_source": "training patient-grouped CV only",
+  "criterion": "Descending mean abnormal F1, then balanced accuracy, then AP; name breaks exact ties.",
+  "threshold": "Classifier default predict rule; no threshold tuning",
+  "folds": 5,
+  "smoke": false
+}

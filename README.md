@@ -1,8 +1,60 @@
-# CardioAI — ECG processing and labeled heartbeat data
+# CardioAI — offline ECG processing and baseline heartbeat classification
 
 An Explainable Agentic AI Framework with Reinforcement Learning for Personalized Cardiovascular Risk Prediction.
 
-Milestones 1–4 implement offline ECG filtration, validation, beat detection, segmentation and features. Milestone 5 adds a **labeled heartbeat dataset, patient-wise holdout and training-only EDA**. This is a research prototype, not a medical diagnostic tool. Heartbeat classification and future cardiovascular risk prediction are different tasks; no classifier or prospective risk predictor has been trained. Explainable AI, agentic AI and reinforcement learning belong to Semester 2.
+Milestones 1–4 implement offline ECG filtration, validation, beat detection, segmentation and features. Milestone 5 adds a **labeled heartbeat dataset, patient-wise holdout and training-only EDA**. Milestone 6 adds patient-grouped baseline training and held-out evaluation. This is a research prototype, not a medical diagnostic tool. The models classify individual eligible heartbeat windows; they do not predict future cardiovascular disease risk. Explainable AI, agentic AI and reinforcement learning belong to Semester 2.
+
+## Milestone 6: baseline models
+
+Use the existing dataset exports; no ECG acquisition or feature regeneration is required:
+
+```powershell
+.\.venv\Scripts\python.exe train_models.py --smoke
+.\.venv\Scripts\python.exe train_models.py
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+The smoke uses at most 80 rows per **training** patient, three grouped folds and five trees; its resubstitution scores are plumbing checks, not held-out estimates. Its files stay under `results/ml/smoke/` and `models/smoke/`. The full experiment uses the unchanged 77227/23170 split with 36/9 disjoint patients, the explicit ordered **21-feature allowlist**, seed 42 and five-fold StratifiedGroupKFold. Every fold has disjoint patients and both binary classes. Split hashes, identities, schema, labels, missing values and duplicate keys are checked. Invalid exports fail rather than being silently deduplicated or reassigned.
+
+Every configuration uses a Pipeline containing schema validation and **training-fitted median imputation**. Logistic Regression also uses training-fitted StandardScaler; Random Forest does not. Entirely missing fitting-partition features remain in the schema with an explicit zero fallback, reported in the audits. No such column occurred in this experiment. The 141 training and 34 test missing cells remain unchanged in the source exports. Neither validation nor test values fit preprocessing; class-balanced weights are also calculated within each fitting partition.
+
+Fixed Logistic Regression settings are C=1, lbfgs, max_iter=3000; fixed forests use 100 trees, max_depth=16, min_samples_leaf=2, sqrt feature sampling and four tree jobs. Each is run unweighted and with `class_weight="balanced"`; a majority DummyClassifier provides context. No hyperparameter search, SMOTE, feature selection, calibration or threshold tuning is performed. The preferred candidate is selected by **mean training-CV abnormal F1**, with mean balanced accuracy then AP as tie-breakers. The decision is written before held-out predictions. Test scores never change the selection.
+
+Actual five-fold CV means (F1 also shows sample standard deviation, not a confidence interval):
+
+| Configuration | Abnormal F1 mean ± SD | Balanced accuracy | Average precision |
+| --- | ---: | ---: | ---: |
+| **Logistic unweighted: selected** | **0.576256 ± 0.134002** | **0.725489** | **0.665760** |
+| Logistic balanced | 0.535178 ± 0.070408 | 0.707401 | 0.647388 |
+| Forest unweighted | 0.484170 ± 0.124412 | 0.665205 | 0.514425 |
+| Forest balanced | 0.482574 ± 0.122423 | 0.667884 | 0.528618 |
+| Majority dummy | 0.000000 ± 0.000000 | 0.500000 | 0.244974 |
+
+Held-out results on **23170 eligible matched windows from 9 patients**, positive=abnormal:
+
+| Configuration | Accuracy | Balanced accuracy | Precision | Sensitivity | Specificity | F1 | AUROC | AP |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Logistic unweighted: selected** | **0.804014** | **0.739000** | **0.714107** | **0.576779** | **0.901220** | **0.638138** | **0.869082** | **0.786450** |
+| Logistic balanced | 0.757488 | 0.740158 | 0.579193 | 0.696917 | 0.783399 | 0.632625 | 0.860918 | 0.787203 |
+| Forest unweighted | 0.742857 | 0.660391 | 0.592342 | 0.454624 | 0.866157 | 0.514425 | 0.811992 | 0.697702 |
+| Forest balanced | 0.754812 | 0.698723 | 0.597045 | 0.558773 | 0.838674 | 0.577275 | 0.841466 | 0.725302 |
+| Majority dummy | 0.700388 | 0.500000 | 0.000000 | 0.000000 | 1.000000 | 0.000000 | 0.500000 | 0.299612 |
+
+The selected model has macro F1 **0.751877** and confusion matrix `[[14625,1603],[2938,4004]]` (true rows/predicted columns: N, abnormal). Balanced LR increases sensitivity while reducing precision/specificity; weighting does not guarantee better F1. Model preference remains the CV decision even where another configuration has a better secondary held-out metric.
+
+Important negative results: selected-model sensitivity for patient 212 is **10/1825 = 0.005479**; right bundle-branch-block `R` binary recall is **104/2222 = 0.046805**. J has **0/50**, S **0/2**, a **0/2** and j **0/1** correctly classified abnormal beats. Ventricular V recall is **2732/2867 = 0.952912**. These are binary target recalls conditional on an expert symbol, not subtype predictions. Patient 232 has no N examples, so its specificity, balanced accuracy, AUROC and AP are explicitly missing. Single-patient and rare-symbol numbers are descriptive, not independent population estimates.
+
+Outputs under `results/ml/`:
+
+- Required `model_comparison.csv`, `cross_validation_results.csv`, `test_predictions.csv`, `per_patient_metrics.csv`, `per_annotation_metrics.csv`, `evaluation_summary.json`, `feature_importance.csv`.
+- `cross_validation_summary.csv`, `cv_folds.json`, `selection.json`, `logistic_coefficients.csv`, `verification.json` and separate copied detection class/symbol coverage.
+- Seven PNGs: confusion matrices, ROC/PR curves, held-out comparison, grouped-CV comparison, RF importance, LR coefficients and per-patient F1.
+
+Five fitted pipelines and a separate **`models/selected_model.joblib`** are saved, with `model_metadata.json` recording configuration, feature ordering, versions, split/model hashes and results. Reloaded predictions match exactly; probabilities agree within absolute `1e-14` for parallel tree summation. Model binaries and large row-level prediction CSVs are ignored by Git. The full run took **60.682 seconds**; final selected-model fit/inference took **0.345/0.016 seconds** (inference includes both predict and predict_proba, excludes ECG processing). These are single-run times.
+
+All **317 tests passed in 12.66 seconds**. Independent verification checked all 23170 prediction rows, six persisted pipelines, train-only imputation/scaling statistics, five global metric rows, 45 patient rows, 45 symbol rows, fold assignments and seven plots. No working signal-processing module or source dataset was regenerated or modified.
+
+Metrics describe only **matched, eligible, complete heartbeat windows**, not all beats in a recording. Detection coverage remains separate: the source cohort retained 99.7259% of N versus 97.7987% of selected abnormal annotations. Detector selection bias, arrhythmia enrichment, correlated beats, only nine held-out patients, severe patient/subtype failures and offline future-dependent features prevent clinical/general population conclusions. Feature importance and coefficients do not establish causality or clinical significance. No future cardiovascular disease risk, Streamlit dashboard, SHAP, agentic AI or reinforcement learning is implemented.
 
 ## Run in the existing environment
 
@@ -64,7 +116,7 @@ The sensor uses DC power, so a mains notch is not automatically needed. Environm
 
 The elapsed time includes validation/copying and filtration, excluding synthesis, metrics, I/O and plotting. Full-recording reference metrics are always reported for synthetic runs. Separately labelled interior metrics exclude three seconds at each edge when enough samples exist. Clean-reference filtration is also measured to expose inherent distortion. Undefined or infinite metrics are JSON `null`; quality flags are engineering heuristics with potential false positives, not clinically validated scores.
 
-Milestones 2–5 add real-record validation, detection, segmentation, features and patient-separated dataset preparation below. No models or dashboard are included.
+Milestones 2–5 add real-record validation, detection, segmentation, features and patient-separated dataset preparation below. Milestone 6 above adds baseline models; the dashboard remains unimplemented.
 
 ## Milestone 2: cached PhysioNet benchmark
 
@@ -253,7 +305,7 @@ Outputs in `results/features/`:
 - `feature_correlations.csv`, `correlation_pair_counts.csv`: only the 21 feature columns, with pairwise missing-value handling and observation counts.
 - `verification.json`: independent numerical/artifact checks performed in this session.
 
-Total load-through-variability processing was **0.364 s** for 118 and **0.350 s** for 119 in the final run, excluding plots/output writing. Timings vary and do not establish continuous real-time performance. All 21 features for all rows, recording summaries, missingness, correlation cells, source hashes and plots were checked. Correlations/distributions describe repeated beats from two ECGs and can reflect mathematical coupling and recording differences; they are not independent-subject evidence. No noisy variants are combined as independent training examples. Classification, balancing and model training remain unimplemented.
+Total load-through-variability processing was **0.364 s** for 118 and **0.350 s** for 119 in the final run, excluding plots/output writing. Timings vary and do not establish continuous real-time performance. All 21 features for all rows, recording summaries, missingness, correlation cells, source hashes and plots were checked. Correlations/distributions describe repeated beats from two ECGs and can reflect mathematical coupling and recording differences; they are not independent-subject evidence. No noisy variants are combined as independent training examples. This feature demonstration does not train models; Milestone 6 above supplies the separate classification experiment.
 
 ## Milestone 5: labeled dataset and EDA
 
@@ -322,4 +374,4 @@ Outputs in `results/dataset/`:
 
 The three large required dataset CSVs are generated locally and ignored by Git; compressed intermediates remain in `data/`. Small manifests, audits and plots remain reviewable. The final full build took **27.108 s** with no derived-cache hits; this is a single-run observation, not a performance guarantee.
 
-This dataset supports a later heartbeat-level binary classification experiment. It is **not clinical diagnosis or prospective cardiovascular risk prediction**. Lead/symbol exclusions, imperfect detection/matching, selected-record enrichment, correlated beats and patient distribution shifts limit interpretation. Preserve the manifest and use training-only preprocessing and patient-grouped validation for future model work. **No model training, balancing, scaling, imputation or feature selection has been implemented.**
+This dataset supports the Milestone 6 heartbeat-level binary classification experiment above. It is **not clinical diagnosis or prospective cardiovascular risk prediction**. Lead/symbol exclusions, imperfect detection/matching, selected-record enrichment, correlated beats and patient distribution shifts limit interpretation. Preserve the manifest and use training-only preprocessing and patient-grouped validation. Dataset building itself performs no training, balancing, scaling, imputation or feature selection; learned imputation and LR scaling occur only inside the separate training pipelines.

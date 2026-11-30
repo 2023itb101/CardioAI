@@ -1,0 +1,378 @@
+{
+  "selected_model": "logistic_unweighted",
+  "selection_source": "training patient-grouped CV only",
+  "criterion": "Descending mean abnormal F1, then balanced accuracy, then AP; name breaks exact ties.",
+  "threshold": "Classifier default predict rule; no threshold tuning",
+  "folds": 3,
+  "smoke": true,
+  "evaluation_partition": "resubstitution smoke; not held out",
+  "feature_columns": [
+    "previous_rr_ms",
+    "next_rr_ms",
+    "previous_next_rr_ratio",
+    "local_mean_rr_ms",
+    "local_std_rr_ms",
+    "rr_deviation_ms",
+    "local_heart_rate_bpm",
+    "r_amplitude",
+    "amplitude_max",
+    "amplitude_min",
+    "amplitude_peak_to_peak",
+    "amplitude_mean",
+    "amplitude_median",
+    "amplitude_std",
+    "amplitude_variance",
+    "energy",
+    "rms",
+    "skewness",
+    "kurtosis_excess",
+    "qrs_region_energy",
+    "qrs_to_total_energy_ratio"
+  ],
+  "train_rows": 2859,
+  "evaluation_rows": 2859,
+  "train_patients": 36,
+  "evaluation_patients": 36,
+  "original_patient_overlap": 0,
+  "original_missing_feature_cells": {
+    "train": 141,
+    "test": 34
+  },
+  "entirely_missing_training_features": [],
+  "empty_feature_policy": "SimpleImputer(median, keep_empty_features=True): all-missing fit columns use 0; never drop columns.",
+  "software": {
+    "python": "3.14.4",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.1",
+    "scikit-learn": "1.9.1",
+    "joblib": "1.6.0",
+    "matplotlib": "3.11.2"
+  },
+  "data_hashes": {
+    "train": "9a4861c1112769e21a102f24b6663bb38ea14b3b7c7ad7a91cbd347b655c4059",
+    "test": "ee0ba5ded0bc5601ff2b6e3909b586d193cdf7a713effd8c7489f9c8f82a09de"
+  },
+  "input_manifest_sha256": "7a9842e19d882cb6ce45657b2bd1c96530f2ec80501efd98c2063f7e678b6c09",
+  "configurations": {
+    "dummy_majority": {
+      "constant": null,
+      "random_state": 42,
+      "strategy": "most_frequent"
+    },
+    "logistic_unweighted": {
+      "C": 1.0,
+      "class_weight": null,
+      "dual": false,
+      "fit_intercept": true,
+      "intercept_scaling": 1,
+      "l1_ratio": 0.0,
+      "max_iter": 3000,
+      "n_jobs": null,
+      "penalty": "deprecated",
+      "random_state": 42,
+      "solver": "lbfgs",
+      "tol": 0.0001,
+      "verbose": 0,
+      "warm_start": false
+    },
+    "forest_unweighted": {
+      "bootstrap": true,
+      "ccp_alpha": 0.0,
+      "class_weight": null,
+      "criterion": "gini",
+      "max_depth": 16,
+      "max_features": "sqrt",
+      "max_leaf_nodes": null,
+      "max_samples": null,
+      "min_impurity_decrease": 0.0,
+      "min_samples_leaf": 2,
+      "min_samples_split": 2,
+      "min_weight_fraction_leaf": 0.0,
+      "monotonic_cst": null,
+      "n_estimators": 5,
+      "n_jobs": 4,
+      "oob_score": false,
+      "random_state": 42,
+      "verbose": 0,
+      "warm_start": false
+    },
+    "logistic_balanced": {
+      "C": 1.0,
+      "class_weight": "balanced",
+      "dual": false,
+      "fit_intercept": true,
+      "intercept_scaling": 1,
+      "l1_ratio": 0.0,
+      "max_iter": 3000,
+      "n_jobs": null,
+      "penalty": "deprecated",
+      "random_state": 42,
+      "solver": "lbfgs",
+      "tol": 0.0001,
+      "verbose": 0,
+      "warm_start": false
+    },
+    "forest_balanced": {
+      "bootstrap": true,
+      "ccp_alpha": 0.0,
+      "class_weight": "balanced",
+      "criterion": "gini",
+      "max_depth": 16,
+      "max_features": "sqrt",
+      "max_leaf_nodes": null,
+      "max_samples": null,
+      "min_impurity_decrease": 0.0,
+      "min_samples_leaf": 2,
+      "min_samples_split": 2,
+      "min_weight_fraction_leaf": 0.0,
+      "monotonic_cst": null,
+      "n_estimators": 5,
+      "n_jobs": 4,
+      "oob_score": false,
+      "random_state": 42,
+      "verbose": 0,
+      "warm_start": false
+    }
+  },
+  "models": {
+    "dummy_majority": {
+      "path": "models\\smoke\\dummy_majority.joblib",
+      "sha256": "9793e9e186a7629a08538d2d6b772d4fe77b992321fc6542ce5f587c4ed84a92",
+      "reload_exact_predictions_probability_atol_1e_minus14": true
+    },
+    "logistic_unweighted": {
+      "path": "models\\smoke\\logistic_unweighted.joblib",
+      "sha256": "4a89af51fcd6f39207ffae405b9cda9157a67699ab8b0075c32d3c8372731bb0",
+      "reload_exact_predictions_probability_atol_1e_minus14": true
+    },
+    "selected_model": {
+      "path": "models\\smoke\\selected_model.joblib",
+      "sha256": "4a89af51fcd6f39207ffae405b9cda9157a67699ab8b0075c32d3c8372731bb0",
+      "reload_exact_predictions_probability_atol_1e_minus14": true
+    },
+    "forest_unweighted": {
+      "path": "models\\smoke\\forest_unweighted.joblib",
+      "sha256": "f554a543815fc397abc1aaa032c055134f603f7d282cef0aca3b8aed8c49b3bb",
+      "reload_exact_predictions_probability_atol_1e_minus14": true
+    },
+    "logistic_balanced": {
+      "path": "models\\smoke\\logistic_balanced.joblib",
+      "sha256": "0275582160cccf25ca4d91029ace4605c690bc03b1b2c1a586d50e7c2ac58611",
+      "reload_exact_predictions_probability_atol_1e_minus14": true
+    },
+    "forest_balanced": {
+      "path": "models\\smoke\\forest_balanced.joblib",
+      "sha256": "60cd14c88b29e0c40951a0444b7e3f7b055c62cac0648d58d92cc4c7ae07d051",
+      "reload_exact_predictions_probability_atol_1e_minus14": true
+    }
+  },
+  "detection_coverage": {
+    "source": "results\\dataset\\dataset_summary.json",
+    "note": "Detection/annotation coverage is separate from conditional classification metrics."
+  },
+  "results": [
+    {
+      "model": "dummy_majority",
+      "selected": false,
+      "training_seconds": 0.004879999905824661,
+      "inference_seconds": 0.002352100796997547,
+      "n_beats": 2859,
+      "normal_beats": 2082,
+      "abnormal_beats": 777,
+      "accuracy": 0.7282266526757608,
+      "balanced_accuracy": 0.5,
+      "precision": 0.0,
+      "recall": 0.0,
+      "specificity": 1.0,
+      "f1": 0.0,
+      "macro_f1": 0.42137219186399516,
+      "auroc": 0.5,
+      "average_precision": 0.27177334732423925,
+      "tn": 2082,
+      "fp": 0,
+      "fn": 777,
+      "tp": 0,
+      "cv_f1_mean": 0.0,
+      "cv_f1_std": 0.0,
+      "cv_balanced_accuracy_mean": 0.5,
+      "cv_balanced_accuracy_std": 0.0,
+      "cv_average_precision_mean": 0.271927138800142,
+      "cv_average_precision_std": 0.022631049463442025
+    },
+    {
+      "model": "logistic_unweighted",
+      "selected": true,
+      "training_seconds": 0.02124559972435236,
+      "inference_seconds": 0.003256400115787983,
+      "n_beats": 2859,
+      "normal_beats": 2082,
+      "abnormal_beats": 777,
+      "accuracy": 0.8887722980062959,
+      "balanced_accuracy": 0.8308613265385599,
+      "precision": 0.8614173228346457,
+      "recall": 0.703989703989704,
+      "specificity": 0.9577329490874159,
+      "f1": 0.7747875354107648,
+      "macro_f1": 0.8504685470829951,
+      "auroc": 0.9381788128185824,
+      "average_precision": 0.8951968086558078,
+      "tn": 1994,
+      "fp": 88,
+      "fn": 230,
+      "tp": 547,
+      "cv_f1_mean": 0.5235448143384112,
+      "cv_f1_std": 0.20139403713863532,
+      "cv_balanced_accuracy_mean": 0.6913562845215674,
+      "cv_balanced_accuracy_std": 0.13247340891680592,
+      "cv_average_precision_mean": 0.6072203885301236,
+      "cv_average_precision_std": 0.16599318684780653
+    },
+    {
+      "model": "forest_unweighted",
+      "selected": false,
+      "training_seconds": 0.020365599542856216,
+      "inference_seconds": 0.029804599471390247,
+      "n_beats": 2859,
+      "normal_beats": 2082,
+      "abnormal_beats": 777,
+      "accuracy": 0.9846100034977264,
+      "balanced_accuracy": 0.9753160941921749,
+      "precision": 0.9880159786950732,
+      "recall": 0.954954954954955,
+      "specificity": 0.9956772334293948,
+      "f1": 0.9712041884816754,
+      "macro_f1": 0.9803514975821266,
+      "auroc": 0.9988452841478778,
+      "average_precision": 0.9966728481863513,
+      "tn": 2073,
+      "fp": 9,
+      "fn": 35,
+      "tp": 742,
+      "cv_f1_mean": 0.3855140878652059,
+      "cv_f1_std": 0.08043450362099035,
+      "cv_balanced_accuracy_mean": 0.5880509121542581,
+      "cv_balanced_accuracy_std": 0.0344175338590811,
+      "cv_average_precision_mean": 0.4062654492966435,
+      "cv_average_precision_std": 0.1062106215658587
+    },
+    {
+      "model": "logistic_balanced",
+      "selected": false,
+      "training_seconds": 0.01812370028346777,
+      "inference_seconds": 0.003182600252330303,
+      "n_beats": 2859,
+      "normal_beats": 2082,
+      "abnormal_beats": 777,
+      "accuracy": 0.8786288912207065,
+      "balanced_accuracy": 0.872298502701961,
+      "precision": 0.7378318584070797,
+      "recall": 0.8584298584298584,
+      "specificity": 0.8861671469740634,
+      "f1": 0.793575252825699,
+      "macro_f1": 0.8538101679040558,
+      "auroc": 0.9370760220904313,
+      "average_precision": 0.8847315587222514,
+      "tn": 1845,
+      "fp": 237,
+      "fn": 110,
+      "tp": 667,
+      "cv_f1_mean": 0.5222879491467448,
+      "cv_f1_std": 0.19388337840638997,
+      "cv_balanced_accuracy_mean": 0.6840549667424076,
+      "cv_balanced_accuracy_std": 0.1378366768311826,
+      "cv_average_precision_mean": 0.595333180806647,
+      "cv_average_precision_std": 0.17375240171856127
+    },
+    {
+      "model": "forest_balanced",
+      "selected": false,
+      "training_seconds": 0.030537099577486515,
+      "inference_seconds": 0.032761200331151485,
+      "n_beats": 2859,
+      "normal_beats": 2082,
+      "abnormal_beats": 777,
+      "accuracy": 0.9923050017488633,
+      "balanced_accuracy": 0.9922965369651249,
+      "precision": 0.9796696315120712,
+      "recall": 0.9922779922779923,
+      "specificity": 0.9923150816522575,
+      "f1": 0.9859335038363172,
+      "macro_f1": 0.9903187018459391,
+      "auroc": 0.9997289384897454,
+      "average_precision": 0.9992607658886636,
+      "tn": 2066,
+      "fp": 16,
+      "fn": 6,
+      "tp": 771,
+      "cv_f1_mean": 0.4282931423229083,
+      "cv_f1_std": 0.11329704647125431,
+      "cv_balanced_accuracy_mean": 0.6056099631214343,
+      "cv_balanced_accuracy_std": 0.06897617224485288,
+      "cv_average_precision_mean": 0.4333771539204135,
+      "cv_average_precision_std": 0.10561059645435415
+    }
+  ],
+  "confusion_matrices": {
+    "dummy_majority": [
+      [
+        2082,
+        0
+      ],
+      [
+        777,
+        0
+      ]
+    ],
+    "logistic_unweighted": [
+      [
+        1994,
+        88
+      ],
+      [
+        230,
+        547
+      ]
+    ],
+    "forest_unweighted": [
+      [
+        2073,
+        9
+      ],
+      [
+        35,
+        742
+      ]
+    ],
+    "logistic_balanced": [
+      [
+        1845,
+        237
+      ],
+      [
+        110,
+        667
+      ]
+    ],
+    "forest_balanced": [
+      [
+        2066,
+        16
+      ],
+      [
+        6,
+        771
+      ]
+    ]
+  },
+  "total_seconds": 4.3580291997641325,
+  "limitations": [
+    "Offline binary heartbeat classification; not diagnosis or future cardiovascular disease risk.",
+    "Metrics apply only to matched, included annotation types with complete heartbeat windows.",
+    "Only 36 training and 9 held-out patients; correlated beats and rare subtypes limit generalization.",
+    "Fixed patient holdout, conditional detection selection bias and no external validation.",
+    "No threshold tuning, calibration, SMOTE, deep learning, SHAP or feature selection.",
+    "Impurity importance favors some correlated/continuous predictors; coefficients and importance are not causal.",
+    "Single-run timing includes predict and predict_proba; excludes signal processing."
+  ]
+}

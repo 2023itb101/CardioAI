@@ -1,0 +1,26 @@
+{
+  "all_checks_passed": true,
+  "test_rows_verified": 23170,
+  "predictive_features": 21,
+  "models_reloaded": 6,
+  "full_prediction_checks": 6,
+  "test_metric_rows_independently_recomputed": 5,
+  "per_patient_rows_verified": 45,
+  "per_symbol_rows_verified": 45,
+  "cv_folds_reproduced": 5,
+  "cv_validation_rows_covered_once": 77227,
+  "patient_overlap": 0,
+  "train_only_imputer_statistics_verified": true,
+  "train_only_scaler_statistics_verified": true,
+  "selected_from_cv_only": "logistic_unweighted",
+  "original_missing_cells": {
+    "train": 141,
+    "test": 34
+  },
+  "decoded_pngs": 7,
+  "source_sha256": {
+    "src\\model_training.py": "ee525a5bc9a57a0b51fdaa8b390ee3e2a82ec351e88af4efd1d9a016bfbfd1d3",
+    "src\\model_evaluation.py": "031bc1d1e16839c15a15357650988bc0ddfd031b49a0aa569202c4595399b8b6",
+    "train_models.py": "0bd97ea650d4f7a2afb604b894de4bdeacf462483cc8d2595b7a31c8ce3ab9a5"
+  }
+}

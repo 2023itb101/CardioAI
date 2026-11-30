@@ -473,4 +473,88 @@ The majority/minority ratio is **74585/25812 = 2.889547:1**, with 74.29% N and 2
 
 All **275 tests passed in 10.29 seconds**. Independent verification regenerated all feature columns and checked original expert row/sample/symbol assignments for all 100397 rows, confirmed maximal match counts using a separate sparse bipartite matcher on all 46 eligible records, reconstructed the patient split exactly, checked all 144 source hashes and validated training statistics/correlations and nine PNGs. Large exported CSVs are local regenerable artifacts ignored by Git; per-record compressed caches remain under `data/`. Small manifests and audits document exclusions and provenance.
 
-These are labels for a later **heartbeat-level classification** experiment. They do not diagnose patients, predict future cardiovascular events or validate a clinical system. Detector-dependent sampling, excluded leads/symbols, arrhythmia enrichment, subtype scarcity, offline future-dependent features and a single random patient holdout remain limitations. A future classifier will need training-only preprocessing and patient-grouped validation; no training, balancing or feature selection has been implemented here.
+These labels support **heartbeat-level classification**, not patient diagnosis, future cardiovascular event prediction or clinical validation. Detector-dependent sampling, excluded leads/symbols, arrhythmia enrichment, subtype scarcity, offline future-dependent features and a single random patient holdout remain limitations. Milestone 6 below adds training-only preprocessing and patient-grouped baseline validation.
+
+## Milestone 6: baseline classification and evaluation
+
+### Prediction problem and leakage boundaries
+
+Let `x_i` be the 21-feature vector from a matched complete heartbeat window, and `y_i=1` for an included abnormal annotation or `0` for N. This is an offline binary decision about that window. Labels, annotation symbols, timing errors, recording/patient IDs, peak/sample indices and all remaining metadata never enter `x_i`. The exact ordered allowlist in `feature_columns.json` must agree with the existing feature definitions. A saved pipeline rejects extra, missing, duplicate, reordered, nonnumeric or infinite input columns; missing feature values are permitted.
+
+The existing train/test SHA-256 hashes, complete dataset schema, binary label mapping, original patient identities, class counts and membership are checked before training. Duplicate detected/annotation keys are rejected rather than silently removed. The two recordings 201/202 remain in the same patient group. No ECG processing or dataset regeneration is needed.
+
+The fixed holdout has 77227 beats from 36 patients for training, and 23170 beats from 9 different patients for evaluation. Loading test features to check the schema and count NaNs does not fit any transform. Every learned imputer, scaler and classifier is fitted only on the relevant training partition, following the [scikit-learn leakage guidance](https://scikit-learn.org/stable/common_pitfalls.html).
+
+### Median imputation and standardization
+
+For feature `j`, learn `m_j = median({x_ij : training x_ij is observed})`. Missing values are replaced with `m_j`. Validation and test values never enter that median. The original CSVs are left unchanged. `SimpleImputer(strategy="median", keep_empty_features=True)` keeps all 21 columns; if an entire fitting-partition column is missing, its fallback is explicitly **0**, because a median cannot be estimated. This is a computational fallback, not a measured physiological value; it is reported in the fold/final audit. See the [official imputation documentation](https://scikit-learn.org/stable/modules/impute.html).
+
+For Logistic Regression, standardize the imputed training values using `z_ij = (x_ij - mu_j) / s_j`, with population standard deviation `s_j` learned on that same fitting partition. A constant feature uses scale 1. Apply those fixed values to validation/test observations. Random Forest needs no standardization. All steps belong to one scikit-learn Pipeline, cloned and refitted per CV fold, then separately refitted on the complete training set.
+
+### Logistic Regression
+
+The model estimates `p(y=1 | z) = 1/(1+exp(-(b + w^T z)))`. Training minimizes weighted binary cross-entropy plus an L2 coefficient penalty. In schematic form, `loss = sum_i a_i[-y_i log(p_i) - (1-y_i) log(1-p_i)] + lambda ||w||^2/2`; scikit-learn expresses regularization through `C`, with larger `C` weakening the penalty. Here `C=1`, `solver="lbfgs"`, `max_iter=3000` and `random_state=42` are fixed; a convergence warning stops the run. Both unweighted and balanced configurations are evaluated. Details of scaling/regularization conventions are in the [official Logistic Regression guide](https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression).
+
+Balanced weights for class `k` are `a_k = n/(2*n_k)`, recomputed using only the current fit partition. Weighting changes the training loss, not the dataset or test prevalence. It need not improve F1. A coefficient describes the conditional association per standardized feature in this fitted linear model. Correlated energy/amplitude/temporal predictors, preprocessing and confounding prevent causal or clinical interpretation.
+
+### Random Forest and majority baseline
+
+A Random Forest averages class probabilities from independently randomized decision trees fitted to bootstrap samples. Nodes seek impurity reductions; binary Gini impurity is `G = 1 - p_0^2 - p_1^2`. This experiment fixes **100 trees**, maximum depth **16**, minimum leaf size **2**, `max_features="sqrt"`, bootstrap sampling, `random_state=42`, and at most **4 parallel tree jobs**. These choices bound computation; they were set before held-out evaluation and are not an optimized search. Balanced and unweighted forests use identical remaining conditions. See [RandomForestClassifier](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html).
+
+Impurity feature importance sums training impurity reductions attributed to each feature and normalizes the total. Correlated features share importance and continuous/high-cardinality variables may receive biased importance. The plot does not establish causality, diagnostic usefulness or clinical significance. No permutation search or SHAP was implemented.
+
+The majority DummyClassifier always predicts the most frequent fitting-partition class (N here). Its held-out accuracy measures how much apparent success is possible without recognizing an abnormal beat. Its abnormal F1 is zero, balanced accuracy 0.5 and constant-score AUROC 0.5 when both classes occur. AP equals abnormal prevalence for constant scores.
+
+### Patient-grouped selection
+
+Use [StratifiedGroupKFold](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.StratifiedGroupKFold.html) with shuffled patient groups and seed 42. The splitter tries to preserve class proportions while keeping patients intact; class balance and equal fold sizes are not guaranteed. Try five folds first, decreasing only if both classes cannot occur in each fitting/validation side. Never substitute beat-wise CV. All five folds are feasible here, with validation patient counts **6, 8, 8, 7, 7**. Validation rows partition the training set once and every patient appears in exactly one validation fold.
+
+The primary selection score is the **unweighted arithmetic mean of fold abnormal-class F1**. Mean balanced accuracy and then average precision break ties; model name breaks an exact numerical tie. The dummy is a reference rather than a candidate. Fold standard deviations use the sample convention; they describe fold variation, not confidence intervals. No nested hyperparameter search, threshold optimization or test-score selection occurs. Save the CV decision before computing held-out predictions. Refit all four fixed candidates plus the dummy on the complete training data and report all held-out results without changing that decision.
+
+The classifier's default `predict` rule is retained (binary argmax of class probabilities, equivalent to 0.5 except ties). Test curves show ranking across thresholds descriptively; no operating threshold is selected from them. Weighted probabilities are not guaranteed calibrated clinical probabilities.
+
+### Metrics and denominators
+
+For abnormal=1, `TP` is correctly classified abnormal, `FN` abnormal predicted N, `FP` N predicted abnormal, and `TN` correctly classified N. Confusion matrices use true rows and predicted columns in order `[0,1]`: `[[TN,FP],[FN,TP]]`.
+
+- Accuracy: `(TP+TN)/(TP+TN+FP+FN)`.
+- Precision: `TP/(TP+FP)`.
+- Sensitivity/recall: `TP/(TP+FN)`.
+- Specificity: `TN/(TN+FP)`.
+- Balanced accuracy: `(sensitivity+specificity)/2`.
+- Abnormal F1: `2TP/(2TP+FP+FN)`.
+- Macro F1: arithmetic mean of the two class-specific F1 scores, with both classes explicitly specified.
+- AUROC: area under sensitivity versus false-positive rate as the score threshold varies; equivalently the probability an abnormal score ranks above a normal score, counting ties as half.
+- Average precision (AP): `sum_k (R_k-R_(k-1))*P_k` over descending score thresholds. It is not trapezoidal PR area; its baseline depends on abnormal prevalence.
+
+Precision/F1 use zero when the relevant positive prediction denominator is empty. Patient-level sensitivity or specificity is missing if the corresponding true class is absent. Balanced accuracy, AUROC and AP are also missing for single-true-class patients in this report. Such undefined entries are not converted to perfect scores. An all-normal patient's abnormal F1 is reported as zero under the fixed two-class convention and must be interpreted with its class counts. Per-patient rows are descriptive; pooled beat metrics weight high-volume patients more heavily.
+
+For each expert annotation symbol, `binary_target_recall = correctly classified rows of that symbol / eligible test rows of that symbol`. For N this is specificity; for an abnormal symbol it is sensitivity. It does not mean that the classifier identifies the specific arrhythmia subtype. Missing symbols receive no fabricated recall. Very small denominators must be read alongside counts.
+
+All classification denominators are **matched, included annotation types with complete feature windows**, not every expert heartbeat or detected event in a recording. Detection/retention coverage is copied separately from Milestone 5. The full eligible cohort retains 74585/74790 N and 25812/26393 selected abnormal expert beats; that selection bias is not corrected by classification. Missed/excluded events are outside this classifier experiment, not assumed correct negatives.
+
+### Persistence and timing
+
+Joblib stores each complete schema-check/imputation/scaling/classifier pipeline and a separate selected pipeline. Metadata records ordered features, parameters, Python/dependency versions, split hashes, selection source, scores and model-file hashes. Reloaded class predictions must match exactly; parallel tree probability accumulation is checked with absolute tolerance `1e-14` and zero relative tolerance because summation order can change at machine precision. Joblib files are trusted local artifacts and should not be loaded from untrusted sources; compatibility requires the recorded software environment.
+
+Training times measure fitting only, excluding loading/CV/plotting; CV rows retain fold fit times separately. Inference times measure both `predict` and `predict_proba` on the entire evaluation table, excluding ECG processing. These are single-run wall-clock measurements, not repeat benchmarks, real-time guarantees or per-beat end-to-end latency estimates. See README and PROGRESS for the actual numerical experiment.
+
+### Actual baseline experiment and its failures
+
+All **317 tests passed in 12.66 seconds**, including all 275 earlier tests. The training-only smoke used 2859 rows from all 36 training patients, three grouped folds and five trees. The full experiment used all existing rows with five folds; no complete ECG processing or dataset regeneration was performed.
+
+| Configuration | Training CV F1 mean ± SD | CV balanced accuracy | CV AP | Held-out F1 | Held-out AUROC | Held-out AP |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Logistic unweighted: selected** | **0.576256 ± 0.134002** | **0.725489** | **0.665760** | **0.638138** | **0.869082** | **0.786450** |
+| Logistic balanced | 0.535178 ± 0.070408 | 0.707401 | 0.647388 | 0.632625 | 0.860918 | 0.787203 |
+| Forest unweighted | 0.484170 ± 0.124412 | 0.665205 | 0.514425 | 0.514425 | 0.811992 | 0.697702 |
+| Forest balanced | 0.482574 ± 0.122423 | 0.667884 | 0.528618 | 0.577275 | 0.841466 | 0.725302 |
+| Majority dummy | 0 ± 0 | 0.500000 | 0.244974 | 0 | 0.500000 | 0.299612 |
+
+The selected model's true-row/predicted-column confusion matrix is `[[14625,1603],[2938,4004]]`. Therefore accuracy is `(14625+4004)/23170 = 0.804014`, sensitivity `4004/6942 = 0.576779`, specificity `14625/16228 = 0.901220`, precision `4004/(4004+1603) = 0.714107`, balanced accuracy **0.739000** and macro F1 **0.751877**. The dummy already achieves **0.700388** accuracy, demonstrating why accuracy alone is inadequate.
+
+Pooled performance conceals large patient differences. Patient 212 has only **10/1825** abnormal beats correctly classified (sensitivity **0.005479**, F1 **0.010899**); patient 234 has **3/53**, sensitivity **0.056604**. Conditional on annotation type, R has **104/2222 = 0.046805** binary recall, whereas V has **2732/2867 = 0.952912**. J has **0/50**, S **0/2**, a **0/2**, and j **0/1**. These observed failures are reported without subsequent feature/model/threshold changes. They demonstrate limited generalization rather than clinical validation. Patient 232 contains only abnormal examples; its absent-class metrics remain undefined.
+
+Weighting increases selected-abnormal sensitivity for LR in this particular holdout but reduces precision, specificity and F1. A better secondary test metric in a different configuration does not override the CV selection. Fold standard deviation is substantial, and a single nine-patient holdout cannot establish robust population performance. No beat-independent confidence intervals are claimed; correlated beats would make that assumption inappropriate.
+
+Full-run time was **60.682 seconds**, including CV, persistence checks, plotting and output. Final LR fit/predict-plus-probability times were **0.345/0.016 seconds**; no per-patient speed or clinical real-time claim follows. All 23170 predictions, six saved models, fold coverage, preprocessing statistics, 45 patient metric rows, 45 symbol rows and seven PNGs were independently checked. This remains offline classification of eligible matched windows, not prospective cardiovascular risk estimation or medical diagnosis.

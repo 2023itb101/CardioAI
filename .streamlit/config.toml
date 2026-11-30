@@ -1,0 +1,16 @@
+[server]
+address = "127.0.0.1"
+maxUploadSize = 20
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#176B82"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F5F8"
+textColor = "#172B3A"
+font = "sans-serif"
+chartCategoricalColors = ["#176B82", "#C66A3C", "#627C91", "#8C709B"]
+showSidebarBorder = true

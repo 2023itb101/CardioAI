@@ -1,0 +1,42 @@
+{
+  "automated_tests": {
+    "passed": 364,
+    "prior": 317,
+    "new": 47,
+    "seconds": 52.72
+  },
+  "prediction_parity": {
+    "record": "106",
+    "saved_eligible_rows": 2026,
+    "dashboard_detected": 2040,
+    "dashboard_segmented": 2040,
+    "dashboard_classified": 2040,
+    "all_saved_predictions_match": true,
+    "all_scores_match_atol_1e_minus14": true
+  },
+  "live_agent_interactions_initial": 8,
+  "live_agent_interactions_final": 3,
+  "local_health": "ok",
+  "runtime_exceptions": 0,
+  "browser_previews": [
+    "1440px desktop",
+    "430px mobile"
+  ],
+  "mobile_viewport_width": 430,
+  "mobile_body_width": 430,
+  "saved_model_hashes_unchanged": true,
+  "original_train_test_hashes_unchanged": true,
+  "source_sha256": {
+    "app.py": "0c4b22c32a0ec9679b83590b2be9305b53ed7201cfcf13f9019f224ef876858c",
+    "src\\inference.py": "87486e0c6b9bdf64f571ae9e427491d474679baf0a7f97a5fdc091561207bd7a",
+    "tests\\test_app.py": "912106caa0f67cf0d4dedab42af0d0e20063535aaf9b665057d9b334f0e6e9f2",
+    "tests\\test_inference.py": "bf86c673213fccdecfc0fb1d5705a3522a405325609a7ba63efb5f92204554b4"
+  },
+  "limitations": [
+    "CSV provenance remains user-declared; no external-device validation.",
+    "New-record inference is not restricted by expert annotations; held-out metrics are conditional.",
+    "Static type checking unavailable: ty/mypy not installed and ty not present in the offline tool cache.",
+    "AppTest and live agent checks do not by themselves establish browser rendering; desktop/mobile previews were separately inspected.",
+    "Research prototype only; no diagnosis, prospective risk or continuous real-time monitoring."
+  ]
+}

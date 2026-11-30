@@ -608,4 +608,76 @@ Independent verification reloaded all **six** saved full-run pipelines and verif
 - Future RR, complete post-peak windows and zero-phase filtering retain offline future dependence. No causal streaming evaluation was performed.
 - Weighted models are not necessarily better or probability-calibrated. Feature importance and coefficients do not establish causality or clinical significance; correlated predictors complicate interpretation.
 - The same single holdout must not become an iterative tuning set. Future model-design changes require an explicit training-only validation protocol and fresh independent evaluation.
-- Streamlit, SHAP, deep learning, SMOTE, agentic AI, reinforcement learning and personalized prospective risk work remain unimplemented.
+- Milestone 7 below integrates the Streamlit dashboard. SHAP, deep learning, SMOTE, agentic AI, reinforcement learning and personalized prospective risk work remain unimplemented.
+
+## Milestone 7 — integrated Streamlit ECG research dashboard
+
+Completed **2026-11-30**, using the existing **Python 3.14.4** environment and already installed **Streamlit 1.67.0**. Read AGENTS.md and the completed Milestone 6 log first. Applied the local developing-with-streamlit skill and its installed version-matched dashboard, theme, performance, charts, design and testing references. No package installation, saved-model retraining or complete dataset regeneration was performed.
+
+### Implemented interface and architecture
+
+- Added **app.py**, **src/inference.py**, **tests/test_inference.py**, **tests/test_app.py**, **.streamlit/config.toml**, and **results/dashboard/verification.json**. Recorded the installed Streamlit version in requirements.txt. Existing working source engines are unchanged.
+- Exact app title: **CardioAI — ECG Intelligence Research Platform**. Native Streamlit responsive cards, readable typography, teal/slate scientific theme, bounded tables and interactive Vega/Altair charts; no custom CSS or remote data service.
+- Five workspaces: **Project Overview**, **ECG Signal Analysis**, **Heartbeat Classification**, **Experimental Results**, and **Research Limitations and Future Scope**. Every page has a prominent offline research-prototype disclaimer.
+- The implemented overview shows acquisition → filtration → R-peak detection → segmentation → 21 features → machine learning → evaluation. Adaptive preprocessing, explainable AI, agentic orchestration, personalized prospective cardiovascular risk and reinforcement learning are explicitly separate proposed modules, not implemented capabilities.
+- Cached original MIT-BIH selection reuses the full-release integrity-checked reader without downloading. It verifies original record IDs/headers/annotations, selects MLII by name, uses 360 Hz/mV and refuses records 102/104. Record 114's MLII channel ordering is covered by a new test.
+- CSV supports explicit column/header selection, initial-row skipping, configurable uniform sampling frequency, lead, units and metadata confirmation. Shows sample count/duration. Missing, nonnumeric, infinite, empty or malformed input is rejected without silently dropping/interpolating rows. Interactive limits: **20 MiB / 2000000 samples**. CSV provenance is user-declared and external-device performance remains unvalidated.
+- Reuses full-record ECGFilterEngine, optional 50/60 Hz notch, quality flags/ADC clipping when limits are supplied, NeuroKit detection with second cleaning disabled, aligned default 200/400 ms segmentation, original feature extraction and unvalidated recording-level RR variability. Full-record Welch PSD and all original sample indices are retained.
+- Signal view shows raw/filtered ECG with peaks, selectable time interval, PSD, engineering quality flags, RR histogram/statistics, individual heartbeat segments and feature rows. Display slicing/subsampling never reprocesses the full recording. Input edits apply on a new Analyze ECG action; source and previous processing time identify the last completed analysis.
+- Classification loads the trusted selected full-run unweighted LR Pipeline after checking metadata, model SHA-256, 21-feature ordering and software versions. Only declared features enter prediction; the original imputer/scaler/classifier is never fitted on input data. Shows classes, abnormal scores, feature inspection, class distribution and detected/segmented/classified/unclassified counts.
+- Requires raw MLII, **360 Hz**, **mV**, original **0.5–40 Hz filter**, **notch off**, default **200/400 ms segmentation** and the unchanged feature defaults. Unconfirmed/incompatible sources, fewer than two peaks or no complete windows block scoring while analysis remains usable. No resampling, lead/unit conversion or polarity inference is attempted. DC power does not eliminate environmental mains interference; notch remains available for analysis but blocks this model's scoring.
+- Retrospective annotation eligibility is not falsely inferred for new inputs: inference scores complete detected windows without expert gating. Paced, unknown or unmatched detections cannot automatically be removed, and this population differs from the matched eligible test cohort. Boundary/compatibility/pending reasons remain explicit.
+
+### Saved results and negative findings
+
+Result panels load existing CSV/JSON/PNG artifacts, not hardcoded metrics or regenerated experiments. They show synthetic reference filtration metrics, real-record filter comparisons/noisy and noise-free conditions, raw/filtered peak matching, dataset/class/patient counts, patient-separated split, model/CV comparison, confusion matrices, ROC/PR curves and patient/symbol tables. Missing artifacts produce warnings without crashing unrelated panels.
+
+The page calculates and prominently displays the existing negative results:
+
+- **9/24** noisy cases have SNR degradation for **each order 2/4/6**.
+- **14/24** noisy cases have R-peak F1 degradation after filtering.
+- Selected-model patient **212 sensitivity = 0.55%**.
+- Selected-model **R-symbol binary target recall = 4.68%**.
+- Abnormal retention **97.7987%**, below N retention **99.7259%** in the eligible source cohort.
+
+These are distinct experimental denominators. The dashboard preserves the existing **100397** labeled rows, **21** predictors, **36/9** disjoint train/test patients, selected LR and saved CV/holdout metrics. No metric-driven tuning or future-risk interpretation occurs.
+
+### Privacy, caching and reliability
+
+Uploaded ECG, features and predictions remain in per-session memory, never on disk or in global data caches. No patient-data external API, cloud inference or upload service is used. Configuration binds **127.0.0.1** and disables usage telemetry. Clear session analysis removes completed arrays/predictions; the uploader's remove control discards its own file buffer. This local prototype does not implement multi-user clinical hosting or authentication.
+
+Only public cached MIT-BIH analyses use bounded `st.cache_data(max_entries=2)`; small saved result tables use a separate bounded cache. Models use `st.cache_resource(max_entries=1)`. File timestamps/sizes key cache invalidation. Work happens on Analyze/Classify actions, and view changes reuse the completed results. Missing models/cache files/results, malformed CSV, short/flat signals, insufficient peaks and incompatible notch/acquisition settings have visible messages rather than diagnostic substitutes.
+
+### Actual tests and runtime verification
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/test_inference.py tests/test_app.py -q
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+The initial **44 new tests passed in 27.80 s**. Added three tests for model hash/software integrity, missing-result panels and a missing-model inference error. The first complete suite passed **364 tests in 55.19 s**. After adding a quality warning on the classification page and a readable architecture caption, the **final full suite passed 364 tests in 52.72 s, exit code 0**: all **317 prior tests + 47 new tests**, no skips/failures. No automated test run failed.
+
+Coverage includes exact saved-Pipeline prediction equality, feature order/metadata exclusion, original-grid alignment and input preservation, no second preprocessing, compatible/incompatible lead/fs/units/provenance/window/notch settings, CSV header/column/skip-row parsing, missing/invalid samples, invalid fs, short/flat/one-peak input, display slicing without processing, missing/corrupt artifacts, original MLII selection, all five workspaces and all five experiment panels, actual negative-finding text, interval reruns, prediction controls and session clearing.
+
+The AppTest uploader does not exercise a real browser file chooser; CSV parsing/selection/validation is covered by pure tests, while the no-file upload flow is smoke-tested in the UI. No private patient CSV was used for verification.
+
+Started an isolated headless local server on **127.0.0.1:8765**, with the temporary agent API enabled only through CLI. Health returned **ok**. Read its generated OpenAPI schema, then completed **8 initial + 3 final live interactions**, including cached analysis, interval changes, classification, saved-model results and limitations. Every response was **ready**, with **zero runtime exceptions**; the server console had no application warnings/tracebacks. It is stopped after verification; the normal launch command above uses port 8501 without enabling the agent API.
+
+Desktop **1440 px** and mobile **430 px** Chrome previews were rendered and visually inspected. The mobile body width was **430 px**, matching the viewport with no horizontal overflow. An initial screenshot was captured before the mobile page finished loading; a subsequent browser check explicitly waited for the saved-result cards before capturing the verified mobile preview. Public-data screenshots and temporary browser/runtime files stay under ignored `data/`.
+
+For independent inference verification, reran only the original pipeline on cached held-out record **106**, not the full cohort. It yielded **2040 detected / 2040 complete / 2040 classified** windows. All **2026** retrospectively eligible rows in the saved Milestone 6 prediction export were present and their predicted classes matched **exactly**, with score absolute error <= **1e-14**. The extra 14 detections are not claimed eligible or correctly classified; inference does not have the retrospective annotation gate.
+
+Verified all **six** saved full-run model hashes and both original train/test CSV hashes are unchanged. No pre-existing tracked source engine changed. Python compilation and `git diff --check` passed, with only standard LF/CRLF notices. Optional static type checking was unavailable: neither ty nor mypy is installed, and ty was absent from the offline tool cache. No type-check success is claimed; execution tests and live checks passed.
+
+Small reproducible audit summary: **results/dashboard/verification.json**. Main execution documentation and mathematical/provenance explanation were added to README.md and STUDY_GUIDE.md.
+
+### Limitations and remaining scope
+
+- Offline research prototype, not medical diagnosis, treatment guidance, continuous monitoring or prospective cardiovascular disease prediction. Scores are uncalibrated selected-abnormal heartbeat outputs, not future-risk probabilities.
+- CSV acquisition metadata is user-confirmed rather than independently verified. Different sensors, lead morphology, calibration, artifacts and recording protocols require external validation.
+- Classifier testing is conditional on eligible matched windows; new-record scoring cannot automatically exclude unknown/paced/unmatched events. Detection coverage remains a separate measurement.
+- Severe patient/subtype failures, lower abnormal retention, only nine held-out patients, correlated beats and arrhythmia enrichment remain unchanged. The interface does not improve or clinically validate the model.
+- Display subsampling can hide details in very long views; use short intervals to inspect morphology. Quality/short-duration RR flags are descriptive, not clinical certification or true NN HRV.
+- Multi-user production security, hardware integration, authentication and clinical data governance are outside this local milestone.
+- Adaptive preprocessing, SHAP/explainable AI, agentic AI, reinforcement learning and personalized prospective risk remain proposed and unimplemented.

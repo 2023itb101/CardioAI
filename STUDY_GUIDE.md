@@ -558,3 +558,53 @@ Pooled performance conceals large patient differences. Patient 212 has only **10
 Weighting increases selected-abnormal sensitivity for LR in this particular holdout but reduces precision, specificity and F1. A better secondary test metric in a different configuration does not override the CV selection. Fold standard deviation is substantial, and a single nine-patient holdout cannot establish robust population performance. No beat-independent confidence intervals are claimed; correlated beats would make that assumption inappropriate.
 
 Full-run time was **60.682 seconds**, including CV, persistence checks, plotting and output. Final LR fit/predict-plus-probability times were **0.345/0.016 seconds**; no per-patient speed or clinical real-time claim follows. All 23170 predictions, six saved models, fold coverage, preprocessing statistics, 45 patient metric rows, 45 symbol rows and seven PNGs were independently checked. This remains offline classification of eligible matched windows, not prospective cardiovascular risk estimation or medical diagnosis.
+
+## Milestone 7: integrated local research dashboard
+
+### Architecture and sample alignment
+
+`app.py` provides presentation and session controls; `src/inference.py` provides local CSV parsing, cached-record access, orchestration, compatibility checks and prediction. All existing filter, quality, detector, segmenter, feature and RR variability engines remain unchanged. No model is refitted and no cohort is regenerated. The local launch command is:
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+The implemented data path is acquisition from cached MIT-BIH or CSV → full-record filtration → R-peak detection → complete-window segmentation → 21-feature extraction → saved ML Pipeline → descriptive presentation. Evaluation panels read existing artifacts. These are offline operations: zero-phase filtering, next RR and complete post-peak windows require future samples. The dashboard is not a continuous real-time monitor.
+
+The sample grid is preserved throughout. For sample index `n`, displayed time is `n/fs`; segment relative time is `(n-R)/fs`. Selecting `[a,b)` seconds only selects original indices `[floor(a*fs), floor(b*fs))` from the completed result. It never refilters the selected interval, so display controls do not introduce new artificial filter boundaries or change the full-record RR context. For a large interval, a display stride `ceil(display_samples/6000)` limits browser payload; full-resolution samples and original peak markers still supply analysis/features. A narrow interval is preferable for waveform interpretation because display subsampling can hide detail.
+
+Filtering is applied once by ECGFilterEngine. Detection explicitly uses `input_kind="filtered", filter_raw=False`; NeuroKit's internal detection smoothing is not a second call to ECG cleaning. Default segmentation is `[R-200 ms, R+400 ms)`, and feature extraction receives all full-record peaks plus aligned complete segments. Boundary windows are counted and skipped; missing temporal measurements are left for the fitted imputer. Full-record Welch PSD uses the existing Hann-window/detrending settings and amplitude-unit-squared per Hz. It is not the spectrum of just the selected time view.
+
+### Input provenance and model compatibility
+
+Cached originals use the existing integrity-checked MLII loader. Record 114's reversed lead ordering is handled by name; 102/104 lack MLII and are refused. The app never downloads data. CSV input specifies a header flag, initial rows to skip, one amplitude column, uniform sampling frequency, lead and units. Parsing preserves missing rows, rejects invalid/nonfinite samples and never interpolates. The interactive cap is 20 MiB and 2000000 samples. CSV timing regularity and physical calibration cannot be established merely from a declared sampling frequency.
+
+The feature engine can numerically analyze other sampling frequencies or amplitude units, but its output is not automatically compatible with this trained model. Discrete energy `sum(x[n]^2)` depends on amplitude scaling and sample count, and morphology changes with lead and preprocessing. Therefore classification requires **MLII, 360 Hz, mV, confirmed raw unfiltered input, default 0.5–40 Hz filtering, notch off and original 200/400 ms windows**. The original fixed QRS-energy/local-RR feature settings are retained. No resampling, amplitude calibration, lead conversion or polarity inference is attempted. CSV provenance is explicitly user-declared, not independently validated; different devices still require external validation.
+
+The optional 50/60 Hz notch remains useful for analysis when environmental mains interference is possible despite DC power. It changes preprocessing relative to the training experiment and therefore blocks this saved classifier. Fewer than two detected peaks or no complete windows also blocks scoring. Signal-quality flags are engineering warnings rather than clinical acceptance tests. ADC clipping remains unknown unless limits are supplied in the current amplitude units. No artifact correction or clinical NN annotation is inferred from those flags or predictions.
+
+Before deserializing the trusted local model, check metadata for the full-run selected unweighted Logistic Regression, exact ordered feature list, saved SHA-256 and package versions. The persisted schema guard, median imputer, StandardScaler and classifier are used unchanged. Identifiers and all other metadata are excluded from predictive inputs. For each feature vector, the same standardized logistic function produces the abnormal score; neither median nor scaler is fitted on uploaded data.
+
+`p(selected abnormal | features)` is an uncalibrated classifier score under this research cohort. It is not `p(future cardiovascular disease | patient)` and is not a diagnostic conclusion. N-like predictions do not establish a healthy patient. The dashboard provides no medical advice or treatment recommendations.
+
+### Retrospective eligibility versus new-record inference
+
+Saved classifier evaluation includes only detected, matched, permitted annotation symbols with complete windows. New-record inference has no adjudicated beat labels; the dashboard scores complete detections without annotation gating, including events that might later prove paced, unknown or unmatched. Counts distinguish detected, segmented, classified and remaining unclassified detections; boundary and compatibility reasons are displayed. This is not a claim to automatically recognize or reject excluded arrhythmias.
+
+On held-out record **106**, the dashboard produced **2040 detections / 2040 complete segments / 2040 predictions**. All **2026** rows present in the saved eligible test experiment had exactly matching classes and scores within `1e-14`. The additional 14 detections do not have the same retrospective eligibility guarantee. Their existence cannot be counted as improved end-to-end accuracy or coverage. This check validates pipeline consistency, not external clinical performance.
+
+RR panels call the existing recording-level variability module with unvalidated detected intervals. They show SDRR/pRR50 rather than asserting NN-based SDNN/pNN50. Minimum-duration/contiguity flags and missing values remain visible. No individual heartbeat supplies a clinical HRV conclusion; fixed QRS-region energy is not measured clinical QRS duration.
+
+### Caching, privacy and failure handling
+
+Streamlit reruns presentation on widget changes. Public cached-record analyses use bounded `st.cache_data(max_entries=2)`; saved result tables use a separate bounded cache. Source-file timestamps/sizes participate in cache keys. Trusted fitted models use `st.cache_resource(max_entries=1)` with model/metadata stamps. Expensive full-record work occurs only on Analyze ECG, not inside hidden tabs or interval changes. The last completed source/settings remain explicit when controls are edited.
+
+Uploaded samples, features and predictions are kept in per-session memory, never the shared data cache or disk. No code sends patient data to an external service. The default server binds to localhost and telemetry is disabled. Clearing analysis removes completed arrays/predictions; removing the uploader item clears its file buffer. Session state is not a persistent medical record store; multi-user authorization, production security and clinical governance are outside scope.
+
+Missing models, cache files or experiment artifacts produce visible messages and leave unrelated views usable. Invalid CSV, short recordings, no/one peak, incomplete boundaries and incompatible settings are handled without a diagnostic substitute or fabricated measurement. Saved experimental panels derive negative counts from artifact contents: SNR declines in **9/24** noisy cases per order, R-peak F1 declines in **14/24**, patient 212 sensitivity is **0.55%**, R-symbol recall **4.68%**, and abnormal retention is **97.7987%** versus N **99.7259%**. They are separate experiments/denominators, not a combined performance claim.
+
+### Verification and proposed scope
+
+All **364 tests passed** (317 existing plus 47 new; final runtime in PROGRESS). Tests cover prediction equality to the saved Pipeline, input/processing compatibility, CSV headers/columns/missing rows, model hash/environment checks, original lead selection, grid alignment, no double preprocessing, short/flat/insufficient detections, session clearing, all workspaces and missing artifacts. Runtime verification additionally exercised eight live local agent interactions and browser previews at desktop and 430-pixel width; the mobile body width equaled its viewport width. No dataset regeneration or saved-model refitting was performed.
+
+Adaptive preprocessing, explainable AI, agentic orchestration, personalized prospective cardiovascular risk and reinforcement learning are shown separately as **proposed, not implemented**. No SHAP or future-risk inference is included. This milestone integrates the existing research experiment and exposes its failures; it does not expand clinical validity.

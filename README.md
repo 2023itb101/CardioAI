@@ -2,7 +2,41 @@
 
 An Explainable Agentic AI Framework with Reinforcement Learning for Personalized Cardiovascular Risk Prediction.
 
-Milestones 1–4 implement offline ECG filtration, validation, beat detection, segmentation and features. Milestone 5 adds a **labeled heartbeat dataset, patient-wise holdout and training-only EDA**. Milestone 6 adds patient-grouped baseline training and held-out evaluation. This is a research prototype, not a medical diagnostic tool. The models classify individual eligible heartbeat windows; they do not predict future cardiovascular disease risk. Explainable AI, agentic AI and reinforcement learning belong to Semester 2.
+Milestones 1–4 implement offline ECG filtration, validation, beat detection, segmentation and features. Milestone 5 adds a **labeled heartbeat dataset, patient-wise holdout and training-only EDA**. Milestone 6 adds patient-grouped baseline training and held-out evaluation. Milestone 7 integrates the existing engines, saved model and experimental artifacts in a local Streamlit dashboard. This is a research prototype, not a medical diagnostic tool. The models classify individual heartbeat windows; they do not predict future cardiovascular disease risk. Explainable AI, agentic AI and reinforcement learning belong to Semester 2.
+
+## Launch the research dashboard
+
+From the project root, using the existing Python 3.14.4 environment:
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+Open **http://127.0.0.1:8501**. The project configuration binds the server to localhost, disables usage telemetry and provides a restrained scientific theme. Streamlit **1.67.0** was already installed and is now recorded in requirements.txt. No new packages, model training or complete dataset regeneration are needed.
+
+The dashboard is titled **CardioAI — ECG Intelligence Research Platform** and has five workspaces:
+
+- **Project Overview:** implemented acquisition → filtration → R-peak detection → segmentation → features → ML → evaluation architecture, dataset counts and saved CV/test results.
+- **ECG Signal Analysis:** cached original MIT-BIH selection or a single ECG column from CSV; full-record filtration, optional notch, engineering quality indicators, peaks, heartbeat windows, unchanged 21 features, Welch PSD and descriptive RR variability.
+- **Heartbeat Classification:** the selected saved unweighted Logistic Regression Pipeline, per-beat abnormal-class scores, predictions, feature inspection and detected/segmented/classified/unclassified counts.
+- **Experimental Results:** saved synthetic and real filtration, raw/filtered R-peak validation, dataset/patient split, model comparisons, confusion matrices, ROC/PR curves and patient/symbol metrics. No benchmark is rerun when viewing these panels.
+- **Research Limitations and Future Scope:** explicit boundaries and proposed adaptive preprocessing, explainable AI, agentic orchestration, personalized future risk prediction and reinforcement learning. These future modules are not implemented.
+
+For cached records, MLII is selected by name at 360 Hz in mV and the existing loader validates header/length/annotations/digital integrity. Missing recordings are not downloaded by the app. Records 102/104 lack MLII and are refused. For CSV, select whether a header is present, how many initial rows to skip, the amplitude column, uniform sampling frequency, lead and amplitude units. Uploads are limited to **20 MiB / 2000000 samples** for interactive use. Missing/nonnumeric/infinite samples are rejected; no rows are silently dropped or interpolated. No automatic lead conversion, resampling, unit conversion or polarity selection occurs.
+
+Classification requires **raw, unfiltered MLII / 360 Hz / calibrated mV**, the existing default **0.5–40 Hz fourth-order zero-phase filter**, notch off, and **200 ms before / 400 ms after** segmentation. The fixed local-RR and QRS-energy settings remain the original feature-engine defaults. CSV acquisition metadata cannot be independently verified: classification requires explicit user confirmation and still carries an external-device validation warning. Incompatible data can be analyzed but cannot be classified. At least two detected peaks and a complete window are required. Notch filtering stays optional because DC power does not rule out environmental interference; enabling it blocks use of this saved classifier.
+
+Press **Analyze ECG** to process the complete recording once. Start/duration controls only slice the completed result and cap display points; they do not refilter a cropped interval. Input changes take effect after pressing Analyze ECG again, and the displayed source identifies the last completed analysis. **Classify heartbeats** applies the original saved pipeline without fitting. The pipeline hash, feature ordering, selected configuration and software versions are checked. Missing model/result files produce visible messages. **Clear session analysis** removes completed analysis and predictions; remove the upload in the uploader to discard its file buffer too.
+
+Uploaded samples, features and predictions remain in session memory and are not written to disk, globally cached or sent to external services. Only public cached MIT-BIH analyses and saved result tables use bounded data caches; the trusted model uses a shared resource cache. Caches include source-file timestamps/sizes for invalidation. Run this local prototype on a trusted machine; multi-user hosting, authentication and clinical data governance are not implemented.
+
+**Interpretation:** scores are abnormal-heartbeat classifier outputs, not calibrated clinical or future cardiovascular risk probabilities. No medical advice, treatment recommendations or diagnosis is provided. Engineering quality flags are not clinical validation. RR variability uses unvalidated detected intervals, not adjudicated NN HRV. Zero-phase filtering and future RR/post-peak features make this offline analysis, not real-time monitoring.
+
+New-record inference scores complete detections without expert annotation gating; paced/unknown/unmatched events cannot automatically be removed. Saved held-out metrics apply only to retrospectively matched eligible windows, not every displayed prediction. On record 106, all **2026** saved eligible predictions/scores matched, but the dashboard scored **2040** complete detections in total. This difference is reported, not treated as improved detection or classification coverage.
+
+Negative findings are read from artifacts: **9/24 SNR degradations per filter order**, **14/24 R-peak F1 degradations**, selected-model patient 212 sensitivity **0.55%**, R-symbol binary recall **4.68%**, and abnormal retention **97.7987%** versus N **99.7259%**. The dashboard does not conceal failures or tune models in response to them.
+
+Verification: all **364 tests passed in 52.72 seconds** (317 prior + 47 new), saved-pipeline prediction parity, live local HTTP/agent interactions, and desktop/mobile browser previews. Run tests with `.\.venv\Scripts\python.exe -m pytest -q`. Missing-input/model/result, notch incompatibility, short/flat recordings, insufficient peaks and session clearing are covered. The local test server is stopped after verification; use the launch command above for a fresh session.
 
 ## Milestone 6: baseline models
 
@@ -54,7 +88,7 @@ Five fitted pipelines and a separate **`models/selected_model.joblib`** are save
 
 All **317 tests passed in 12.66 seconds**. Independent verification checked all 23170 prediction rows, six persisted pipelines, train-only imputation/scaling statistics, five global metric rows, 45 patient rows, 45 symbol rows, fold assignments and seven plots. No working signal-processing module or source dataset was regenerated or modified.
 
-Metrics describe only **matched, eligible, complete heartbeat windows**, not all beats in a recording. Detection coverage remains separate: the source cohort retained 99.7259% of N versus 97.7987% of selected abnormal annotations. Detector selection bias, arrhythmia enrichment, correlated beats, only nine held-out patients, severe patient/subtype failures and offline future-dependent features prevent clinical/general population conclusions. Feature importance and coefficients do not establish causality or clinical significance. No future cardiovascular disease risk, Streamlit dashboard, SHAP, agentic AI or reinforcement learning is implemented.
+Metrics describe only **matched, eligible, complete heartbeat windows**, not all beats in a recording. Detection coverage remains separate: the source cohort retained 99.7259% of N versus 97.7987% of selected abnormal annotations. Detector selection bias, arrhythmia enrichment, correlated beats, only nine held-out patients, severe patient/subtype failures and offline future-dependent features prevent clinical/general population conclusions. Feature importance and coefficients do not establish causality or clinical significance. Milestone 7 integrates these saved experiments into the dashboard; prospective risk prediction, SHAP, agentic AI and reinforcement learning remain unimplemented.
 
 ## Run in the existing environment
 
@@ -116,7 +150,7 @@ The sensor uses DC power, so a mains notch is not automatically needed. Environm
 
 The elapsed time includes validation/copying and filtration, excluding synthesis, metrics, I/O and plotting. Full-recording reference metrics are always reported for synthetic runs. Separately labelled interior metrics exclude three seconds at each edge when enough samples exist. Clean-reference filtration is also measured to expose inherent distortion. Undefined or infinite metrics are JSON `null`; quality flags are engineering heuristics with potential false positives, not clinically validated scores.
 
-Milestones 2–5 add real-record validation, detection, segmentation, features and patient-separated dataset preparation below. Milestone 6 above adds baseline models; the dashboard remains unimplemented.
+Milestones 2–5 add real-record validation, detection, segmentation, features and patient-separated dataset preparation below. Milestone 6 adds baseline models, and Milestone 7 integrates the local dashboard described above.
 
 ## Milestone 2: cached PhysioNet benchmark
 

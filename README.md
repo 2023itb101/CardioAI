@@ -1,8 +1,8 @@
-# CardioAI — ECG filtration, beat detection and segmentation
+# CardioAI — ECG filtration, detection, segmentation and features
 
 An Explainable Agentic AI Framework with Reinforcement Learning for Personalized Cardiovascular Risk Prediction.
 
-Milestone 1 implements an **offline ECG filtration engine**; Milestone 2 adds acquisition and paired-record filtration validation; Milestone 3 adds **R-peak detection and heartbeat segmentation**. This is a research prototype, not a medical diagnostic tool. ECG abnormality classification and future cardiovascular risk prediction are different tasks; neither is implemented here. Explainable AI, agentic AI and reinforcement learning belong to Semester 2.
+Milestone 1 implements an **offline ECG filtration engine**; Milestone 2 adds acquisition and paired-record filtration validation; Milestone 3 adds **R-peak detection and heartbeat segmentation**; Milestone 4 adds **heartbeat features and recording-level RR variability**. This is a research prototype, not a medical diagnostic tool. ECG abnormality classification and future cardiovascular risk prediction are different tasks; neither is implemented here. Explainable AI, agentic AI and reinforcement learning belong to Semester 2.
 
 ## Run in the existing environment
 
@@ -64,7 +64,7 @@ The sensor uses DC power, so a mains notch is not automatically needed. Environm
 
 The elapsed time includes validation/copying and filtration, excluding synthesis, metrics, I/O and plotting. Full-recording reference metrics are always reported for synthetic runs. Separately labelled interior metrics exclude three seconds at each edge when enough samples exist. Clean-reference filtration is also measured to expose inherent distortion. Undefined or infinite metrics are JSON `null`; quality flags are engineering heuristics with potential false positives, not clinically validated scores.
 
-Milestone 2 adds the paired real-record validation below; Milestone 3 adds detection and segmentation in its own section. Later dataset preparation must prevent patient-level leakage. No feature extraction, models or dashboard are included.
+Milestones 2–4 add real-record validation, detection, segmentation and feature extraction below. Later dataset preparation must prevent patient-level leakage. No models or dashboard are included.
 
 ## Milestone 2: cached PhysioNet benchmark
 
@@ -183,6 +183,74 @@ Pooled noisy-interval F1, calculated by summing TP/FP/FN across the two referenc
 | 18 | 0.988809 | 0.986316 |
 | 24 | 0.997581 | 0.996510 |
 
-Filtering improved F1 in **9/24** individual noisy cases, tied in **1/24** and worsened it in **14/24**. Original-reference F1 ranged from **0.998244–1.000000 raw** and **0.998684–1.000000 filtered**; even a perfect F1 within 150 ms does not imply exact R-peak localization. Fixed detector settings, tolerance and windows were declared before running; no parameters were tuned on these recordings. This is a descriptive development benchmark using **two underlying ECGs**, not independent clinical validation. Preserve patient/reference grouping for future splits. No feature extraction or machine learning is implemented.
+Filtering improved F1 in **9/24** individual noisy cases, tied in **1/24** and worsened it in **14/24**. Original-reference F1 ranged from **0.998244–1.000000 raw** and **0.998684–1.000000 filtered**; even a perfect F1 within 150 ms does not imply exact R-peak localization. Fixed detector settings, tolerance and windows were declared before running; no parameters were tuned on these recordings. This is a descriptive development benchmark using **two underlying ECGs**, not independent clinical validation. Preserve patient/reference grouping for future splits. Milestone 4 adds separate feature extraction below; machine learning remains unimplemented.
 
 The NeuroKit method uses gradient thresholding and positive local maxima; inverted/biphasic QRS, fast rhythms, ectopic beats and electrode motion can cause errors. Detected RR/rates and windows include such mistakes; they are not clinical measurements or beat-type labels. See [NeuroKit ECG documentation](https://neuropsychology.github.io/NeuroKit/functions/ecg.html#ecg-peaks), [NeuroKit method source](https://neuropsychology.github.io/NeuroKit/_modules/neurokit2/ecg/ecg_findpeaks.html), [PhysioNet beat annotation criteria](https://physionet.org/static/lightwave/doc/annotations.html), and `STUDY_GUIDE.md` for details.
+
+## Milestone 4: feature extraction and recording variability
+
+```powershell
+.\.venv\Scripts\python.exe demo_features.py
+.\.venv\Scripts\python.exe -m pytest -q
+# Optional settings; keep runs with different settings in separate directories
+.\.venv\Scripts\python.exe demo_features.py --channel V1 --intervals-before 5 --intervals-after 5 --output-dir results/features_v1
+```
+
+The default demo uses **only cached references 118/119, MLII**, without downloading or reading noisy variants. It runs raw ECG → existing default filter once → existing NeuroKit detector without further cleaning → existing 200/400 ms segmenter → feature extraction. Pandas **3.1.1** was already installed and is now recorded as a direct dependency. No working filtration, detection, segmentation, dataset or evaluation module was changed.
+
+```python
+from src.feature_extraction import FEATURE_COLUMNS, METADATA_COLUMNS, extract_heartbeat_features
+from src.hrv import hrv_from_rpeaks
+
+# filtered, peaks and segments come from the existing pipeline at the same fs
+frame = extract_heartbeat_features(
+    filtered, fs, peaks, segments, recording_id="118",
+    signal_channel="MLII", amplitude_unit="mV",
+    intervals_before=5, intervals_after=5, minimum_local_intervals=2,
+)
+candidate_features = frame[list(FEATURE_COLUMNS)]
+provenance = frame[list(METADATA_COLUMNS)]
+variability = hrv_from_rpeaks(peaks, fs, recording_duration_seconds=len(filtered) / fs)
+```
+
+The pipeline accepts the existing `HeartbeatSegments` object or a plain 2-D array containing all complete windows in peak order. For plain arrays, `pre_ms`/`post_ms` describe their geometry. It verifies that segment samples equal their original ECG slices and that peak/time grids agree. Sorted unique full-record peaks are required, including peaks whose boundary windows were skipped. This preserves neighbouring RR context. NaN/infinite ECG samples, malformed segments and misalignment are rejected; undefined **features** remain NaN instead of being imputed.
+
+Each valid complete heartbeat gets **21 candidate features**:
+
+- **7 temporal:** previous RR, next RR, previous/next ratio, local mean RR, local sample SD, previous-RR deviation from local mean and local heart rate.
+- **14 morphology/statistics:** detected-R amplitude, max, min, peak-to-peak amplitude, mean, median, population SD, population variance, discrete energy, RMS, population skewness, excess kurtosis, fixed-region energy and its ratio to total energy.
+
+Default local context includes up to five previous and five next intervals, clipped at recording boundaries. Mean/rate require at least two local intervals by default; sample SD always requires at least two. Missing neighbours remain missing. Next RR, its ratio and future local context require future beats, so these are **offline features**. The default QRS-energy region is **[R−50 ms, R+50 ms)**, 36 samples at 360 Hz, not clinical QRS duration. An incomplete region gives missing region features. Energy is `sum(x²)` in amplitude-unit² and depends on sampling rate/window length; `energy/fs` would approximate an amplitude-squared time integral. No voltage normalization or baseline subtraction is introduced.
+
+`METADATA_COLUMNS` contains recording/channel identifiers, original peak/time, sampling frequency, amplitude unit, segment bounds and context/QRS availability. `FEATURE_COLUMNS` contains only the 21 numeric candidates. DataFrame attributes and the saved schema record this separation. No annotation labels are loaded or introduced as features. CSV exports do not retain DataFrame attributes, so use `feature_schema.json` when loading saved data.
+
+### RR variability versus NN HRV
+
+`src/hrv.py` calculates recording-level mean interval, average heart rate, interval SD, RMSSD and percentage of eligible successive differences over 50 ms. Without validated normal intervals, results are labelled **`RR_unvalidated`**, use **SDRR/pRR50**, and leave **SDNN/pNN50 missing**. Detected RR intervals in these arrhythmic reference ECGs must not silently become normal-to-normal intervals.
+
+`calculate_hrv(rr_ms, valid_mask=..., validated_nn_mask=...)` supports caller-validated NN intervals. Both masks must align with the **original interval sequence**. An NN interval requires both endpoint beats to be validated normal, as well as acceptable signal quality; reject both touching intervals around an abnormal beat. Do not first delete abnormal peaks and construct new intervals. NaN/rejected intervals remain gaps. Successive differences use only originally adjacent accepted intervals, never compressed accepted arrays. The pRR50/pNN50 denominator here is the number of eligible adjacent differences; compare this convention before comparing other implementations. A `1e-9 ms` numerical tolerance prevents exact 50 ms sample-grid differences from being counted due to floating-point roundoff.
+
+The configurable **300-second** minimum is a reporting flag, reflecting a conventional five-minute short-term recording length, not proof of HRV validity. The function also reports accepted duration and longest contiguous accepted duration. Mathematically computable short-record values remain available but flagged; mean needs one interval, sample SD two, and RMSSD/p50 at least one original adjacent pair. No artifact correction/interpolation is performed. Duration, stationary conditions, valid NN identification and acquisition quality all matter. These full-record outputs are not five-minute standardized clinical measurements, and no HRV conclusion is calculated from one heartbeat window.
+
+### Actual outputs and results
+
+**209 tests passed in 9.95 seconds**, including all prior tests. The default demo produced **4265 rows × 31 columns**: 2278 rows for 118 and 1987 for 119; 10 columns are metadata and 21 are features. It preserved **10 missing temporal cells** (five per recording), with no boundary segments skipped and no incomplete QRS-energy regions.
+
+| Reference (MLII) | Mean RR (ms) | Rate (bpm) | SDRR (ms) | RR RMSSD (ms) | pRR50 (%) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 118 | 792.188796 | 75.739521 | 93.084706 | 113.484330 | 15.158172 |
+| 119 | 908.413058 | 66.049249 | 256.572356 | 463.577719 | 64.584383 |
+
+These are uncorrected RR variability descriptions, including ectopy/detection errors, not clinical NN HRV or risk conclusions. SDNN/pNN50 remain blank. Both recordings last approximately 1805.556 seconds; meeting the duration flag does not resolve interval quality or normality.
+
+Outputs in `results/features/`:
+
+- `heartbeat_features.csv`: all 4265 aligned rows; undefined measurements are blank.
+- `recording_variability.csv` / `.json`: two recording-level RR summaries (JSON null for undefined values).
+- `feature_definitions.csv`, `feature_schema.json`, `variability_definitions.csv`: definitions, units and explicit column roles.
+- `processing_times.csv`, `metadata.json`: stage times, settings, missingness audits, versions and six reference-file hashes.
+- Three feature-distribution PNGs, `rr_histograms.png`, `feature_correlations.png` and two annotated heartbeat PNGs: **7 plots** total.
+- `feature_correlations.csv`, `correlation_pair_counts.csv`: only the 21 feature columns, with pairwise missing-value handling and observation counts.
+- `verification.json`: independent numerical/artifact checks performed in this session.
+
+Total load-through-variability processing was **0.364 s** for 118 and **0.350 s** for 119 in the final run, excluding plots/output writing. Timings vary and do not establish continuous real-time performance. All 21 features for all rows, recording summaries, missingness, correlation cells, source hashes and plots were checked. Correlations/distributions describe repeated beats from two ECGs and can reflect mathematical coupling and recording differences; they are not independent-subject evidence. No noisy variants are combined as independent training examples. Classification, balancing and model training remain unimplemented.

@@ -258,4 +258,118 @@ With fixed detector defaults and no test-record-specific tuning, noisy-interval 
 
 On reference recordings, raw F1 ranged **0.998244–1.000000** and filtered F1 **0.998684–1.000000**. Both 119 leads reached F1=1 within tolerance, yet their mean absolute timing error differed by lead: filtered MLII **1.817368 ms**, filtered V1 **23.382542 ms**. Thus perfect event counts do not demonstrate exact localization or clinical correctness. At −6 dB many false/missed detections remain despite filtration.
 
-All 122941 detected peaks produced complete windows in this run, with zero actual boundary skips; separate boundary tests verify that incomplete windows are correctly skipped. The benchmark saved 872 metric rows, 56 runs and 88 PNGs. Final test results and independent artifact verification are recorded in `PROGRESS.md`. Only two underlying reference ECGs and primarily electrode-motion contamination are represented. This is a descriptive development experiment, not independent clinical validation. No feature extraction, machine learning, risk prediction or Semester 2 techniques are implemented.
+All 122941 detected peaks produced complete windows in this run, with zero actual boundary skips; separate boundary tests verify that incomplete windows are correctly skipped. The benchmark saved 872 metric rows, 56 runs and 88 PNGs. Final test results and independent artifact verification are recorded in `PROGRESS.md`. Only two underlying reference ECGs and primarily electrode-motion contamination are represented. This is a descriptive development experiment, not independent clinical validation. Milestone 4 below adds feature extraction; machine learning, risk prediction and Semester 2 techniques remain unimplemented.
+
+## Milestone 4: heartbeat features and recording-level variability
+
+### The observation and its provenance
+
+One feature row represents one complete finite heartbeat window around a detected peak, not an independently sampled patient. The function accepts the ECG, its sampling frequency, the full detected peak sequence, segmented heartbeat samples and recording identifier. It verifies exact window-to-recording alignment. Existing `HeartbeatSegments` objects preserve their own geometry; plain arrays require the complete retained-window order and matching configured pre/post durations. Boundary beats without complete windows are omitted by segmentation, but remain in the original RR context.
+
+There are **21 numeric candidate features** and **10 metadata columns**. Identifiers/channel, peak sample/time, sampling frequency, amplitude unit, segment bounds, local interval count and fixed-region availability are metadata. They are excluded from `FEATURE_COLUMNS`, plots of feature correlations and any future default predictor input. No expert annotation labels enter the extraction pipeline. The schema and definitions accompany CSV outputs because CSV does not retain DataFrame attributes.
+
+### Temporal feature definitions
+
+Let the full sorted peak sequence be `p[0], ..., p[K-1]`. Define interval `I[j] = 1000 * (p[j+1]-p[j])/fs` in milliseconds, with `0 <= j < K-1`. At peak `i`, configured context counts `B` before and `A` after select
+
+```text
+W_i = I[max(0, i-B) : min(K-1, i+A)]
+```
+
+using an exclusive right endpoint. This is a window of intervals, not seconds or complete heartbeat windows. The default `B=A=5` gives up to ten intervals. Context is truncated at record edges, never reflected, padded or imputed. By default at least two intervals are required for the local mean/rate; sample SD always requires at least two. The count actually available is saved as metadata.
+
+| Feature | Definition | Units / missing cases |
+| --- | --- | --- |
+| `previous_rr_ms` | `I[i-1]` | ms; missing for the first detected peak |
+| `next_rr_ms` | `I[i]` | ms; missing for the last detected peak |
+| `previous_next_rr_ratio` | `I[i-1] / I[i]` | dimensionless; missing if a neighbour is absent |
+| `local_mean_rr_ms` | `mean(W_i)` | ms; missing below configured interval minimum |
+| `local_std_rr_ms` | `sqrt(sum((W_i-mean(W_i))²)/(len(W_i)-1))` | ms; sample SD, missing with fewer than two or below configured minimum |
+| `rr_deviation_ms` | previous RR minus local mean | ms; missing if either input is unavailable |
+| `local_heart_rate_bpm` | `60000 / mean(W_i)` | beats/min; missing if the mean is unavailable |
+
+Duplicate, noninteger, negative or unordered peaks are rejected to prevent zero/negative RR or silent row reordering. A single retained beat can still have RR context if other original peaks were skipped only for segmentation. No detection at a location is inferred merely to fill a neighbour. Missing detections in the detector's sequence may still cause a long RR; these functions cannot recover the true beat without additional validation.
+
+Next RR and its ratio require a future peak. Local context with `A>0` also uses future intervals. Post-peak segmentation and forward-backward filtration already require future samples. This implementation is therefore **offline**; future-dependent features must be reconsidered for any causal deployment. Their presence does not authorize random beat-level train/test splitting.
+
+### Morphological and sample-statistical features
+
+For a segment `x[0], ..., x[L-1]`, its detected peak column `c`, sample mean `mu`, and population central moments `m_k = mean((x-mu)^k)`:
+
+| Feature | Formula | Units for input amplitude unit U |
+| --- | --- | --- |
+| `r_amplitude` | `x[c]` | U |
+| `amplitude_max` | `max(x)` | U |
+| `amplitude_min` | `min(x)` | U |
+| `amplitude_peak_to_peak` | `max(x)-min(x)` | U |
+| `amplitude_mean` | `sum(x)/L` | U |
+| `amplitude_median` | median of segment samples | U |
+| `amplitude_std` | `sqrt(m_2)` | U |
+| `amplitude_variance` | `m_2` | U² |
+| `energy` | `sum(x²)` | U², discrete sample energy |
+| `rms` | `sqrt(mean(x²))` | U |
+| `skewness` | `m_3 / m_2^(3/2)` | dimensionless |
+| `kurtosis_excess` | `m_4 / m_2² - 3` | dimensionless |
+| `qrs_region_energy` | squared-amplitude sum in configured fixed region | U² |
+| `qrs_to_total_energy_ratio` | fixed-region energy / total segment energy | dimensionless |
+
+These amplitude moments use **population** denominators (`ddof=0`), unlike the sample SD used for local RR and recording-level SDRR/SDNN. Skewness and kurtosis use uncorrected population standardized moments; kurtosis is Fisher excess, subtracting three. Their definitions can be compared with [SciPy skew](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.skew.html) and [kurtosis](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.kurtosis.html). The implementation calculates these moments directly with NumPy. Constant segments have zero variance and undefined skewness/kurtosis, returned as NaN; floating-point mean roundoff must not create false standardized moments. A zero-energy segment has undefined energy ratio, not a fabricated zero ratio.
+
+R amplitude is the sample at the supplied detector location; it need not be the segment maximum or a clinically adjudicated R fiducial. No extra baseline correction, amplitude normalization, beat stretching or filtering is performed during extraction. Statistics depend on the supplied processing stage, window length, lead polarity and amplitude units. With inputs in mV, amplitudes/RMS are mV and energy/variance are mV². A constant offset affects amplitude moments and uncentered energy.
+
+### Fixed QRS-energy region and sampling dependence
+
+The default fixed region is `[R-50 ms, R+50 ms)`. Convert each duration using `floor(duration_ms*fs/1000 + 0.5)`, matching existing segmentation rounding. At 360 Hz this is 18 samples on each side, or columns `[54:90)` of a default 216-sample window centered at column 72. The energy region includes 36 samples. The complete region must fit in the supplied heartbeat; otherwise both its energy and ratio stay NaN, with availability metadata false. The region is not silently clipped.
+
+This region does **not** estimate QRS onset, offset or actual clinical QRS duration. Broad or displaced QRS activity can extend outside it, and other activity may lie inside it. No delineation algorithm has been implemented.
+
+Discrete energy increases roughly with sample count/fs for a fixed-duration continuous waveform. `sum(x²)/fs` would approximate an amplitude-squared time integral in U²·s, but the exported `energy` is deliberately the documented discrete sum, not a physical energy in joules. Ratio and RMS are less directly count-dependent but still depend on sampled content, filtering and window geometry. Preserve fs/units and do not compare energy from inconsistent acquisition settings without an explicit protocol.
+
+### Recording variability, masks and NN qualification
+
+An interval between two detected R candidates is not automatically a validated normal-to-normal (NN) interval. Ectopy, missed/extra beats, inaccurate fiducials and artifacts can inflate or distort variability. Default results are labelled `RR_unvalidated`: recording interval SD is **SDRR**, and the successive-change percentage is **pRR50**. `sdnn_ms` and `pnn50_percent` remain missing until the caller explicitly supplies a validated NN mask. This distinction is part of the measurement, not just a warning attached to a normality assumption.
+
+`calculate_hrv` accepts the original chronological RR array in ms. A boolean `valid_mask` rejects artifacts; a boolean `validated_nn_mask`, when supplied, asserts which original intervals are valid NN intervals. For adjudicated beat validity, both endpoint beats must be normal and both touching intervals around an abnormal/rejected beat must be rejected. A beat label alone does not establish artifact-free acquisition. Keep the original sequence and apply masks rather than deleting beats and constructing longer replacement intervals.
+
+Let `M[j]` indicate accepted finite intervals. An eligible successive difference requires `M[j] AND M[j+1]`. Form differences on the original array, then apply this adjacent-pair mask:
+
+```python
+accepted = rr_ms[mask]                 # For mean and interval SD only
+adjacent = mask[:-1] & mask[1:]
+differences = np.diff(rr_ms)[adjacent] # Never np.diff(accepted)
+```
+
+For `[1000,1100,500,800,900]` ms with the middle interval rejected, eligible differences are only `[100,100]` ms. Compressing accepted intervals would incorrectly introduce a `1100→800` difference across the rejected interval. NaN intervals remain gaps by the same rule. Infinity/nonpositive finite intervals and malformed masks are rejected; no interpolation or automatic artifact removal occurs.
+
+### Recording-level formulas and minimum data
+
+For `N` accepted original intervals `I`, and `D` eligible original successive differences:
+
+```text
+mean interval = mean(I)
+average heart rate = 60000 / mean(I), with I in ms
+SDRR or SDNN = sqrt(sum((I-mean(I))²)/(N-1))
+RMSSD = sqrt(mean(D²))
+pRR50 or pNN50 = 100 * count(abs(D) > 50 ms) / len(D).
+```
+
+The percentage denominator is the eligible adjacent-difference count in this implementation; some tools use other conventions, so check definitions before comparing numbers. Differences within `1e-9 ms` above 50 are treated as equal to account for floating-point subtraction. At 360 Hz, an exact 18-sample RR change is 50 ms and must not count as greater than 50. This numerical guard is not artifact suppression or threshold tuning.
+
+Mean/rate need one accepted interval. Sample SD needs two accepted intervals. RMSSD/p50 need at least one eligible successive pair, equivalent to three consecutive valid beats when intervals derive from adjacent beats. With no eligible pair, these features remain NaN even if two accepted intervals exist on opposite sides of a gap. In NN mode the same formulas operate on caller-validated intervals, with `sdnn_ms`/`pnn50_percent` populated and RR-specific alternatives missing. The field `mean_rr_ms` denotes the accepted interval mean in either mode; use `interval_kind` to interpret it.
+
+The conventional short-term HRV acquisition discussed by the [ESC/NASPE Task Force](https://academic.oup.com/eurheartj/article-pdf/17/3/354/1312587/17-3-354.pdf) uses five-minute recordings. This prototype adopts **300 seconds as a configurable reporting minimum**, not a universal clinical threshold. It records known full duration, accepted-interval duration, longest contiguous accepted span and separate duration flags. If duration is unknown, its sufficiency flag is unknown. Short-record numerical results are retained as descriptive values with insufficient duration flagged. Even a long record can contain too few or fragmented validated NN intervals. Controlled conditions, recording quality, rhythm qualification and duration affect interpretation. Neither a duration flag nor an individual 600 ms heartbeat window establishes clinical HRV validity.
+
+The demo deliberately does not infer NN intervals or assign autonomic/risk conclusions. Its approximately 30-minute whole-record summaries are not automatically comparable to standardized five-minute or 24-hour measurements.
+
+### Executed feature demonstration and limitations
+
+The default MLII pipeline produced **4265 feature rows**: 2278 for 118 and 1987 for 119, with **21 features + 10 metadata columns**. There were zero skipped boundary segments and all fixed regions fit. **Ten** missing feature values were preserved: per record, one previous RR, one next RR, two neighbour ratios and one previous-RR deviation. Missing values were not zero-filled.
+
+| Reference | Mean RR (ms) | Rate (bpm) | SDRR (ms) | RR RMSSD (ms) | pRR50 (%) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 118 | 792.188796 | 75.739521 | 93.084706 | 113.484330 | 15.158172 |
+| 119 | 908.413058 | 66.049249 | 256.572356 | 463.577719 | 64.584383 |
+
+No intervals were removed/interpolated or declared NN; SDNN/pNN50 are missing for both records. These differing values cannot be attributed to clinical autonomic function: detector errors, ectopic beats, recording conditions and duration have not been controlled. Features are numerical descriptions of this supplied ECG processing chain, not validated clinical biomarkers.
+
+The final suite passed **209 tests in 9.95 seconds**. Independent checks recomputed all 21 columns for all rows, including comparison of skewness/kurtosis with SciPy, verified RR variability with integer-grid p50 counting, and checked 441 correlation cells with their pair counts. Seven plots were generated. Feature correlations exclude metadata and use available pairs without imputation; they can reflect mathematical dependence and between-record differences. No inferential significance or independent-patient sample size follows from thousands of beats in two recordings. Keep recording/patient groups together for future splits. No noisy-variant training examples, classification, balancing or model training were added.

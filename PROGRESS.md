@@ -276,4 +276,98 @@ Waveform displays use fixed 30–40 s reference and 330–340 s NST views. Heart
 - RR/rate and windows inherit missed/extra detections and ectopic beats. Windows may overlap or capture partial/adjacent cycles; segmentation does not classify beats or establish physiological boundaries.
 - Invalid empty ECG is rejected; an empty detected-peak list is valid. Undefined rates/timing use null/blank, while zero-denominator precision/recall/F1 use zero by documented convention.
 - Keep all derivatives of a reference/patient together in any future split. Broader records, artifact types and independent validation remain pending.
-- No feature extraction, HRV analysis, dataset classification pipeline or machine learning was implemented. EDA, later baseline classification/evaluation and dashboard remain future milestones; Semester 2 scope remains unimplemented.
+- Milestone 4 below adds feature extraction and descriptive RR variability with caller-validated NN support. Dataset preparation/EDA, baseline classification/evaluation and dashboard remain future milestones; Semester 2 scope remains unimplemented.
+
+## Milestone 4 — ECG feature extraction and recording-level variability
+
+Implemented and executed on **2026-11-30**, using the existing **Python 3.14.4** environment. Pandas **3.1.1** was already installed and was added to `requirements.txt` as a direct dependency. No packages were installed, no new recordings were downloaded and no working Milestone 1–3 source files were modified.
+
+### Completed implementation
+
+- Added `src/feature_extraction.py`, `src/hrv.py`, `demo_features.py`, `tests/test_feature_extraction.py` and `tests/test_hrv.py`.
+- Reused the existing filter, R-peak detector, segmenter, dataset loader, peak/sample validation, RR calculation and JSON serialization helper. No implicit second filtering or NeuroKit cleaning occurs.
+- Added **7 temporal features**: previous RR, next RR, previous/next RR ratio, local mean, local sample SD, previous-RR deviation from local mean and local heart rate. Context counts and minimum interval count are configurable. Defaults use up to five prior and five future intervals, with at least two for local mean/rate and sample SD.
+- Added **14 morphology/statistics features**: detected-R amplitude, maximum, minimum, peak-to-peak amplitude, mean, median, population SD/variance, discrete energy, RMS, population skewness, excess kurtosis, fixed-region energy and its fraction of total energy.
+- Fixed-region defaults are **50 ms before / 50 ms after** the detected peak. At 360 Hz the region is **36 samples** (`[54:90)` in the default heartbeat). This does not estimate clinical QRS duration. Incomplete regions and undefined moments/ratios remain missing.
+- Implemented a DataFrame pipeline with **21 feature columns** and **10 separate metadata columns**, including recording/channel, original peak/time, fs, amplitude unit, original segment bounds and availability counts/flags. No annotation labels enter extraction. CSV exports include a separate schema because DataFrame attributes do not survive CSV.
+- Verified supplied segment arrays against the original ECG and retained peak grid. The full detected peak sequence supplies RR context even if some segmentation boundary windows were omitted. Invalid/non-finite samples, zero/duplicate/unordered peak intervals and misalignment are rejected, rather than repaired or imputed.
+- Implemented recording mean interval/rate, sample interval SD, RMSSD and >50 ms successive-change percentage. Default outputs are explicitly **RR variability (SDRR/pRR50)**; **SDNN/pNN50 stay missing** unless the caller supplies validated NN intervals.
+- Supported original-sequence artifact/NN masks and NaN gaps. Successive differences require two originally adjacent accepted intervals; rejected/abnormal beats or intervals are never bridged. No normality inference, automatic artifact deletion or interpolation occurs.
+- Added duration/coverage reporting with configurable **300 s** minimum, longest contiguous accepted span, minimum-count statuses and undefined values for insufficient data. Computable short-record values remain descriptive and flagged; no clinical conclusion is drawn from heartbeat windows.
+- Documented formulas, units, discrete-energy sampling dependence, offline future-sample requirements, mask responsibilities, denominator convention and clinical limitations in README/STUDY_GUIDE and generated definition files.
+
+### Commands and actual test results
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -u demo_features.py
+```
+
+First suite: **206 passed in 20.29 seconds**, exit code 0. Additional numerical checks found two new-module edge cases before completion:
+
+- Exact decimal-valued constant segments (e.g. 0.1) could have tiny mean roundoff and falsely nonzero standardized skewness/kurtosis. Added an exact constant-sample check and two decimal regression cases; the next full run passed **208 tests in 10.00 seconds**.
+- At 360 Hz, float subtraction could classify an exact 18-sample (50 ms) RR change as slightly greater than 50 ms. Added a **1e-9 ms** numerical tolerance plus an integer-grid regression case. This corrected pRR50 counts from 346 to **345/2276** for 118, and 1285 to **1282/1985** for 119. It does not change ECG values or represent physiological threshold tuning.
+
+**Final result: 209 passed in 9.95 seconds, exit code 0**. This includes all **141** existing tests and **68** new cases. No automated test run failed; the extra numerical checks expanded regression coverage. The existing real-cache test ran without skipping.
+
+New tests cover known numerical moments/energy, constants/zeros, missing fixed regions, known RR context, missing neighbours, one/zero peaks, configurable minimum context, feature-to-heartbeat identity, boundary-skipped context retention, plain arrays, empty schemas, single beats, malformed or misaligned segments, invalid fs/windows/peaks/samples, NaN rejection/preservation, division-by-zero prevention, feature schema/units, exact repeatability, RR/NN formulas, mask naming, rejection gaps, abnormal-beat endpoint masks, no eligible successive pairs, duration/fragmentation flags, malformed masks and strict >50 ms handling.
+
+The demo was executed three times successfully as numerical checks were added. The final run regenerated all outputs with the corrected strict-threshold convention. Timings vary; morphology/temporal values were reproducible and independently checked.
+
+### Actual extracted rows and variability values
+
+Only original references **118/119, MLII** were used, each **650000 samples / 360 Hz / mV**. No repeated noisy variants were loaded as feature examples and no independent training dataset was created. The pipeline was raw → default fourth-order 0.5–40 Hz engine, notch disabled → fixed NeuroKit detection without additional cleaning → 200/400 ms segmentation → extraction.
+
+| Reference | Detected peaks / feature rows | Original RR intervals | Boundary windows skipped | Missing feature cells |
+| --- | ---: | ---: | ---: | ---: |
+| 118 | 2278 | 2277 | 0 | 5 |
+| 119 | 1987 | 1986 | 0 | 5 |
+| Total | **4265** | **4263** | **0** | **10** |
+
+The heartbeat table has **4265 rows × 31 columns**: 21 features + 10 metadata fields. All fixed regions fit; no amplitude/morphology feature was missing in these recordings. Per recording, missing temporal values are one previous RR, one next RR, two previous/next ratios and one previous-RR deviation. They are blank in CSV and were not filled with zero or other substitute values.
+
+| Reference | Mean RR (ms) | Rate (bpm) | SDRR (ms) | RR RMSSD (ms) | pRR50 (%) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 118 | 792.188796 | 75.739521 | 93.084706 | 113.484330 | 15.158172 |
+| 119 | 908.413058 | 66.049249 | 256.572356 | 463.577719 | 64.584383 |
+
+These are **unvalidated RR variability**, not true NN HRV or clinical risk conclusions. All detected intervals were retained; no artifact/ectopic rejection or NN assertion was made for the demo. SDNN and pNN50 remain missing in both recording summaries. The eligible successive-difference counts are **2276** and **1985**. pRR50 divides by that eligible-pair count, not total accepted intervals.
+
+Both full recording durations are **1805.555556 s**; accepted detected-interval spans are **1803.813889 s** and **1804.108333 s**. The reporting-duration and contiguous-span flags are true, but do not establish stationarity, normality or clinical validity. Different variability values cannot be attributed to autonomic physiology from this experiment.
+
+Final measured stage times (seconds), excluding plotting/output writing:
+
+| Reference | Load | Filter | Detect | Segment | Features | Variability | Total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 118 | 0.031017 | 0.013118 | 0.049463 | 0.003944 | 0.264552 | 0.001527 | 0.363621 |
+| 119 | 0.031786 | 0.013785 | 0.049456 | 0.004717 | 0.249632 | 0.000806 | 0.350182 |
+
+These are actual single-run wall-clock observations, not repeated performance benchmarks or continuous real-time guarantees.
+
+### Generated artifacts and independent verification
+
+Under `results/features/`:
+
+- `heartbeat_features.csv`: **4265** aligned feature rows.
+- `recording_variability.csv` / `recording_variability.json`: **2** recording-level RR summaries; undefined NN fields blank/null.
+- `feature_definitions.csv`: **31** column definitions with units and roles; `feature_schema.json`: ordered metadata/features and missing/future-sample conventions.
+- `variability_definitions.csv`: **7** recording-measurement definitions with units, RR/NN naming and denominator conventions.
+- `processing_times.csv`: **2** stage-timing rows.
+- `metadata.json`: pipeline configuration, versions, missingness/QRS availability audit and **6** reference-file hashes.
+- `temporal_distributions.png`, `morphology_distributions_1.png`, `morphology_distributions_2.png`: all 21 feature distributions.
+- `rr_histograms.png`, `feature_correlations.png`, `heartbeat_118_MLII.png`, `heartbeat_119_MLII.png`: **7 PNGs total**.
+- `feature_correlations.csv`, `correlation_pair_counts.csv`: **21×21** feature-only correlation/pair-count matrices.
+- `verification.json`: successful independent checks performed in this session.
+
+Verification reran the complete pipeline and independently recomputed **all 21 features for all 4265 rows**, comparing skewness/kurtosis with SciPy and verifying original peak/window alignment. It verified all **10** preserved missing cells, both recording variability rows, strict p50 counts directly from integer sample differences, recording CSV/JSON agreement, all **441** correlation cells and their pair counts, schema roles/units, timing sums, **6** cached-file hashes and decoding of all **7** PNGs. All checks passed; no raw ECG arrays were printed into AI context. The annotated 118 heartbeat, feature correlation heatmap and RR histograms were visually inspected. `git diff --check` passed with only standard LF/CRLF notices; source diffs confirmed that working Milestone 1–3 modules were unchanged.
+
+### Limitations and pending work
+
+- Only two underlying references and one lead each in this demo. Beats within a record are correlated; thousands of rows are not thousands of independent patients. Keep patient/reference groups together in future splits and do not add noisy derivatives as independent patients.
+- Features inherit detector errors, ectopy, fixed-window overlap, lead polarity, filtration effects and baseline/units. A valid numerical window is not necessarily a clinically valid heartbeat.
+- Next RR, ratios and future local context are offline quantities; default zero-phase processing and post-peak windows also require future samples. A causal pipeline would need a different feature/timing protocol.
+- Fixed QRS-region energy is not clinical QRS duration or QRS delineation. Discrete energy depends on fs/window length; preserve provenance before any cross-acquisition comparisons.
+- No intervals were validated normal in this demo. Caller-validated NN support is unit-tested, but clinical adjudication, artifact protocols and controlled-duration interpretation remain external responsibilities. No individual heartbeat window supplies clinical HRV conclusions.
+- Missing values remain missing; constant-window skewness/kurtosis and zero-energy ratios are undefined. Future handling must be specified within leakage-safe training folds, not prefilled here.
+- Pooled correlations can reflect algebraic feature dependence and between-record differences. They do not establish causation, feature importance or clinical predictive ability.
+- Dataset preparation/EDA, independent patient-level validation, classification, balancing and model training remain unimplemented. Dashboard and all Semester 2 techniques remain pending; ECG abnormality classification and future cardiovascular risk prediction remain distinct future tasks.

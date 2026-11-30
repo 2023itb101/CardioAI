@@ -1,0 +1,11 @@
+{
+  "feature_rows_verified": 4265,
+  "feature_columns_independently_recomputed": 21,
+  "preserved_missing_feature_cells": 10,
+  "recording_variability_rows_verified": 2,
+  "integer_grid_p50_checks": 2,
+  "correlation_cells_and_pair_counts_verified": 441,
+  "source_hashes_verified": 6,
+  "decoded_pngs": 7,
+  "all_checks_passed": true
+}

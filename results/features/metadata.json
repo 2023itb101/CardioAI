@@ -1,0 +1,153 @@
+{
+  "created_utc": "2026-11-30T09:13:13.363327+00:00",
+  "versions": {
+    "python": "3.14.4",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "scipy": "1.18.1",
+    "neurokit2": "0.3.0",
+    "wfdb": "5.10.0"
+  },
+  "records": [
+    {
+      "recording_id": "118",
+      "signal_channel": "MLII",
+      "sample_count": 650000,
+      "detected_peaks": 2278,
+      "feature_rows": 2278,
+      "skipped_boundary_segments": 0,
+      "missing_feature_cells": 5,
+      "missing_by_feature": {
+        "previous_rr_ms": 1,
+        "next_rr_ms": 1,
+        "previous_next_rr_ratio": 2,
+        "local_mean_rr_ms": 0,
+        "local_std_rr_ms": 0,
+        "rr_deviation_ms": 1,
+        "local_heart_rate_bpm": 0,
+        "r_amplitude": 0,
+        "amplitude_max": 0,
+        "amplitude_min": 0,
+        "amplitude_peak_to_peak": 0,
+        "amplitude_mean": 0,
+        "amplitude_median": 0,
+        "amplitude_std": 0,
+        "amplitude_variance": 0,
+        "energy": 0,
+        "rms": 0,
+        "skewness": 0,
+        "kurtosis_excess": 0,
+        "qrs_region_energy": 0,
+        "qrs_to_total_energy_ratio": 0
+      },
+      "qrs_regions_incomplete": 0,
+      "detection_status": "ok"
+    },
+    {
+      "recording_id": "119",
+      "signal_channel": "MLII",
+      "sample_count": 650000,
+      "detected_peaks": 1987,
+      "feature_rows": 1987,
+      "skipped_boundary_segments": 0,
+      "missing_feature_cells": 5,
+      "missing_by_feature": {
+        "previous_rr_ms": 1,
+        "next_rr_ms": 1,
+        "previous_next_rr_ratio": 2,
+        "local_mean_rr_ms": 0,
+        "local_std_rr_ms": 0,
+        "rr_deviation_ms": 1,
+        "local_heart_rate_bpm": 0,
+        "r_amplitude": 0,
+        "amplitude_max": 0,
+        "amplitude_min": 0,
+        "amplitude_peak_to_peak": 0,
+        "amplitude_mean": 0,
+        "amplitude_median": 0,
+        "amplitude_std": 0,
+        "amplitude_variance": 0,
+        "energy": 0,
+        "rms": 0,
+        "skewness": 0,
+        "kurtosis_excess": 0,
+        "qrs_region_energy": 0,
+        "qrs_to_total_energy_ratio": 0
+      },
+      "qrs_regions_incomplete": 0,
+      "detection_status": "ok"
+    }
+  ],
+  "total_feature_rows": 4265,
+  "predictive_feature_count": 21,
+  "metadata_column_count": 10,
+  "configuration": {
+    "signal_channel": "MLII",
+    "filter": "default fourth-order high/low 0.5\u201340 Hz, notch disabled",
+    "detector": "neurokit, no internal cleaning/artifact correction",
+    "segmentation_ms": [
+      200,
+      400
+    ],
+    "local_intervals_before": 5,
+    "local_intervals_after": 5,
+    "minimum_local_intervals": 2,
+    "qrs_region_ms": [
+      -50,
+      50
+    ],
+    "variability_minimum_reporting_seconds": 300
+  },
+  "cache_manifest": [
+    {
+      "file": "mitdb/1.0.0/118.atr",
+      "bytes": 4622,
+      "sha256": "77afd5400648d128223d5029a49c442f5abd65ba997f732489cb8eed39d71551"
+    },
+    {
+      "file": "mitdb/1.0.0/118.dat",
+      "bytes": 1950000,
+      "sha256": "66ea4b70b7d64abd0f49089ae1b8f0f577664c46e5b29ac23b291934e063df15"
+    },
+    {
+      "file": "mitdb/1.0.0/118.hea",
+      "bytes": 167,
+      "sha256": "48a3d0c4e7742ca0e39a2cbb3ea5142a4d41261adbd0bb25651e0fcd9c6aef2b"
+    },
+    {
+      "file": "mitdb/1.0.0/119.atr",
+      "bytes": 4812,
+      "sha256": "fd919c8ea20eed4a22fb37984977f30ce48d382eefd2d90934bf947a88e0fd7b"
+    },
+    {
+      "file": "mitdb/1.0.0/119.dat",
+      "bytes": 1950000,
+      "sha256": "02a286a28e69b441568add915f16a2856b22bab893bf8729ee9654411ed3a5aa"
+    },
+    {
+      "file": "mitdb/1.0.0/119.hea",
+      "bytes": 158,
+      "sha256": "658f01382d7280a06e2f4c06363569d477394a6898c69ee788bb383f6092df63"
+    }
+  ],
+  "methodology": [
+    "Only reference 118 and 119, one named lead each; no noisy variants or training examples.",
+    "Filter the full raw record once, detect once without further cleaning, segment, then extract.",
+    "Feature context uses the full original peak sequence, not only retained window centers.",
+    "Metadata columns and annotations are excluded from predictive candidates; no labels are loaded.",
+    "Amplitude moments are population moments; local RR SD and SDRR/SDNN are sample SD (ddof=1).",
+    "Energy is sum(x^2), sampling-rate dependent; divide by fs to approximate an amplitude-squared time integral.",
+    "Variability uses all detected RR intervals with no rejection/interpolation/normal-beat assumption.",
+    "SDNN and pNN50 remain missing here; SDRR and pRR50 describe unvalidated RR variability.",
+    "Clinical HRV requires validated NN and an appropriate contiguous acquisition protocol; duration flags alone do not establish validity.",
+    "Pipeline timings exclude plotting/writing and do not establish a real-time guarantee."
+  ],
+  "limitations": [
+    "Only two reference recordings; correlated beats are not independent patients.",
+    "Ectopy, false/missed detections, filtration changes and baseline affect extracted values.",
+    "Fixed QRS-energy region is not clinical QRS duration or delineation.",
+    "Future RR/context, post-peak samples and zero-phase filtration make this an offline pipeline.",
+    "Pooled correlations are descriptive and can reflect between-record differences and algebraic feature relationships.",
+    "No classification, balancing, training, clinical risk inference or cardiovascular risk prediction."
+  ]
+}

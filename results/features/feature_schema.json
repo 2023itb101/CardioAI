@@ -1,0 +1,227 @@
+{
+  "metadata_columns": [
+    "recording_id",
+    "signal_channel",
+    "rpeak_sample",
+    "rpeak_time_seconds",
+    "sampling_frequency_hz",
+    "amplitude_unit",
+    "segment_start_sample",
+    "segment_stop_sample",
+    "local_rr_count",
+    "qrs_region_complete"
+  ],
+  "feature_columns": [
+    "previous_rr_ms",
+    "next_rr_ms",
+    "previous_next_rr_ratio",
+    "local_mean_rr_ms",
+    "local_std_rr_ms",
+    "rr_deviation_ms",
+    "local_heart_rate_bpm",
+    "r_amplitude",
+    "amplitude_max",
+    "amplitude_min",
+    "amplitude_peak_to_peak",
+    "amplitude_mean",
+    "amplitude_median",
+    "amplitude_std",
+    "amplitude_variance",
+    "energy",
+    "rms",
+    "skewness",
+    "kurtosis_excess",
+    "qrs_region_energy",
+    "qrs_to_total_energy_ratio"
+  ],
+  "definitions": [
+    {
+      "column": "recording_id",
+      "role": "metadata",
+      "units": "text",
+      "definition": "Provenance/availability only; excluded from FEATURE_COLUMNS."
+    },
+    {
+      "column": "signal_channel",
+      "role": "metadata",
+      "units": "text",
+      "definition": "Provenance/availability only; excluded from FEATURE_COLUMNS."
+    },
+    {
+      "column": "rpeak_sample",
+      "role": "metadata",
+      "units": "sample",
+      "definition": "Provenance/availability only; excluded from FEATURE_COLUMNS."
+    },
+    {
+      "column": "rpeak_time_seconds",
+      "role": "metadata",
+      "units": "s",
+      "definition": "Provenance/availability only; excluded from FEATURE_COLUMNS."
+    },
+    {
+      "column": "sampling_frequency_hz",
+      "role": "metadata",
+      "units": "Hz",
+      "definition": "Provenance/availability only; excluded from FEATURE_COLUMNS."
+    },
+    {
+      "column": "amplitude_unit",
+      "role": "metadata",
+      "units": "text",
+      "definition": "Provenance/availability only; excluded from FEATURE_COLUMNS."
+    },
+    {
+      "column": "segment_start_sample",
+      "role": "metadata",
+      "units": "sample",
+      "definition": "Provenance/availability only; excluded from FEATURE_COLUMNS."
+    },
+    {
+      "column": "segment_stop_sample",
+      "role": "metadata",
+      "units": "sample",
+      "definition": "Provenance/availability only; excluded from FEATURE_COLUMNS."
+    },
+    {
+      "column": "local_rr_count",
+      "role": "metadata",
+      "units": "interval count",
+      "definition": "Provenance/availability only; excluded from FEATURE_COLUMNS."
+    },
+    {
+      "column": "qrs_region_complete",
+      "role": "metadata",
+      "units": "boolean",
+      "definition": "Provenance/availability only; excluded from FEATURE_COLUMNS."
+    },
+    {
+      "column": "previous_rr_ms",
+      "role": "feature",
+      "units": "ms",
+      "definition": "Interval from the previous to this detected peak; first peak missing."
+    },
+    {
+      "column": "next_rr_ms",
+      "role": "feature",
+      "units": "ms",
+      "definition": "Interval from this to the next detected peak; last peak missing; requires future samples."
+    },
+    {
+      "column": "previous_next_rr_ratio",
+      "role": "feature",
+      "units": "dimensionless",
+      "definition": "Previous RR / next RR; missing if either neighbour absent."
+    },
+    {
+      "column": "local_mean_rr_ms",
+      "role": "feature",
+      "units": "ms",
+      "definition": "Mean RR in truncated configured previous/future interval context."
+    },
+    {
+      "column": "local_std_rr_ms",
+      "role": "feature",
+      "units": "ms",
+      "definition": "Sample SD (ddof=1) of local RR; requires >=2 and configured minimum."
+    },
+    {
+      "column": "rr_deviation_ms",
+      "role": "feature",
+      "units": "ms",
+      "definition": "Previous RR minus local RR mean; missing if either unavailable."
+    },
+    {
+      "column": "local_heart_rate_bpm",
+      "role": "feature",
+      "units": "beats/min",
+      "definition": "60000 / local mean RR in ms, not average instantaneous rates."
+    },
+    {
+      "column": "r_amplitude",
+      "role": "feature",
+      "units": "mV",
+      "definition": "Amplitude at detected peak column, not necessarily segment maximum."
+    },
+    {
+      "column": "amplitude_max",
+      "role": "feature",
+      "units": "mV",
+      "definition": "Maximum sample amplitude in heartbeat window."
+    },
+    {
+      "column": "amplitude_min",
+      "role": "feature",
+      "units": "mV",
+      "definition": "Minimum sample amplitude in heartbeat window."
+    },
+    {
+      "column": "amplitude_peak_to_peak",
+      "role": "feature",
+      "units": "mV",
+      "definition": "Maximum minus minimum amplitude."
+    },
+    {
+      "column": "amplitude_mean",
+      "role": "feature",
+      "units": "mV",
+      "definition": "Arithmetic sample mean."
+    },
+    {
+      "column": "amplitude_median",
+      "role": "feature",
+      "units": "mV",
+      "definition": "Median sample amplitude."
+    },
+    {
+      "column": "amplitude_std",
+      "role": "feature",
+      "units": "mV",
+      "definition": "Population sample-amplitude SD (ddof=0)."
+    },
+    {
+      "column": "amplitude_variance",
+      "role": "feature",
+      "units": "mV^2",
+      "definition": "Population sample-amplitude variance (ddof=0)."
+    },
+    {
+      "column": "energy",
+      "role": "feature",
+      "units": "mV^2",
+      "definition": "Discrete sum of squared amplitudes; depends on sample count/fs; not joules."
+    },
+    {
+      "column": "rms",
+      "role": "feature",
+      "units": "mV",
+      "definition": "Square root of mean squared amplitude."
+    },
+    {
+      "column": "skewness",
+      "role": "feature",
+      "units": "dimensionless",
+      "definition": "Population standardized third central moment; constant windows missing."
+    },
+    {
+      "column": "kurtosis_excess",
+      "role": "feature",
+      "units": "dimensionless",
+      "definition": "Population standardized fourth central moment minus 3; constant windows missing."
+    },
+    {
+      "column": "qrs_region_energy",
+      "role": "feature",
+      "units": "mV^2",
+      "definition": "Discrete squared-amplitude sum in fixed R-centered region, default [-50,+50) ms; not clinical QRS duration."
+    },
+    {
+      "column": "qrs_to_total_energy_ratio",
+      "role": "feature",
+      "units": "dimensionless",
+      "definition": "Fixed-region energy / total energy; missing for zero total or incomplete region."
+    }
+  ],
+  "future_samples": "Next RR, previous/next ratio and default local future context require future beats; segmentation and zero-phase filtration are offline.",
+  "missing_values": "Blank CSV / JSON null means undefined, unavailable or insufficient; never imputed."
+}

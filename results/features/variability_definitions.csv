@@ -1,0 +1,8 @@
+column,units,definition
+mean_rr_ms,ms,"Mean accepted intervals, interpreted using interval_kind (RR or caller-validated NN)."
+average_heart_rate_bpm,beats/min,60000 / mean accepted interval in ms.
+sdrr_ms,ms,Sample SD (ddof=1) of unvalidated RR intervals; missing in NN mode.
+sdnn_ms,ms,Sample SD (ddof=1) of caller-validated NN intervals; missing in unvalidated RR mode.
+rmssd_ms,ms,RMS of differences between originally adjacent accepted intervals; RR or NN according to interval_kind.
+prr50_percent,%,Percentage of eligible originally adjacent RR differences exceeding 50 ms; 1e-9 ms roundoff tolerance.
+pnn50_percent,%,Percentage of eligible originally adjacent caller-validated NN differences exceeding 50 ms; missing in RR mode; 1e-9 ms roundoff tolerance.

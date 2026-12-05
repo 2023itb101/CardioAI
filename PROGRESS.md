@@ -681,3 +681,27 @@ Small reproducible audit summary: **results/dashboard/verification.json**. Main 
 - Display subsampling can hide details in very long views; use short intervals to inspect morphology. Quality/short-duration RR flags are descriptive, not clinical certification or true NN HRV.
 - Multi-user production security, hardware integration, authentication and clinical data governance are outside this local milestone.
 - Adaptive preprocessing, SHAP/explainable AI, agentic AI, reinforcement learning and personalized prospective risk remain proposed and unimplemented.
+
+## Milestone 8 · Semester VIII external ECG validation and failure analysis
+
+Verified on **2026-12-04** in the existing Python **3.14.4** environment. The external evaluator and internal failure audit are implemented and tested. **The primary external evaluation is blocked.** No external patient, record or eligible beat reached scoring. The closest 360 Hz release, MIT-BIH ST Change v1.0.0, lacked defensible verification of raw MLII placement, patient grouping and independence from MIT-BIH Arrhythmia. Other reviewed sources also failed frozen acquisition, annotation or provenance requirements. External performance and uncertainty remain unmeasured. [Cohort eligibility](results/external_validation/cohort_eligibility.csv) · [Primary run status](results/external_validation/external-blocked/status.json)
+
+The frozen evaluator admits versioned, local WFDB inputs after score-blind evidence review. It checks identity, calibrated acquisition, annotation coordinates and patient linkage, then applies the existing full-record processing and fitted model. It accounts for all declared beat events using the original 150 ms matcher, preserves unscored outcomes, reports conditional and end-to-end denominators separately, and supports fixed-seed patient-cluster bootstrap intervals. The protocol was recorded before scoring fixtures and the original 212 replay. Loader development used deterministic fixtures. [Protocol](results/external_validation/protocol_v1.json)
+
+### Actual runs
+
+```powershell
+.\.venv\Scripts\python.exe validate_external.py --smoke --name milestone8
+.\.venv\Scripts\python.exe validate_external.py --name blocked
+.\.venv\Scripts\python.exe audit_failures.py --name milestone8
+.\.venv\Scripts\python.exe -m pytest -q
+git diff --check
+```
+
+- **Fixture workflow** exited 0 in 1.256 s inside the command. Three synthetic records across two fixture patient groups contributed 27 expert events, 18 detections and matches, nine unmatched expert events, two excluded matched beats and 16 scored matched eligible windows. The flat record remains in the denominator, with zero detections and undefined conditional endpoints. [Fixture run](results/external_validation/fixture-milestone8/status.json)
+- **Primary eligibility command** returned Python exit 2 in 0.018 s. It wrote a blocker and zero attempted or included records. Its status confirms that it emitted no performance table. [Blocked run](results/external_validation/external-blocked/status.json)
+- **Internal failure audit** exited 0 in 2.483 s. Saved evidence reproduced a patient-grouped CV abnormal F1 of **0.576256 ± 0.134002** and held-out abnormal sensitivity of **4,004/6,942 (57.68%)** for the selected unweighted Logistic Regression. Patient 212 had **10/1,825** correctly predicted abnormal beats and **1,815 false negatives**. Pooled R recall was **104/2,222** with **2,118 false negatives**. The overlap was **1,815 false negatives**, or **85.69%** of pooled R errors. All mapped R beats reached scoring. The single-record replay matched all 2,747 saved predictions and found zero missed expert beats, zero unmatched detections and one incomplete window with an N label. [Audit results](results/external_validation/audit-milestone8/audit.json) · [Findings and limitations](results/external_validation/FINDINGS.md)
+- **Current full suite** passed **397 tests in 35.09 s**, exit 0, with 33 cases added since the previous dashboard run of **364 in 52.72 s**. An early focused run found one incorrect test assertion for the serialized bootstrap interval shape. The assertion was corrected and the final suite passed. The new tests cover source validation, semantic mapping, stage accounting, no-peak and feature-rejection cases, grouped uncertainty, frozen inference without fitting, and blocked or missing required input.
+- **Integrity and output checks** confirmed all **471** original hashes across the model, split files, caches, benchmark artifacts, dashboard and existing processing modules. Fixture and audit exports reconciled against their source rows. Four plots decoded and were inspected for readability. Git diff whitespace checks passed. [Verification](results/external_validation/verification.json)
+
+The remaining dependency is access to independently sourced recordings that document the frozen signal domain, expert beat annotation semantics and patient grouping. Adaptive preprocessing, SHAP, agent orchestration, reinforcement learning and future risk prediction remain future work.

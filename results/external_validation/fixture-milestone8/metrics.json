@@ -1,0 +1,153 @@
+{
+  "scope": "Synthetic fixture workflow verification",
+  "pooled": {
+    "expert_beats": 27,
+    "matches": 18,
+    "non_beat": 0,
+    "unmatched_expert": 9,
+    "excluded_annotation": 2,
+    "incomplete_window": 0,
+    "inference_blocked": 0,
+    "feature_contract_rejected": 0,
+    "scored": 16,
+    "eligible_expert_beats": 24,
+    "eligible_matches": 16,
+    "eligible_complete_windows": 16,
+    "eligible_abnormal_expert_beats": 12,
+    "eligible_abnormal_unmatched": 4,
+    "eligible_abnormal_matched_unscored": 0,
+    "eligible_abnormal_scored": 8,
+    "captured_abnormal": 0,
+    "detection_coverage": 0.6666666666666666,
+    "complete_window_retention": 0.6666666666666666,
+    "scored_retention": 0.6666666666666666,
+    "end_to_end_abnormal_capture": 0.0,
+    "paced_beat": 3,
+    "matched_paced_beat": 2,
+    "unknown_beat": 0,
+    "matched_unknown_beat": 0,
+    "unmappable_beat": 0,
+    "matched_unmappable_beat": 0,
+    "detections": 18,
+    "unmatched_detections": 0,
+    "detection_precision": 1.0,
+    "unmatched_incomplete_windows": 0,
+    "unmatched_inference_blocked": 0,
+    "unmatched_feature_contract_rejected": 0,
+    "unmatched_scored": 0,
+    "unmatched_scored_positive": 0,
+    "n_beats": 16,
+    "normal_beats": 8,
+    "abnormal_beats": 8,
+    "accuracy": 0.5,
+    "balanced_accuracy": 0.5,
+    "precision": 0.0,
+    "recall": 0.0,
+    "specificity": 1.0,
+    "f1": 0.0,
+    "macro_f1": 0.3333333333333333,
+    "auroc": 0.15625,
+    "average_precision": 0.3713588494838495,
+    "tn": 8,
+    "fp": 0,
+    "fn": 8,
+    "tp": 0,
+    "confusion_matrix": [
+      [
+        8,
+        0
+      ],
+      [
+        8,
+        0
+      ]
+    ],
+    "accuracy_denominator": 16,
+    "recall_denominator": 8,
+    "specificity_denominator": 8,
+    "precision_denominator": 0,
+    "f1_denominator": 8,
+    "macro_f1_abnormal_denominator": 8,
+    "macro_f1_normal_denominator": 24,
+    "balanced_accuracy_normal_support": 8,
+    "balanced_accuracy_abnormal_support": 8,
+    "auroc_normal_support": 8,
+    "auroc_abnormal_support": 8,
+    "average_precision_normal_support": 8,
+    "average_precision_abnormal_support": 8,
+    "patients": 2,
+    "patients_supporting": {
+      "accuracy": 1,
+      "balanced_accuracy": 1,
+      "precision": 1,
+      "recall": 1,
+      "specificity": 1,
+      "f1": 1,
+      "macro_f1": 1,
+      "auroc": 1,
+      "average_precision": 1,
+      "detection_coverage": 2,
+      "detection_precision": 1,
+      "complete_window_retention": 2,
+      "scored_retention": 2,
+      "end_to_end_abnormal_capture": 2
+    },
+    "patients_with_any_scored_abnormal": 1,
+    "patients_with_any_scored_normal": 1,
+    "records": 3,
+    "abnormal_complete_windows": 8
+  },
+  "uncertainty": {
+    "seed": 824,
+    "requested_replicates": 1000,
+    "replicates_run": 0,
+    "resampling_unit": "patient",
+    "intervals": {
+      "recall": {
+        "supporting_patients": 1,
+        "valid_replicates": 0,
+        "interval": null,
+        "reason": "Requires at least five distinct included patients and five supporting each relevant true class."
+      },
+      "specificity": {
+        "supporting_patients": 1,
+        "valid_replicates": 0,
+        "interval": null,
+        "reason": "Requires at least five distinct included patients and five supporting each relevant true class."
+      },
+      "f1": {
+        "supporting_patients": {
+          "with_abnormal": 1,
+          "with_normal": 1
+        },
+        "valid_replicates": 0,
+        "interval": null,
+        "reason": "Requires at least five distinct included patients and five supporting each relevant true class."
+      },
+      "auroc": {
+        "supporting_patients": {
+          "with_abnormal": 1,
+          "with_normal": 1
+        },
+        "valid_replicates": 0,
+        "interval": null,
+        "reason": "Requires at least five distinct included patients and five supporting each relevant true class."
+      },
+      "average_precision": {
+        "supporting_patients": {
+          "with_abnormal": 1,
+          "with_normal": 1
+        },
+        "valid_replicates": 0,
+        "interval": null,
+        "reason": "Requires at least five distinct included patients and five supporting each relevant true class."
+      },
+      "end_to_end_abnormal_capture": {
+        "supporting_patients": 2,
+        "valid_replicates": 0,
+        "interval": null,
+        "reason": "Requires at least five distinct included patients and five supporting each relevant true class."
+      }
+    }
+  }
+}

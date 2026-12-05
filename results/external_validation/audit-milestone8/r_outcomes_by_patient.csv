@@ -1,0 +1,10 @@
+patient_id,records,event_count,matched,unmatched_expert,matched_without_complete_window,scored,tp,fn,tn,fp,correct_binary_rate,abnormal_sensitivity
+mitdb_subject_106,106,0,0,0,0,0,0,0,0,0,,
+mitdb_subject_200,200,0,0,0,0,0,0,0,0,0,,
+mitdb_subject_203,203,0,0,0,0,0,0,0,0,0,,
+mitdb_subject_208,208,0,0,0,0,0,0,0,0,0,,
+mitdb_subject_212,212,1825,1825,0,0,1825,10,1815,0,0,0.005479452054794521,0.005479452054794521
+mitdb_subject_215,215,0,0,0,0,0,0,0,0,0,,
+mitdb_subject_219,219,0,0,0,0,0,0,0,0,0,,
+mitdb_subject_232,232,397,397,0,0,397,94,303,0,0,0.2367758186397985,0.2367758186397985
+mitdb_subject_234,234,0,0,0,0,0,0,0,0,0,,

@@ -1,0 +1,4 @@
+recording_id,patient_id,rpeak_sample,annotation_index,annotation_sample,annotation_symbol,class_label,prediction,score,example,group_size,window_start_sample,window_stop_sample_exclusive
+212,mitdb_subject_212,197633,853,197633,N,0,0,0.0019231976367021647,Normal · TN,922,197561,197777
+212,mitdb_subject_212,383244,1655,383243,R,1,0,0.1817270750634599,R · FN,1815,383172,383388
+212,mitdb_subject_212,214227,926,214226,R,1,1,0.592090909975725,R · TP,10,214155,214371

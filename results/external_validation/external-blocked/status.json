@@ -1,0 +1,30 @@
+{
+  "mode": "PRIMARY EXTERNAL",
+  "status": "external_blocked",
+  "external_evidence": false,
+  "planned_records": 0,
+  "attempted_records": 0,
+  "included_records": 0,
+  "included_patients": 0,
+  "command": [
+    ".\\.venv\\Scripts\\python.exe",
+    "validate_external.py",
+    "--name",
+    "blocked"
+  ],
+  "software": {
+    "python": "3.14.4",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.1",
+    "scikit-learn": "1.9.1",
+    "joblib": "1.6.0",
+    "matplotlib": "3.11.2",
+    "wfdb": "5.10.0",
+    "neurokit2": "0.3.0"
+  },
+  "protocol_sha256": "f8bfb9c0bcd2ac9b337e5972936b89a29d41644a220cccc0af3b8d9f537dddc2",
+  "model_sha256": "45df6eda75b9b86111b817da89dcf71dd1df81befbab61d0af8742f7f50d87b3",
+  "reason": "No reviewed independent cohort documents native raw MLII at 360 Hz in calibrated mV, expert sample-level beat labels and verified patient grouping. The 360 Hz MIT-BIH ST Change release has generic channel names and unresolved patient grouping and MIT-BIH overlap.",
+  "runtime_seconds": 0.017781700007617474
+}

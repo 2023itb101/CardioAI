@@ -1,0 +1,63 @@
+{
+  "original_files_checked": 471,
+  "original_file_groups": [
+    "models",
+    "results/benchmark",
+    "results/rpeaks",
+    "results/features",
+    "results/dataset",
+    "results/ml",
+    "results/dashboard",
+    "data/mitdb",
+    "data/nstdb",
+    "existing src modules",
+    "app.py"
+  ],
+  "original_files_changed": [],
+  "original_selected_hashes": {
+    "models/selected_model.joblib": "45df6eda75b9b86111b817da89dcf71dd1df81befbab61d0af8742f7f50d87b3",
+    "models/model_metadata.json": "71f44e3c4f493676971cec0f1e17de357d4065a2e059c479e853dc70a5aca1de",
+    "results/dataset/split_manifest.json": "7a9842e19d882cb6ce45657b2bd1c96530f2ec80501efd98c2063f7e678b6c09",
+    "results/dataset/source_manifest.json": "b07fbfc376171635091433318990904d7a8f95496cdaf3cf53db5c2b265cb919",
+    "results/dataset/train.csv": "9a4861c1112769e21a102f24b6663bb38ea14b3b7c7ad7a91cbd347b655c4059",
+    "results/dataset/test.csv": "ee0ba5ded0bc5601ff2b6e3909b586d193cdf7a713effd8c7489f9c8f82a09de",
+    "results/ml/test_predictions.csv": "bfabe87759f549ad67bd493789911bcf3a8d7656ef7d00631a595fa48075f6fd",
+    "results/benchmark/metadata.json": "1f6738e5312ba6af9900bfe3a5b29761b2e65901ad6ce8e807bb28156104c710",
+    "results/rpeaks/metadata.json": "63e441bf94fbb79d61d6231b2538ce9624fc83abd9eb8ff10439ff6559812522",
+    "app.py": "0c4b22c32a0ec9679b83590b2be9305b53ed7201cfcf13f9019f224ef876858c"
+  },
+  "all_saved_model_hashes_match_original_metadata": true,
+  "fixture_and_internal_summary_rows_reconciled": true,
+  "primary_external_status": "external_blocked",
+  "primary_external_metrics_present": false,
+  "plots_decoded": [
+    "audit-milestone8/internal_212_waveforms.png",
+    "audit-milestone8/internal_r_scores.png",
+    "fixture-milestone8/coverage_and_confusion.png",
+    "fixture-milestone8/patient_sensitivity.png"
+  ],
+  "verification_date": "2026-12-04",
+  "full_suite": {
+    "command": ".\\.venv\\Scripts\\python.exe -m pytest -q",
+    "passed": 397,
+    "failed": 0,
+    "seconds": 35.09,
+    "exit_code": 0,
+    "new_test_cases": 33
+  },
+  "prior_dashboard_suite": {
+    "passed": 364,
+    "seconds": 52.72
+  },
+  "workflow_run_exit_codes": {
+    "fixture": 0,
+    "audit": 0,
+    "primary_blocked": 2
+  },
+  "plots_visually_reviewed": true,
+  "git_diff_check": {
+    "command": "git diff --check",
+    "exit_code": 0
+  },
+  "new_text_artifact_whitespace_checks": 30
+}

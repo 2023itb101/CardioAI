@@ -17,6 +17,7 @@ Milestones 1–4 implement offline ECG filtration, validation, beat detection, s
 | 5 | Binary labeled dataset, reproducible patient-wise split and training-only EDA |
 | 6 | Baseline classification, patient-grouped CV, held-out evaluation and saved pipelines |
 | 7 | Integrated local Streamlit dashboard and compatibility-checked inference |
+| 8 | Implemented the external evaluator and audited held-out failures. Independent cohort evaluation remains blocked. |
 
 The primary dataset contains **100,397 labeled heartbeats** from **46 eligible recordings / 45 patients**, with **74,585 N / 25,812 selected abnormal** beats. Training uses **77,227 beats / 36 patients**; testing uses **23,170 beats / 9 patients**, with **zero patient overlap**. Records 201/202 remain grouped as one subject; records 102/104 are excluded because MLII is unavailable.
 
@@ -458,3 +459,28 @@ Outputs in `results/dataset/`:
 The three large required dataset CSVs are generated locally and ignored by Git; compressed intermediates remain in `data/`. Small manifests, audits and plots remain reviewable. The final full build took **27.108 s** with no derived-cache hits; this is a single-run observation, not a performance guarantee.
 
 This dataset supports the Milestone 6 heartbeat-level binary classification experiment above. It is **not clinical diagnosis or prospective cardiovascular risk prediction**. Lead/symbol exclusions, imperfect detection/matching, selected-record enrichment, correlated beats and patient distribution shifts limit interpretation. Preserve the manifest and use training-only preprocessing and patient-grouped validation. Dataset building itself performs no training, balancing, scaling, imputation or feature selection; learned imputation and LR scaling occur only inside the separate training pipelines.
+
+## Semester VIII · external ECG validation and failure audit
+
+The evaluator requires independently sourced, raw, unfiltered **MLII at 360 Hz in calibrated mV**, expert sample-level beat annotations and verified patient IDs. The available candidates failed one or more requirements. Standard lead II and generic ECG channel names do not establish MLII acquisition. The frozen filter, detector, segmentation, feature order, fitted imputer/scaler and classifier decision rule are versioned in the [protocol](results/external_validation/protocol_v1.json). [Eligibility review and internal audit findings](results/external_validation/FINDINGS.md)
+
+Run from the repository root in the existing Python 3.14.4 environment.
+
+```powershell
+.\.venv\Scripts\python.exe validate_external.py --smoke
+.\.venv\Scripts\python.exe validate_external.py
+.\.venv\Scripts\python.exe audit_failures.py
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+The smoke command generates deterministic synthetic WFDB inputs and labels its estimates as fixture verification. The command without an eligible manifest records a blocked primary status and exits 2. The audit reads the saved Milestone 6 predictions, test features and recording audit, then replays only record 212 from `data/mitdb/1.0.0/` for event-level and waveform verification. Keep the original `212.hea`, `212.dat` and `212.atr` from the [pinned MIT-BIH release](https://physionet.org/content/mitdb/1.0.0/) in that cache.
+
+For a future compatible cohort, prepare a [cohort manifest](results/external_validation/cohort_manifest_example.json) before model scoring. Replace the example fields with official release, access, independence, patient grouping, electrode configuration, calibrated acquisition and annotation evidence. Predeclare the complete record inventory, including exclusions and any loader-development exposure. Records from one patient must share a stable pseudonymous ID. Declare each source event code with its documented meaning and rationale. Use `mapped_beat` with a single `canonical_symbol` for documented equivalents of N or a selected abnormal beat. Use `paced_beat`, `unknown_beat`, `unmappable_beat` or `non_beat` for the explicitly documented excluded categories.
+
+Acquire unchanged source files through the dataset provider's authorized download method, such as its versioned release ZIP. Extract the original single-segment WFDB header, signal files and annotation file into `data/external_validation/<cohort_id>/<release>/` using the original basenames. Native WFDB ADC-to-mV decoding uses the header gain and baseline. If units are implicit in the official headers, supply release-specific documentation in `wfdb_default_mV_evidence`. Preserve the uniform original sample grid and initial polarity. The manifest review and eligibility checks precede scoring.
+
+```powershell
+.\.venv\Scripts\python.exe validate_external.py --manifest data/external_validation/cohort.json
+```
+
+Each attempt creates a fresh run directory in `results/external_validation/`. Optional `--name` fixes the suffix and refuses an existing run. Find version, model and input hashes, commands, status, per-record eligibility and aggregate outputs there. Raw inputs and compressed event/detection rows stay in the ignored `data/` cache. Keep any release with restricted data and its pseudonymous exports local in accordance with its terms. An eligible run reports matched-window classification, detection coverage, retention and end-to-end abnormal capture with different denominators, along with a descriptive MIT-BIH comparison. See [STUDY_GUIDE.md](STUDY_GUIDE.md#semester-viii--external-validation-design) for formulas and endpoint support.

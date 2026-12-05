@@ -1,0 +1,41 @@
+{
+  "protocol_id": "cardioai-semester-viii-external-v1",
+  "eligibility": "template_pending_source_review",
+  "cohort_id": "replace-with-official-release-id",
+  "release": "replace-with-pinned-release",
+  "source_url": "Replace with the official versioned release URL",
+  "access_terms": "Cite access restrictions and permitted use",
+  "acquisition_source": "Cite site, equipment, dates and selection where documented",
+  "independence_evidence": "Document independent subject provenance relative to all MIT-BIH subjects",
+  "patient_id_source": "Cite the field or crosswalk linking all records of the same patient",
+  "acquisition_evidence": "Cite native MLII electrode configuration, 360 Hz grid, calibrated mV and raw waveform status",
+  "annotation_evidence": "Cite the adjudication protocol, original sample coordinates and source code dictionary",
+  "record_selection": "Describe the complete score-blind inclusion and exclusion rules",
+  "development_exposure": "List records and patients used for loader development, or state none",
+  "protocol_deviations": "List deviations or state none",
+  "verified_independent": false,
+  "verified_patient_grouping": false,
+  "verified_expert_beat_annotations": false,
+  "acquisition": {
+    "lead": "MLII",
+    "sampling_frequency_hz": 360,
+    "amplitude_unit": "mV",
+    "raw_unfiltered": true,
+    "decoding": "wfdb_adc_to_physical"
+  },
+  "annotation_extension": "atr",
+  "annotation_mapping": {
+    "SOURCE-NORMAL-CODE": {
+      "kind": "mapped_beat",
+      "canonical_symbol": "N",
+      "meaning": "Replace with the source-defined meaning",
+      "rationale": "Document semantic equivalence to the project N event",
+      "source": "Replace with the official annotation reference URL"
+    }
+  },
+  "records": [
+    {"recording_id": "example-one", "patient_id": "subject-one", "loader_development_exposure": false},
+    {"recording_id": "example-two", "patient_id": "subject-one", "loader_development_exposure": false},
+    {"recording_id": "example-excluded", "exclusion_reason": "Replace with the planned reason", "loader_development_exposure": false}
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "protocol_id": "cardioai-semester-viii-external-v1",
+  "frozen_before_external_scores_on": "2026-12-04",
+  "planned_cohort": "None qualifies on verified evidence in this milestone. A compatible release requires a source-reviewed cohort manifest before any scoring.",
+  "model_path": "models/selected_model.joblib",
+  "model_sha256": "45df6eda75b9b86111b817da89dcf71dd1df81befbab61d0af8742f7f50d87b3",
+  "model_name": "logistic_unweighted",
+  "class_order": [
+    0,
+    1
+  ],
+  "decision_rule": "Saved Pipeline.predict; unweighted Logistic Regression default rule (positive decision function, class 0 wins an exact tie). Score is predict_proba column for class 1.",
+  "feature_columns": [
+    "previous_rr_ms",
+    "next_rr_ms",
+    "previous_next_rr_ratio",
+    "local_mean_rr_ms",
+    "local_std_rr_ms",
+    "rr_deviation_ms",
+    "local_heart_rate_bpm",
+    "r_amplitude",
+    "amplitude_max",
+    "amplitude_min",
+    "amplitude_peak_to_peak",
+    "amplitude_mean",
+    "amplitude_median",
+    "amplitude_std",
+    "amplitude_variance",
+    "energy",
+    "rms",
+    "skewness",
+    "kurtosis_excess",
+    "qrs_region_energy",
+    "qrs_to_total_energy_ratio"
+  ],
+  "software": {
+    "python": "3.14.4",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.1",
+    "scikit-learn": "1.9.1",
+    "joblib": "1.6.0",
+    "matplotlib": "3.11.2",
+    "wfdb": "5.10.0",
+    "neurokit2": "0.3.0"
+  },
+  "acquisition": {
+    "lead": "MLII",
+    "sampling_frequency_hz": 360,
+    "amplitude_unit": "mV",
+    "raw_unfiltered": true,
+    "decoding": "wfdb_adc_to_physical",
+    "decoding_formula": "(digital - ADC baseline) / ADC gain, on the existing sample grid",
+    "frozen_filter": "0.5 to 40 Hz, default fourth-order zero-phase stages, notch disabled",
+    "detector": "NeuroKit on shared filtered signal, no extra cleaning or artifact correction",
+    "segmentation_ms": [
+      200,
+      400
+    ]
+  },
+  "eligibility": "Predeclare all records and exclusions from a source release, pseudonymous patient IDs from a documented source, independence from all MIT-BIH subjects, and credible expert beat annotation. Exclude known benchmark derivatives, all patients exposed during loader development, incompatible acquisition/grid/identity, structurally invalid records and any record with unresolved event codes. Missing planned source files, duplicate waveform inputs or unexpected processing failures block the primary aggregate until resolved. Retain records lacking either class, with no scored beats or with undefined subgroup endpoints.",
+  "annotation_policy": "Map documented semantic equivalences to project N or a selected abnormal symbol. Include documented paced, unknown and unmappable beats in matching, exclude them from supervised metrics. Keep documented non-beats separately. Mere glyph equivalence is insufficient. No external mapping has been approved. The cohort-specific manifest must cite meaning and equivalence for each code.",
+  "project_annotations": "https://physionet.org/static/lightwave/doc/annotations.html",
+  "matching": "Shared chronological earliest-feasible one-to-one matcher over all documented beats, inclusive 150 ms (54 samples). Match before excluding annotated beat categories. Preserve source indices and both unmatched lists.",
+  "primary_population": "All included original cohort records, all mapped expert beats for retention and abnormal capture, only matched eligible scored windows for conditional classification.",
+  "metrics": "Existing accuracy, balanced accuracy, precision, abnormal sensitivity, specificity, abnormal F1, macro F1, AUROC, average precision and confusion counts with class or formula-specific support. Detection recall uses all expert beats and detection precision uses all detections. Retention uses all mapped expert beats. End-to-end abnormal capture divides scored true positives by all mapped abnormal expert beats, including unmatched and unscored.",
+  "missing_values": "Keep undefined feature NaN for the saved training-median imputer. Row infinity or nonnumeric feature schema cannot score. Complete windows cannot score when the detector returned fewer than two peaks. Empty scored populations have undefined metrics. With scored rows, precision and F1 use zero for zero denominators; absent-class sensitivity/specificity and single-class balanced accuracy/AUROC/AP are undefined.",
+  "subgroups": "Pool records by verified patient; original annotation symbol and binary class for coverage, binary target recall by original symbol; distinct patient support by endpoint. Report unlabelled unmatched detections at recording/patient/overall levels only.",
+  "uncertainty": {
+    "seed": 824,
+    "replicates": 1000,
+    "interval": "95% percentile, pooled metrics, resample patients with replacement",
+    "support": "At least five patients and five supporting each relevant true class for each endpoint; at least 80% valid replicates. Report valid replicate count per endpoint. Each replicate includes all beats of every drawn patient with multiplicity."
+  },
+  "loader_development": "Deterministic synthetic waveform fixtures only. No external cohort waveform, annotation payload or model score was inspected. Candidate metadata/headers are provenance review. Only MIT-BIH held-out record 212 was replayed for the separate audit.",
+  "deviations": "None at protocol freeze."
+}

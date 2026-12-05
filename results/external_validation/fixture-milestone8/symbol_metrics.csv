@@ -1,0 +1,4 @@
+annotation_symbol,kind,class_label,expert_beats,matches,non_beat,unmatched_expert,excluded_annotation,incomplete_window,inference_blocked,feature_contract_rejected,scored,eligible_expert_beats,eligible_matches,eligible_complete_windows,eligible_abnormal_expert_beats,eligible_abnormal_unmatched,eligible_abnormal_matched_unscored,eligible_abnormal_scored,captured_abnormal,detection_coverage,complete_window_retention,scored_retention,end_to_end_abnormal_capture,paced_beat,matched_paced_beat,unknown_beat,matched_unknown_beat,unmappable_beat,matched_unmappable_beat,correct_binary_predictions,binary_target_recall
+/,paced_beat,,3,2,0,1,2,0,0,0,0,0,0,0,0,0,0,0,0,0.6666666666666666,,,,3,2,0,0,0,0,0,
+N,mapped_beat,0.0,12,8,0,4,0,0,0,0,8,12,8,8,0,0,0,0,0,0.6666666666666666,0.6666666666666666,0.6666666666666666,,0,0,0,0,0,0,8,1.0
+R,mapped_beat,1.0,12,8,0,4,0,0,0,0,8,12,8,8,12,4,0,8,0,0.6666666666666666,0.6666666666666666,0.6666666666666666,0.0,0,0,0,0,0,0,0,0.0

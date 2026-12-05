@@ -573,3 +573,25 @@ The real workflow requires the approved Visit 5 bundle, its matching completed r
 | --- | --- | --- |
 | 16 | Validate and audit the resulting risk model in an independent outcome cohort. Compare discrimination, calibration and supported patient subgroups, and verify local explanations. | Independent, equivalently ascertained ADHF outcomes and an adequate number of events. |
 | 17 | Integrate the specified ECG sensor and benchmark signal quality, timing and acquisition compatibility against a reference. | Confirmed hardware and acquisition specifications. Hardware verification can start independently of outcome-cohort access. |
+
+## Public-data pathway ? NHEFS heart failure hospitalization
+
+CardioAI can run a clinical risk baseline on the public CDC NHANES I Epidemiologic Follow-up Study (NHEFS). The files used here download directly from CDC without an account. The outcome is the first documented admission with ICD-9-CM 428 in a hospital abstract after baseline, with death before admission handled as a competing event. This historical pathway runs separately from the ARIC Visit 5 analysis. [CDC public files](https://wwwn.cdc.gov/nchs/nhanes/nhefs/#Public_Use_Data_Files_and_Documentation)
+
+From the project root, use the existing virtual environment. The command downloads missing CDC files into the ignored local cache, then runs the cohort audit, training and evaluation.
+
+```powershell
+.\.venv\Scripts\python.exe train_nhefs_risk.py --download
+```
+
+The original first-wave analysis had insufficient development events at one and five years. The exploratory 3,650-day analysis extended observation through consecutive completed interviews. It trained on 2,571 participants examined in 1971?73 and evaluated 2,614 participants examined in 1974?75. The time-dependent AUROC was 0.8463 and the Brier score was 0.02659. In the highest score group, mean estimated risk was 4.48% and observed cumulative incidence was 11.66%. The model uses baseline clinical variables and requires separate validation before any present-day application. [Findings and study limits](results/longitudinal/nhefs/FINDINGS.md) ? [Metrics](results/longitudinal/nhefs/metrics.json)
+
+## Milestone 16 - NHEFS risk recalibration
+
+Run this after the original NHEFS clinical baseline has been created. It uses the cached CDC source files and the checksum-verified baseline checkpoint.
+
+```powershell
+.\.venv\Scripts\python.exe recalibrate_nhefs_risk.py
+```
+
+A probability correction fitted on development patients lowered the historical held-out Brier score from **0.02659 to 0.02599**. In the highest-score group, predicted risk moved from **4.48% to 7.72%** against **11.66%** observed. The cohort-wide mean moved farther from the observed incidence. These results describe an exploratory historical comparison. [Detailed findings](results/longitudinal/nhefs/FINDINGS.md#milestone-16-development-only-recalibration) | [Calibration plot](results/longitudinal/nhefs/recalibration/calibration.png) | [Semester VIII roadmap](PROGRESS.md#semester-viii-roadmap-after-the-nhefs-baseline)

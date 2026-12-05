@@ -1,0 +1,9 @@
+{
+  "analysis_id": "cardioai-nhefs-hf-hospitalization-10y-contiguous-v2",
+  "status": "exploratory_design_amendment_before_any_model_fit",
+  "reason": "The original first-wave-only temporal holdout at 3650 days had no fully observed event-free cases (2404 right censored, 160 competing deaths and 51 coded admissions).",
+  "method": "Require the original dated complete first-wave interview and extend coverage sequentially to dated complete subsequent interviews. The 1986 wave is required first for baseline ages 55?74. Both age groups then require 1987 before 1992. Stop at the first missing, partial or chronologically inconsistent applicable interview. Cap at documented death and the same 3650-day horizon.",
+  "endpoint": "Unchanged documented ICD-9-CM 428 hospital admission.",
+  "split": "Unchanged baseline years 1971?1973 development and 1974?1975 evaluation.",
+  "selection": "Fixed 3650-day exploratory horizon. Same support floors, predictor list, estimator and metrics. Revised metrics are exploratory because held-out feasibility counts informed the ascertainment amendment."
+}

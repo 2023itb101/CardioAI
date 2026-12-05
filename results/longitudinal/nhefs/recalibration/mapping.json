@@ -1,0 +1,9 @@
+{
+  "equation": "expit(intercept + slope * logit(original_probability))",
+  "parameters": {
+    "intercept": 7.299473205766404,
+    "slope": 3.208442416973254
+  },
+  "baseline_checkpoint_sha256": "e6e180e403b12f999682cb33c428f8ec0bb495d27db0c6e20e98b4294d223038",
+  "horizon_days": 3650
+}

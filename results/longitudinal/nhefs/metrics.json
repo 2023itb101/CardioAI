@@ -1,0 +1,49 @@
+{
+  "horizon_days": 3650,
+  "exploratory": true,
+  "endpoint": "First documented hospital admission with ICD-9-CM 428 in any of the ten abstracted diagnosis fields after the NHANES I baseline exam. Death before hospitalization is competing. This is coded HF-related hospitalization, distinct from ARIC adjudicated ADHF and from disease onset.",
+  "test_n": 2614,
+  "clinical": {
+    "auc": 0.8463328101634313,
+    "brier": 0.026589853330877065,
+    "calibration_gap": 0.0003611915174217481
+  },
+  "constant": {
+    "auc": 0.5,
+    "brier": 0.027141213244510756,
+    "calibration_gap": 0.0032141394912827137
+  },
+  "evaluation_cumulative_incidence": 0.027909841822392287,
+  "mean_prediction": 0.028271033339814036,
+  "censor_survival": 0.9488521756799043,
+  "uncertainty": {
+    "auc": {
+      "valid_replicates": 300,
+      "interval_95pct": [
+        0.8075442216682761,
+        0.8812349938705744
+      ]
+    },
+    "brier": {
+      "valid_replicates": 300,
+      "interval_95pct": [
+        0.021081051426516277,
+        0.032593030255304856
+      ]
+    },
+    "calibration_gap": {
+      "valid_replicates": 300,
+      "interval_95pct": [
+        -0.00598749319712715,
+        0.006463472198801003
+      ]
+    },
+    "brier_difference_vs_constant": {
+      "valid_replicates": 300,
+      "interval_95pct": [
+        -0.0006838327560700324,
+        -0.00042980047045226627
+      ]
+    }
+  }
+}

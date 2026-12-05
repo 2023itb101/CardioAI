@@ -1,0 +1,23 @@
+﻿{
+  "analysis_id": "cardioai-nhefs-hf-hospitalization-v1",
+  "design_date": "2026-12-05",
+  "endpoint": "First documented hospital admission with ICD-9-CM 428 in any of the ten abstracted diagnosis fields after the NHANES I baseline exam. Death before hospitalization is competing. This is coded HF-related hospitalization, distinct from ARIC adjudicated ADHF and from disease onset.",
+  "population": "NHANES I adults 25–74, complete dated 1982–84 subject/proxy interview (INTDIS82=01), baseline DU4091 response 2 to heart failure/weak heart, and no documented qualifying admission on or before baseline. Missing or invalid critical chronology and known deaths without a usable date are excluded and counted.",
+  "ascertainment": "Required five HCFS files. Abstracted hospital stays only, deduplicated by patient and exact admission date. Missing abstracts are counted separately. A qualifying undated stay with unknown or overlapping admission date excludes ambiguous timelines. Follow-up ends at the first-wave completed interview, capped at death and horizon. This uses reported and abstracted admissions, with imperfect completeness.",
+  "split": "Temporal holdout frozen by baseline year: 1971–1973 development, 1974–1975 evaluation. Patient IDs are disjoint. This is not external validation or a site holdout.",
+  "horizon_days": [
+    365,
+    1825
+  ],
+  "selection": "Choose first horizon meeting development support floors of 50 HF events, 20 competing deaths and 50 fully followed event-free. Evaluation support is 25/10/25. If evaluation support fails at the development-selected horizon, withhold model metrics. Do not switch horizon based on evaluation counts or metrics.",
+  "predictors": [
+    "age_years",
+    "female",
+    "sbp",
+    "dbp",
+    "heart_rate",
+    "current_smoker"
+  ],
+  "model": "Reuse ridge competing-risk Poisson with four time intervals, fit preprocessor on development patients only. Constant comparator is training cumulative incidence.",
+  "limitations": "Historical research on an observed coded endpoint in a selected subgroup. No claim of survey-weighted population estimates, present-day transport, raw ECG contribution or medical deployment."
+}

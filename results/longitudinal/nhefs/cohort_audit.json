@@ -1,0 +1,114 @@
+{
+  "source_patients": 14407,
+  "linked_exam": 14407,
+  "linked_history": 6913,
+  "baseline_eligible": 5186,
+  "exclusions": {
+    "unknown_hf_history": 7492,
+    "no_dated_complete_first_wave_interview": 1224,
+    "reported_prior_hf": 472,
+    "invalid_baseline": 31,
+    "unresolved_death_chronology": 2
+  },
+  "hospital_inventory": {
+    "facility_rows": 48807,
+    "abstracted_hospital_rows": 34127,
+    "no_abstract_rows": 12565,
+    "hf_coded_rows": 2887,
+    "unique_patient_admission_days": 2886
+  },
+  "source_sha256": {
+    "n92vitl.txt": "d5a81411db5123893c27e5abfaa83bd9eb767bc61e242d49d93e047b620c0f61",
+    "vitl.inputs.labels.txt": "fa69880780e7d0bc6cb9d0b4a8e94524309cac49a811d298b70bfc1b4bcf5821",
+    "n82hcfs.txt": "774c11820757accc770663a8a8be024d169b3d8fad8e903c9a68334f62f241f0",
+    "n86hcfs.txt": "0522d44740af71e30f1d4935b8244d23a7e5b3ce32104a257c725c43b8b51805",
+    "n87hcfs.txt": "d460c1ee4c2f489157acd247275e2116d8081f7c35048d8acb23376231216b2e",
+    "n92hcfs.txt": "c7db544401bc5268867298eea97711dace26efc24eddc8aeb686f8859d925f43",
+    "n92hcfsp.txt": "e30b8be244429e507de4d7d7cde52fef793dd2c1b6804fc1a32ca6fe2c2c2fb5",
+    "hcfs82.inputs.labels.txt": "87ddd32fc2314e853601e757e46654185bdfc779c1eefdcb677ce6cc8594368c",
+    "hcfs86.inputs.labels.txt": "d66a0fc57ebe97848a191301cc5ba84fb17490bfe54b10019b3008031dc6154f",
+    "hcfs87.inputs.labels.txt": "d76c7813b84e3fd1e42b1e07d59251d29d7d434aacb3ac2cd0917f2764cc6c59",
+    "hcfs92.inputs.labels.txt": "1dfbfcb2013222fac74643852ef9d8f126709f4b8e3e1758a54f7d816d05edfc",
+    "hcfssup.inputs.labels.txt": "549c0014e1b20b3765cba04f61294a0b41ee3dd82ba1a8c4b6cac38490ea6c55",
+    "DU4233.txt": "dc5dbc01b1703f2d246879f443a4ed0ab7fb38a3b737c68a4aabb445aa8a12c2",
+    "DU4233.sas": "d6edb79f4c0a6de389693021c544f5f38af30c04762f98742381b0ac0627dae7",
+    "DU4091.txt": "d4780a5c462258001d86f820be4c25f41dcb5922114887a35b94a258f9e5f831",
+    "DU4091.sas": "79646cb1dca8854113ff816587ec955e3819a259562c736937f49c5d1190a1b3"
+  },
+  "development_support": {
+    "3650": {
+      "event_free": 2171,
+      "competing_death": 305,
+      "event": 80,
+      "right_censored": 15
+    }
+  },
+  "split": "Temporal, not site or external",
+  "development_exam_years": [
+    1971,
+    1972,
+    1973
+  ],
+  "evaluation_exam_years": [
+    1974,
+    1975
+  ],
+  "development_baseline_patients": 2571,
+  "evaluation_baseline_patients": 2615,
+  "official_source_urls": {
+    "n92vitl.txt": "https://wwwn.cdc.gov/nchs/data/nhefs/n92vitl.txt",
+    "vitl.inputs.labels.txt": "https://wwwn.cdc.gov/nchs/data/nhefs/vitl.inputs.labels.txt",
+    "n82hcfs.txt": "https://wwwn.cdc.gov/nchs/data/nhefs/n82hcfs.txt",
+    "n86hcfs.txt": "https://wwwn.cdc.gov/nchs/data/nhefs/n86hcfs.txt",
+    "n87hcfs.txt": "https://wwwn.cdc.gov/nchs/data/nhefs/n87hcfs.txt",
+    "n92hcfs.txt": "https://wwwn.cdc.gov/nchs/data/nhefs/n92hcfs.txt",
+    "n92hcfsp.txt": "https://wwwn.cdc.gov/nchs/data/nhefs/n92hcfsp.txt",
+    "hcfs82.inputs.labels.txt": "https://wwwn.cdc.gov/nchs/data/nhefs/hcfs82.inputs.labels.txt",
+    "hcfs86.inputs.labels.txt": "https://wwwn.cdc.gov/nchs/data/nhefs/hcfs86.inputs.labels.txt",
+    "hcfs87.inputs.labels.txt": "https://wwwn.cdc.gov/nchs/data/nhefs/hcfs87.inputs.labels.txt",
+    "hcfs92.inputs.labels.txt": "https://wwwn.cdc.gov/nchs/data/nhefs/hcfs92.inputs.labels.txt",
+    "hcfssup.inputs.labels.txt": "https://wwwn.cdc.gov/nchs/data/nhefs/hcfssup.inputs.labels.txt",
+    "DU4233.txt": "https://wwwn.cdc.gov/nchs/data/nhanes1/DU4233.txt",
+    "DU4233.sas": "https://wwwn.cdc.gov/nchs/data/nhanes1/DU4233.sas",
+    "DU4091.txt": "https://wwwn.cdc.gov/nchs/data/nhanes1/DU4091.txt",
+    "DU4091.sas": "https://wwwn.cdc.gov/nchs/data/nhanes1/DU4091.sas"
+  },
+  "plan_sha256": {
+    "analysis_plan.json": "7e219e5f1985090e2097c47659ac95ed473f657bc90317b65a596a52a9a0f13d",
+    "exploratory_plan.json": "ceaf57a086e58fa68cbff14808a53c3da329774532e5dd6d6669e0d713b61f03",
+    "followup_amendment.json": "7df412d2e189106753c65b5bccf34fdad984bc39936306f017534ccf22b171de"
+  },
+  "followup_design": "consecutive_completed_waves",
+  "status": "real_historical_evaluation_complete",
+  "model_fitted": true,
+  "horizon_days": 3650,
+  "exploratory": true,
+  "evaluation_support": {
+    "event_free": 2232,
+    "competing_death": 187,
+    "event": 72,
+    "right_censored": 123,
+    "indeterminate_event_death_order": 1
+  },
+  "train_n": 2571,
+  "test_n": 2614,
+  "checkpoint_sha256": "e6e180e403b12f999682cb33c428f8ec0bb495d27db0c6e20e98b4294d223038",
+  "missing_predictors": {
+    "development": {
+      "age_years": 0,
+      "female": 0,
+      "sbp": 25,
+      "dbp": 26,
+      "heart_rate": 17,
+      "current_smoker": 1132
+    },
+    "evaluation": {
+      "age_years": 0,
+      "female": 0,
+      "sbp": 12,
+      "dbp": 14,
+      "heart_rate": 5,
+      "current_smoker": 1014
+    }
+  }
+}

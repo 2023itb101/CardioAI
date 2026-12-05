@@ -34,14 +34,14 @@ def clinical_matrix(rows, predictors=PREDICTORS):
     return values
 
 
-def outcomes(rows):
+def outcomes(rows, horizon=HORIZON):
     """Use the original audit states and inclusive elapsed days."""
     days = np.array([row["observed_days"] for row in rows])
     states = np.array([row["status"] for row in rows])
     if not len(days) or days.dtype.kind not in "iu" or not np.isin(states, STATES).all():
         raise ValueError("Require analyzable, audited outcome states and integer elapsed days.")
-    if (np.any((days < 0) | (days > HORIZON)) or np.any((states == "event_free") & (days != HORIZON))
-            or np.any((states == "right_censored") & (days == HORIZON))
+    if (np.any((days < 0) | (days > horizon)) or np.any((states == "event_free") & (days != horizon))
+            or np.any((states == "right_censored") & (days == horizon))
             or np.any((days == 0) & (states != "right_censored"))):
         raise ValueError("Outcome state and follow-up day do not agree.")
     return days, states
@@ -72,17 +72,17 @@ def split_by_site(records, sites, held_out_sites):
     return assigned, {key: dict(value) for key, value in counts.items()}, manifest
 
 
-def daily_counts(days, states):
+def daily_counts(days, states, horizon=HORIZON):
     """At risk at the start of each elapsed day, including ties that day."""
-    end = np.bincount(days, minlength=HORIZON + 1)
+    end = np.bincount(days, minlength=horizon + 1)
     at_risk = np.cumsum(end[::-1])[::-1]
-    counts = {state: np.bincount(days[states == state], minlength=HORIZON + 1) for state in STATES}
+    counts = {state: np.bincount(days[states == state], minlength=horizon + 1) for state in STATES}
     return at_risk, counts
 
 
-def aalen_johansen(days, states):
+def aalen_johansen(days, states, horizon=HORIZON):
     """Estimate ADHF cumulative incidence with death as a separate terminal event."""
-    at_risk, counts = daily_counts(days, states)
+    at_risk, counts = daily_counts(days, states, horizon)
     denominator = np.maximum(at_risk, 1)
     event_hazard = counts["event"] / denominator
     exit_hazard = (counts["event"] + counts["competing_death"]) / denominator
@@ -90,16 +90,16 @@ def aalen_johansen(days, states):
     return float(survival_before @ event_hazard)
 
 
-def censoring_weights(days, states):
+def censoring_weights(days, states, horizon=HORIZON):
     """Compute pooled reverse-KM weights with end-of-day censoring."""
-    at_risk, counts = daily_counts(days, states)
+    at_risk, counts = daily_counts(days, states, horizon)
     # ADHF, death and known event-free completion are observed through their day.
     censor_risk = at_risk - counts["event"] - counts["competing_death"] - counts["event_free"]
     censor_hazard = counts["right_censored"] / np.maximum(censor_risk, 1)
     survival = np.cumprod(1.0 - censor_hazard)
-    horizon_survival = float(survival[HORIZON])
+    horizon_survival = float(survival[horizon])
     if horizon_survival < MIN_CENSOR_SURVIVAL:
-        raise ValueError("Censoring survival at day 365 is below the prespecified floor.")
+        raise ValueError(f"Censoring survival at day {horizon} is below the prespecified floor.")
     survival_before = np.r_[1.0, survival[:-1]]
     weights = np.zeros(len(days))
     terminal = (states == "event") | (states == "competing_death")
@@ -118,28 +118,28 @@ def support_problems(assigned):
     return problems
 
 
-def exposure_table(features, days, states):
-    """Expand to at most four positive-exposure rows per patient."""
-    limits = np.array(CUTS[1:])
-    starts = np.array(CUTS[:-1])
+def exposure_table(features, days, states, cuts=CUTS):
+    """Expand to one row per interval with positive exposure per patient."""
+    limits = np.array(cuts[1:])
+    starts = np.array(cuts[:-1])
     overlap = np.clip(days[:, None] - starts, 0, limits - starts)
     people, intervals = np.nonzero(overlap)
     design = np.column_stack((features[people], np.eye(len(limits))[intervals]))
-    exposure = overlap[people, intervals] / HORIZON
+    exposure = overlap[people, intervals] / cuts[-1]
     ends_here = (days[people] > starts[intervals]) & (days[people] <= limits[intervals])
     event = (states[people] == "event") & ends_here
     death = (states[people] == "competing_death") & ends_here
     return design, exposure, event, death
 
 
-def integrate_rates(event_rate, death_rate):
+def integrate_rates(event_rate, death_rate, cuts=CUTS):
     """Propagate event-free survival and first-event incidence through each bin."""
     if (event_rate.shape != death_rate.shape or event_rate.ndim != 2
-            or event_rate.shape[1] != len(CUTS) - 1 or not np.isfinite(event_rate).all()
+            or event_rate.shape[1] != len(cuts) - 1 or not np.isfinite(event_rate).all()
             or not np.isfinite(death_rate).all() or (event_rate < 0).any() or (death_rate < 0).any()):
         raise ValueError("Need aligned finite nonnegative cause-specific rates for every interval.")
     total = event_rate + death_rate
-    mass = -np.expm1(-total * (np.diff(CUTS) / HORIZON))
+    mass = -np.expm1(-total * (np.diff(cuts) / cuts[-1]))
     share = np.divide(event_rate, total, out=np.zeros_like(total, dtype=float), where=total > 0)
     survival = np.cumprod(np.column_stack((np.ones(len(total)), 1 - mass)), axis=1)
     return (survival[:, :-1] * share * mass).sum(axis=1)
@@ -154,23 +154,26 @@ class ClinicalRiskModel:
     death: PoissonRegressor
     training_incidence: float
     predictors: tuple[str, ...] = PREDICTORS
+    cuts: tuple[int, ...] = CUTS
 
     def predict_risk(self, rows):
         features = self.preprocessor.transform(clinical_matrix(rows, self.predictors))
-        intervals = np.eye(len(CUTS) - 1)
+        intervals = np.eye(len(self.cuts) - 1)
         design = np.column_stack((np.repeat(features, len(intervals), axis=0),
                                   np.tile(intervals, (len(rows), 1))))
         shape = len(rows), len(intervals)
-        return integrate_rates(self.adhf.predict(design).reshape(shape), self.death.predict(design).reshape(shape))
+        return integrate_rates(self.adhf.predict(design).reshape(shape), self.death.predict(design).reshape(shape), self.cuts)
 
 
 def fit_clinical_risk(rows):
     return fit_risk_model(rows, PREDICTORS)
 
 
-def fit_risk_model(rows, predictors):
+def fit_risk_model(rows, predictors, *, cuts=CUTS):
     """Use the same competing-risk estimator with a prescribed predictor list."""
-    days, states = outcomes(rows)
+    if len(cuts) < 2 or cuts[0] != 0 or any(b <= a for a, b in zip(cuts, cuts[1:])):
+        raise ValueError("Require strictly increasing risk intervals that start on day zero.")
+    days, states = outcomes(rows, cuts[-1])
     values = clinical_matrix(rows, predictors)
     if np.isnan(values).all(axis=0).any():
         raise ValueError("At least one value for every predictor is required in development.")
@@ -178,7 +181,7 @@ def fit_risk_model(rows, predictors):
         raise ValueError("Both event types are required for the competing-risk baseline.")
     preprocessor = make_pipeline(SimpleImputer(strategy="median"), StandardScaler())
     features = preprocessor.fit_transform(values)
-    design, exposure, event, death = exposure_table(features, days, states)
+    design, exposure, event, death = exposure_table(features, days, states, cuts)
     with warnings.catch_warnings():
         warnings.filterwarnings("error", category=ConvergenceWarning)
         try:
@@ -186,10 +189,10 @@ def fit_risk_model(rows, predictors):
             competing = PoissonRegressor(alpha=RATE_ALPHA, max_iter=500).fit(design, death / exposure, sample_weight=exposure)
         except ConvergenceWarning as error:
             raise ValueError("Prespecified competing-risk model did not converge.") from error
-    return ClinicalRiskModel(preprocessor, adhf, competing, aalen_johansen(days, states), tuple(predictors))
+    return ClinicalRiskModel(preprocessor, adhf, competing, aalen_johansen(days, states, cuts[-1]), tuple(predictors), tuple(cuts))
 
 
-def metric_values(days, states, scores, weights):
+def metric_values(days, states, scores, weights, horizon=HORIZON):
     is_event = states == "event"
     scored = weights > 0
     if len(scores) != len(days) or not np.isfinite(scores).all() or (scores < 0).any() or (scores > 1).any():
@@ -198,10 +201,10 @@ def metric_values(days, states, scores, weights):
     if len(np.unique(is_event[scored])) == 2:
         auc = float(roc_auc_score(is_event[scored], scores[scored], sample_weight=weights[scored]))
     return {"auc": auc, "brier": float(np.mean(weights * (is_event - scores) ** 2)),
-            "calibration_gap": float(scores.mean()) - aalen_johansen(days, states)}
+            "calibration_gap": float(scores.mean()) - aalen_johansen(days, states, horizon)}
 
 
-def calibration_table(train_scores, scores, days, states):
+def calibration_table(train_scores, scores, days, states, horizon=HORIZON):
     """Use fixed training quintile boundaries and suppress unsupported bins."""
     cuts = np.unique(np.quantile(train_scores, [.2, .4, .6, .8]))
     cuts = cuts[(cuts > train_scores.min()) & (cuts < train_scores.max())]
@@ -217,8 +220,8 @@ def calibration_table(train_scores, scores, days, states):
             reason = "too_few_patients"
         else:
             try:
-                censoring_weights(bin_days, bin_states)
-                observed = aalen_johansen(bin_days, bin_states)
+                censoring_weights(bin_days, bin_states, horizon)
+                observed = aalen_johansen(bin_days, bin_states, horizon)
             except ValueError:
                 reason = "insufficient_censoring_survival"
         rows.append({"bin": index + 1, "lower": lower, "upper": upper, "n": n,
@@ -231,7 +234,7 @@ def calibration_table(train_scores, scores, days, states):
     return rows
 
 
-def bootstrap_intervals(days, states, scores, comparator, *, replicates=BOOTSTRAP_REPLICATES):
+def bootstrap_intervals(days, states, scores, comparator, *, replicates=BOOTSTRAP_REPLICATES, horizon=HORIZON):
     """Paired evaluation-patient resamples with fixed models and site assignment."""
     rng = np.random.default_rng(BOOTSTRAP_SEED)
     quantities = ("auc", "brier", "calibration_gap", "brier_difference_vs_constant")
@@ -240,11 +243,11 @@ def bootstrap_intervals(days, states, scores, comparator, *, replicates=BOOTSTRA
         pick = rng.integers(len(days), size=len(days))
         sample_days, sample_states = days[pick], states[pick]
         try:
-            weights, _ = censoring_weights(sample_days, sample_states)
+            weights, _ = censoring_weights(sample_days, sample_states, horizon)
         except ValueError:
             continue
-        model = metric_values(sample_days, sample_states, scores[pick], weights)
-        constant = metric_values(sample_days, sample_states, comparator[pick], weights)
+        model = metric_values(sample_days, sample_states, scores[pick], weights, horizon)
+        constant = metric_values(sample_days, sample_states, comparator[pick], weights, horizon)
         model["brier_difference_vs_constant"] = model["brier"] - constant["brier"]
         for key in quantities:
             if model[key] is not None:

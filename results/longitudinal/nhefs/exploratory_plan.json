@@ -1,0 +1,15 @@
+{
+  "analysis_id": "cardioai-nhefs-hf-hospitalization-10y-exploratory-v1",
+  "parent": "analysis_plan.json",
+  "reason": "The locked original horizons failed development-only feasibility: 2 events at 365 days and 28 at 1825 days. The extended horizon is a feasibility-driven amendment before evaluating test outcomes or fitting.",
+  "horizon_days": 3650,
+  "cuts_days": [
+    0,
+    912,
+    1825,
+    2737,
+    3650
+  ],
+  "status": "exploratory",
+  "fixed_design": "Original endpoint, cohort, predictors, temporal split, support floors, censoring feasibility and metrics. No further horizon expansion."
+}

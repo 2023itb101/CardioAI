@@ -774,3 +774,39 @@ On **2026-12-05**, implemented the paired, site-held-out comparison for the lock
 ```
 
 The public study documentation describes on-site automated reports and later central coding. The exact fields, timing and use permissions in the delivered release remain unresolved. Available ECG may select a different outcome mix across sites. The paired and full-population reports use separate denominators and share the original outcome definition. [ARIC field procedures](https://aric.cscc.unc.edu/aric9/sites/default/files/public/visitdocuments/v5/Manual%202%20Home%20and%20Field%20Center%20Procedures.pdf#page=47) · [Fictional metrics](results/longitudinal/ecg_augmentation/fixtures/milestone15/metrics.json) · [Primary status](results/longitudinal/ecg_augmentation/blocked/missing-source/status.json) · [Verification](results/longitudinal/ecg_augmentation/verification.json)
+
+## Public-data pathway ? Real NHEFS clinical risk baseline
+
+On **2026-12-05**, implemented official CDC download/cache, fixed-width record linkage, timeline auditing and historical temporal evaluation. The public source contained 14,407 participants. The cohort audit found 5,186 baseline-eligible participants. The final run used 2,571 for development and 2,614 for evaluation, excluding one evaluation timeline with unresolved event/death ordering.
+
+The first-wave-only analysis reached 2 development events at 365 days and 28 at 1,825 days against a floor of 50. Its exploratory 3,650-day holdout contained zero participants observed event-free for the full horizon. Before fitting, the study documented an amendment to use consecutive completed interviews across applicable waves. Because held-out follow-up feasibility informed that change, the final result is exploratory.
+
+At 3,650 days, 80 development admissions and 72 held-out admissions met the endpoint. Held-out time-dependent AUROC was **0.8463** (95% bootstrap interval **0.8075?0.8812**). Brier score was **0.02659** versus **0.02714** for a constant model. In the highest score group, mean prediction was **4.48%** against **11.66%** observed cumulative incidence. The checkpoint reproduced all evaluation predictions after reload, and **457 tests passed in 38.52 s**. [Findings, commands and limitations](results/longitudinal/nhefs/FINDINGS.md) ? [Cohort audit](results/longitudinal/nhefs/cohort_audit.json)
+
+The clinical inputs are historical and the endpoint is coded HF-related hospitalization. Contemporary validation and a linked ECG comparison remain pending. The ARIC implementation still requires an approved bundle.
+
+## Semester VIII roadmap after the NHEFS baseline
+
+| Milestone | Work | Evidence needed to close it |
+| --- | --- | --- |
+| 16. Audit and recalibrate 10-year HF hospitalization risk | Freeze the baseline, fit one probability correction using only cross-fitted development predictions, and report the paired comparison on the historical temporal holdout. | Reproduce the original metrics, measure calibration and Brier score, and report uncertainty and any deterioration. |
+| 17. Test whether baseline ECG adds value | Audit coverage of pre-index ECG linked to future outcomes for the same participants. Compare clinical-only and clinical-plus-ECG on the same eligible people if coverage and event support permit. | Verified same-patient linkage, comparable input measurements and a paired estimate with uncertainty. Record a feasibility result if those inputs are unavailable. |
+| 18. Evaluate transfer to an independent cohort | Seek a more contemporary dataset with compatible predictors, endpoint and follow-up, then assess frozen models. | Eligibility and source audit, discrimination, calibration, outcome counts and subgroup uncertainty. Any subsequent update needs separate evaluation. |
+| 19. Explain individual model outputs and add research workflow orchestration | Explain how inputs affected estimates and let the agent flag missing inputs, incompatible data and uncertain results. | Explanation and input-handling tests, traceable decisions and an offline demo with explicit limits. |
+| 20. Evaluate an offline adaptive policy and finish the offline demo | Define a sequential signal-quality or measurement-acquisition task. Compare a rule-based policy with RL if suitable actions and rewards are available, or use a clearly labelled simulator. | Reproducible baselines and reward checks, with outcome claims restricted to the available evidence. |
+| 21. Integrate the raw ECG sensor after the offline demo | Verify lead, sampling, gain and noise, then compare fixed and signal-adaptive preprocessing on recorded or replayed signals. | Signal compatibility and replay tests, with the original validated offline pathway available for comparison. |
+
+## Milestone 16 - Development-only NHEFS recalibration
+
+Completed on **2026-12-05** using the existing CDC cache. Five stratified development folds supplied 2,571 out-of-fold predictions and 80 events to fit one censoring-weighted logistic mapping. Evaluation used the original 2,614 later-exam patients, including 72 qualifying admissions. The run reproduced the frozen baseline metrics and verified exact prediction parity after reloading the mapping.
+
+| Held-out result | Original | Recalibrated |
+| --- | ---: | ---: |
+| Time-dependent IPCW AUROC | 0.8463 | 0.8463 |
+| IPCW Brier score | 0.02659 | 0.02599 |
+| Highest-group mean prediction, 11.66% observed | 4.48% | 7.72% |
+| Overall mean prediction, 2.79% observed | 2.83% | 2.32% |
+
+The paired Brier change was **-0.000604**, with a 95% bootstrap interval of **-0.000994 to -0.000275** from 300 valid resamples. Overall calibration worsened, and the highest group still underestimated observed risk. The comparison reused a previously examined historical holdout. The adjusted estimates remain exploratory and independent validation is pending.
+
+**463 tests passed in 86.17 s**, including six new tests. Counts, checksums, paired bins, metric arithmetic and the chart were verified. [Analysis plan](results/longitudinal/nhefs/recalibration/analysis_plan.json) | [Metrics](results/longitudinal/nhefs/recalibration/metrics.json) | [Calibration plot](results/longitudinal/nhefs/recalibration/calibration.png)

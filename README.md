@@ -18,6 +18,7 @@ Milestones 1–4 implement offline ECG filtration, validation, beat detection, s
 | 6 | Baseline classification, patient-grouped CV, held-out evaluation and saved pipelines |
 | 7 | Integrated local Streamlit dashboard and compatibility-checked inference |
 | 8 | Implemented the external evaluator and audited held-out failures. Independent cohort evaluation remains blocked. |
+| 9–11 | Integrated the waveform CNN research demo and evaluated adaptive filtering. |
 
 The primary dataset contains **100,397 labeled heartbeats** from **46 eligible recordings / 45 patients**, with **74,585 N / 25,812 selected abnormal** beats. Training uses **77,227 beats / 36 patients**; testing uses **23,170 beats / 9 patients**, with **zero patient overlap**. Records 201/202 remain grouped as one subject; records 102/104 are excluded because MLII is unavailable.
 
@@ -509,3 +510,14 @@ The generated checkpoint lives in `data/waveform_cnn.pt`. Plots and scores in th
 ## Milestone 10 ? Experimental adaptive filtration
 
 Run `.\.venv\Scripts\python.exe benchmark_adaptive.py` from the repository root with the original MIT-BIH and NST cache. See [paired results](results/adaptive/comparison.csv) and [summary](results/adaptive/summary.json). The classifier continues to use its original fixed filter. The adaptive comparison evaluates waveform error and peak detection.
+
+## Milestone 11 ? Adaptive filtering with the frozen CNN
+
+Run the original holdout and the separate added-drift replay from the project root. Both require the cached MIT-BIH records and the saved waveform CNN.
+
+```powershell
+.\.venv\Scripts\python.exe benchmark_adaptive_cnn.py
+.\.venv\Scripts\python.exe benchmark_adaptive_cnn.py --stress-drift
+```
+
+See [original holdout results](results/adaptive_cnn/summary.json) and [added-drift results](results/adaptive_cnn/stress_drift/summary.json). Each run also saves patient and filter decision CSVs. The demo continues to use the fixed filter.

@@ -1,0 +1,44 @@
+﻿{
+  "protocol_id": "cardioai-adhf-visit5-365d-v1",
+  "status": "locked_before_patient_level_outcome_access",
+  "decision_date": "2026-12-04",
+  "working_title": "Incident hospitalized acute decompensated heart failure after ARIC Visit 5",
+  "estimand": "365-day cumulative incidence of first adjudicated hospitalization for definite or probable acute decompensated heart failure among adult ARIC Visit 5 participants with no known baseline heart failure, accounting for competing all-cause death.",
+  "unit": "One patient and one completed Visit 5 baseline. Index is end of baseline calendar day. Time is integer study days on a coherent patient axis.",
+  "horizon_days": 365,
+  "predictor_lookback_days": 30,
+  "population": "Adults at the completed index visit, alive at index end, with documented assessment showing no known baseline HF and no qualifying pre-index or index-day event.",
+  "baseline_predictors": [
+    "age_years",
+    "sbp",
+    "dbp",
+    "bmi",
+    "heart_rate",
+    "diabetes",
+    "current_smoker"
+  ],
+  "adjudication": {
+    "qualifying": [
+      "definite_adhf",
+      "probable_adhf"
+    ],
+    "indeterminate": "Preserve potentially qualifying unclassified acute events separately.",
+    "event_day": "Hospital admission day; require verified mapping from official source.",
+    "window": "index_day < event_day <= index_day + 365 and within confirmed outcome surveillance."
+  },
+  "followup": {
+    "surveillance": "Last day of documented continuous HF hospitalization ascertainment, already capped by administrative cutoff or true loss. Last clinic visit, last diagnosis or blank death dates do not establish it.",
+    "death": "All-cause death before or on day 365 within observed surveillance is a competing event. Same-day qualifying event and death require finer order or remain indeterminate.",
+    "censoring": "Early surveillance termination without an observed event is right censoring. Unknown baseline status or outcome chronology remains explicit. No censored, indeterminate or competing record is automatically assigned label 0.",
+    "timing": "Keep data availability at/before index. Ignore features first recorded or available after index."
+  },
+  "planned_evaluation": "Before modeling, verify sufficient eligible patients, endpoint events and time/clinical site information for design. Keep patient IDs disjoint and freeze partitions before fitting. Use a competing-risk-aware day-365 baseline with censoring-aware discrimination, Brier score and calibration; assess censoring assumptions and uncertainty. If event support is sparse, report feasibility only.",
+  "ecg": "Optional baseline-linked augmentation on the same patient and index; no cross-database patient joins. Audit capture availability, lead, rate and units. Audit metadata alone does not establish raw waveform compatibility or a validated risk feature.",
+  "outside_scope": [
+    "Model fitting",
+    "Sensor acquisition",
+    "Reinforcement-learning policy",
+    "Clinical use"
+  ]
+}
+

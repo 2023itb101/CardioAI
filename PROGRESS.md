@@ -705,3 +705,13 @@ git diff --check
 - **Integrity and output checks** confirmed all **471** original hashes across the model, split files, caches, benchmark artifacts, dashboard and existing processing modules. Fixture and audit exports reconciled against their source rows. Four plots decoded and were inspected for readability. Git diff whitespace checks passed. [Verification](results/external_validation/verification.json)
 
 The remaining dependency is access to independently sourced recordings that document the frozen signal domain, expert beat annotation semantics and patient grouping. Adaptive preprocessing, SHAP, agent orchestration, reinforcement learning and future risk prediction remain future work.
+
+## Milestone 9 · Integrated offline Semester VIII research demo
+
+Implemented the waveform CNN comparison, local waveform occlusion explanation, bounded ECG tool orchestration and offline NST filter-policy replay. The separate `research_demo.py` workspace uses cached MIT-BIH input. Sensor input remains the final integration milestone.
+
+- The CPU CNN smoke run and full five-fold patient-grouped run completed. Training-CV mean abnormal F1 was 0.7886 for the CNN and 0.5763 for Logistic Regression. The comparison uses the original partition and 23,170 scored eligible windows for the historical holdout.
+- Held-out CNN accuracy was 80.52%, sensitivity 65.38%, specificity 87.00%, F1 0.6679 and AUROC 0.8964. Logistic Regression reached 80.40%, 57.68%, 90.12%, 0.6381 and 0.8691 respectively. CNN average precision fell from 0.7864 to 0.7798. The CNN recovered 535 additional abnormal windows and incurred 507 additional false positives.
+- Q-learning RMSE was 1.6545 and 1.8413 mV across the two source-disjoint replay directions. Fixed order 2 had lower RMSE in both (1.6252 and 1.8137 mV). The learned policy is an experiment and is not applied by the classifier or dashboard agent.
+- Verification: 400 pytest tests passed in 25.47 s using a fresh scratch base directory. The local Streamlit server health and two live interactions passed with the trained checkpoint. Original held-out records remain previously studied data. Independent external validation and prospective cardiovascular risk prediction remain unmeasured.
+- Historical subgroup comparison: CNN sensitivity was 1,634/1,825 (89.53%) for patient 212 and 1,634/2,222 (73.54%) for R beats. These subgroups motivated the follow-up, so the figures are descriptive and require independent confirmation.

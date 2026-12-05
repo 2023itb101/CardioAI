@@ -484,3 +484,24 @@ Acquire unchanged source files through the dataset provider's authorized downloa
 ```
 
 Each attempt creates a fresh run directory in `results/external_validation/`. Optional `--name` fixes the suffix and refuses an existing run. Find version, model and input hashes, commands, status, per-record eligibility and aggregate outputs there. Raw inputs and compressed event/detection rows stay in the ignored `data/` cache. Keep any release with restricted data and its pseudonymous exports local in accordance with its terms. An eligible run reports matched-window classification, detection coverage, retention and end-to-end abnormal capture with different denominators, along with a descriptive MIT-BIH comparison. See [STUDY_GUIDE.md](STUDY_GUIDE.md#semester-viii--external-validation-design) for formulas and endpoint support.
+
+## Semester VIII offline research demo
+
+From the repository root with the existing MIT-BIH and NST caches:
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run research_demo.py
+```
+
+Select record **106** and press **Run offline analysis**. The agent records the input, processing and scoring steps. Select any scored beat to see its waveform and the CNN score change from masking each 50 ms region. The saved comparison shows Logistic Regression and waveform CNN performance on the original patient holdout. The policy table shows a separate offline NST experiment. The original dashboard remains available through `app.py`.
+
+To reproduce the CNN and RL outputs:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu
+.\.venv\Scripts\python.exe train_waveform.py --smoke
+.\.venv\Scripts\python.exe train_waveform.py
+.\.venv\Scripts\python.exe experiment_rl.py
+```
+
+The generated checkpoint lives in `data/waveform_cnn.pt`. Plots and scores in the demo refer to the research heartbeat task. Sensor acquisition and validation are a later milestone. The shared `run_input(ECGInput)` entry point allows an acquisition adapter to reuse the offline processing and scoring. Continuous inference would also require causal processing and a compatible model contract.

@@ -1,0 +1,10 @@
+model,annotation_symbol,class_label,n_beats,correct_binary_predictions,binary_target_recall
+cnn,A,1,1422,9,0.006329113924050633
+cnn,F,1,376,157,0.4175531914893617
+cnn,J,1,50,0,0.0
+cnn,N,0,16228,14118,0.8699778161202859
+cnn,R,1,2222,1634,0.7353735373537353
+cnn,S,1,2,0,0.0
+cnn,V,1,2867,2739,0.9553540286013255
+cnn,a,1,2,0,0.0
+cnn,j,1,1,0,0.0

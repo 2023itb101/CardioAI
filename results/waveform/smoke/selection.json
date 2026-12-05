@@ -1,0 +1,8 @@
+{
+  "selected": "logistic",
+  "mean_grouped_f1": {
+    "cnn": 0.6624572871787253,
+    "logistic": 0.7385845568438812
+  },
+  "smoke": true
+}

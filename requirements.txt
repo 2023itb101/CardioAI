@@ -9,3 +9,6 @@ pandas==3.1.1
 scikit-learn==1.9.1
 joblib==1.6.0
 streamlit==1.67.0
+
+# CPU build used for the offline waveform experiment.
+torch==2.14.1

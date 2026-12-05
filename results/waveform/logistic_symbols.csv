@@ -1,0 +1,10 @@
+model,annotation_symbol,class_label,n_beats,correct_binary_predictions,binary_target_recall
+logistic,A,1,1422,999,0.7025316455696202
+logistic,F,1,376,169,0.449468085106383
+logistic,J,1,50,0,0.0
+logistic,N,0,16228,14625,0.9012201133842741
+logistic,R,1,2222,104,0.046804680468046804
+logistic,S,1,2,0,0.0
+logistic,V,1,2867,2732,0.9529124520404604
+logistic,a,1,2,0,0.0
+logistic,j,1,1,0,0.0

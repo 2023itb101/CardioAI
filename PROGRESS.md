@@ -735,3 +735,22 @@ Locked the ARIC Visit 5, day-365 adjudicated definite/probable ADHF hospitalizat
 - Actual public MIMIC demo metadata: 100 clinical patients and 275 admission rows. All 92 subjects represented by 659 ECG inventory rows linked to a clinical subject. No raw waveform or outcome label was obtained by this probe.
 - Primary real ARIC cohort: blocked pending approved access and release-specific mapping of Visit 5, admission, death, surveillance and optional ECG availability. Counts are unknown. Model fitting remains for Milestone 14 after the actual audit.
 - Verification: **421 tests passed in 25.64 s**. The fictional workflow exited 0, the no-bundle command returned the intended 2, and the public metadata probe exited 0. [Protocol](results/longitudinal/protocol.json) ? [Feasibility report](results/longitudinal/COHORT_FEASIBILITY.md)
+
+## Milestone 14 · Clinical ADHF competing-risk baseline
+
+On **2026-12-05**, implemented the fixed 365-day baseline for the locked Visit 5 endpoint. The estimator uses training-only preprocessing for the seven clinical predictors, separate exposure-weighted ADHF and death rates, and a development Aalen–Johansen constant comparator. It verifies the reviewed site design and freezes the patient split before fitting. The whole-site holdout reports censoring-weighted AUROC and Brier score, incidence-based calibration, and paired patient bootstrap intervals. Prespecified support floors block infeasible runs. [Analysis plan](results/longitudinal/risk_baseline/analysis_plan.json)
+
+| Verification | Actual result |
+| --- | --- |
+| Fictional end-to-end run | Exit 0 in 4.49 s inside the command. Audited 1,080 invented timelines and modeled 712 development and 356 held-out patients. The held-out set contained 81 ADHF events, 44 competing deaths, 52 early censorings and 179 fully observed event-free horizons. |
+| Fictional scores | AUROC 0.6199 and Brier 0.1802 for the clinical model. The training-incidence constant scored 0.5000 and 0.1868 respectively. All 300 requested bootstrap replicates were valid for the displayed endpoints. These estimates describe the fictional generator. |
+| Approved ARIC run | Exit 2. An approved, reviewed Visit 5 data bundle and site design are required. The status records zero model fits and no primary metrics. |
+| Tests and output checks | **438 passed in 59.07 s**, including 17 cases for the new baseline. Independently reconciled site partitions, holdout statuses, AUC, Brier score and checkpoint parity. Verified hashes for the fixture, split and fitted checkpoint. `git diff --check` passed. |
+
+```powershell
+.\.venv\Scripts\python.exe train_longitudinal_risk.py --smoke --name milestone14
+.\.venv\Scripts\python.exe train_longitudinal_risk.py --name missing-source
+.\.venv\Scripts\python.exe -m pytest -q --basetemp data/risk_baseline_pytest
+```
+
+Remaining work is source approval, release-specific normalization and site review, followed by the prespecified real run if event and follow-up support suffice. ECG augmentation depends on a verified same-patient baseline ECG and the real clinical comparator. [Fictional metrics](results/longitudinal/risk_baseline/fixtures/milestone14/metrics.json) · [Primary status](results/longitudinal/risk_baseline/blocked/missing-source/status.json) · [Verification](results/longitudinal/risk_baseline/verification.json)

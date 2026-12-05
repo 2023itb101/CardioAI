@@ -1,0 +1,64 @@
+{
+  "scope": "fictional_fixture",
+  "train_patients": 712,
+  "test_patients": 356,
+  "evaluation_states": {
+    "event": 81,
+    "competing_death": 44,
+    "event_free": 179,
+    "right_censored": 52
+  },
+  "censoring_survival_at_horizon": {
+    "train": 0.8281130907240097,
+    "test": 0.8061863923050537
+  },
+  "ipcw_maximum": 1.240407937351551,
+  "observed_test_cif": 0.24502247287504303,
+  "mean_predicted_cif": 0.2931174616556172,
+  "training_aj_constant": 0.2878704276923052,
+  "clinical": {
+    "auc": 0.6198515152935151,
+    "brier": 0.1801779146705771,
+    "calibration_gap": 0.048094988780574166
+  },
+  "constant": {
+    "auc": 0.5,
+    "brier": 0.18682240789326396,
+    "calibration_gap": 0.042847954817262224
+  },
+  "brier_difference_vs_constant": -0.00664449322268687,
+  "bootstrap": {
+    "seed": 1402,
+    "requested_replicates": 300,
+    "intervals": {
+      "auc": {
+        "valid_replicates": 300,
+        "interval_95pct": [
+          0.541125867237465,
+          0.6973465722753983
+        ]
+      },
+      "brier": {
+        "valid_replicates": 300,
+        "interval_95pct": [
+          0.15994699560434086,
+          0.2020438499014717
+        ]
+      },
+      "calibration_gap": {
+        "valid_replicates": 300,
+        "interval_95pct": [
+          -0.0005173055446415967,
+          0.09860794909576044
+        ]
+      },
+      "brier_difference_vs_constant": {
+        "valid_replicates": 300,
+        "interval_95pct": [
+          -0.018872405528515768,
+          0.0055948752508478555
+        ]
+      }
+    }
+  }
+}

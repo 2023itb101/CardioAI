@@ -6,7 +6,7 @@ Milestones 1–4 implement offline ECG filtration, validation, beat detection, s
 
 ## Current status
 
-**Milestones 1–7 are complete.** Latest verified run: **364 tests passed in 52.72 seconds** on **2026-11-30**, using Python **3.14.4**. Historical test counts in the detailed milestone sections refer to those earlier runs.
+Semester VIII includes the offline waveform research demo, the adaptive filtering experiments and the longitudinal baseline workflow. Independent heartbeat validation awaits a compatible ECG cohort. Patient-level risk evaluation awaits the reviewed ARIC bundle. See the [external ECG findings](results/external_validation/FINDINGS.md) and the [longitudinal analysis plan](results/longitudinal/risk_baseline/analysis_plan.json).
 
 | Milestone | Completed capability |
 | --- | --- |
@@ -20,6 +20,7 @@ Milestones 1–4 implement offline ECG filtration, validation, beat detection, s
 | 8 | Implemented the external evaluator and audited held-out failures. Independent cohort evaluation remains blocked. |
 | 9–11 | Integrated the waveform CNN research demo and evaluated adaptive filtering. |
 | 12–13 | Locked the patient-level outcome and implemented the longitudinal source audit. |
+| 14 | Implemented and verified the competing-risk clinical baseline on fictional timelines. Approved ARIC evaluation remains pending. |
 
 The primary dataset contains **100,397 labeled heartbeats** from **46 eligible recordings / 45 patients**, with **74,585 N / 25,812 selected abnormal** beats. Training uses **77,227 beats / 36 patients**; testing uses **23,170 beats / 9 patients**, with **zero patient overlap**. Records 201/202 remain grouped as one subject; records 102/104 are excluded because MLII is unavailable.
 
@@ -528,3 +529,29 @@ See [original holdout results](results/adaptive_cnn/summary.json) and [added-dri
 The locked target is the first adjudicated hospitalization for definite or probable acute decompensated heart failure within 365 days after ARIC Visit 5, in eligible adults without known baseline heart failure. [Protocol](results/longitudinal/protocol.json) ? [Dataset review and current blocker](results/longitudinal/COHORT_FEASIBILITY.md)
 
 The patient-level auditor separates observed events, complete event-free follow-up, competing death, early censoring and unresolved timelines. Run a fictional smoke audit with `python audit_longitudinal.py --smoke --name my-fixture`. Follow the [input contract](results/longitudinal/INPUT_CONTRACT.md) when an approved ARIC release becomes available. An open MIMIC demo probe verified 92 clinical-to-ECG subject links. The probe lacks the specified outcome and follow-up. [Actual linkage counts](results/longitudinal/public_demo_linkage.json)
+
+## Milestone 14 · Clinical ADHF competing-risk baseline
+
+The estimator uses the seven approved Visit 5 predictors and two rates, one for ADHF hospitalization and one for competing death. It estimates day-365 ADHF cumulative incidence and compares against a constant training-set Aalen–Johansen estimate on whole held-out sites. Evaluation reports weighted AUROC, Brier score, calibration and paired patient bootstrap intervals. [Frozen analysis plan](results/longitudinal/risk_baseline/analysis_plan.json)
+
+```powershell
+.\.venv\Scripts\python.exe train_longitudinal_risk.py --smoke --name my-risk-smoke
+.\.venv\Scripts\python.exe train_longitudinal_risk.py --name my-primary-status
+```
+
+The first command runs end to end on fictional timelines. The second records the missing-source status and exits 2. Choose fresh names for reruns.
+
+After approval, normalize the release under `data/longitudinal/approved/<bundle>/` and run the cohort audit. Add `risk_sites.csv` with exact columns `patient_id,site_id`, one row per audited patient. Prepare `risk_design.json` from the [template](results/longitudinal/risk_baseline/risk_design.template.json), documenting site and calendar provenance and predeclaring whole held-out sites from metadata. Enter the hashes of the exact normalized `manifest.json` and `risk_sites.csv`. Use the official BioLINCC ARIC study URL for `source_url`. The real run rechecks the audit and feasibility safeguards and stores its outputs, fitted model and row-level data in the ignored local data tree. [Audit input contract](results/longitudinal/INPUT_CONTRACT.md) · [BioLINCC ARIC](https://biolincc.nhlbi.nih.gov/studies/aric/)
+
+```powershell
+.\.venv\Scripts\python.exe audit_longitudinal.py --bundle aric-v5 --name first-review
+.\.venv\Scripts\python.exe train_longitudinal_risk.py --bundle aric-v5 --name first-risk-run
+```
+
+## Next milestones
+
+| Milestone | Research objective | Dependency |
+| --- | --- | --- |
+| 15 | Evaluate whether verified baseline ECG adds value over clinical variables on the same patients and site split. Report ECG coverage and performance on the full eligible cohort and paired ECG subset. | Completed real clinical baseline and timely, source-compatible ECG linked to the same patients. |
+| 16 | Validate and audit the resulting risk model in an independent outcome cohort. Compare discrimination, calibration and supported patient subgroups, and verify local explanations. | Independent, equivalently ascertained ADHF outcomes and an adequate number of events. |
+| 17 | Integrate the specified ECG sensor and benchmark signal quality, timing and acquisition compatibility against a reference. | Confirmed hardware and acquisition specifications. Hardware verification can start independently of outcome-cohort access. |

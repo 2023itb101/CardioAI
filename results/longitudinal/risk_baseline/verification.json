@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-05",
+  "fictional_patient_count": 1080,
+  "partitions_site_disjoint": true,
+  "evaluation_rows_reconciled": 356,
+  "brier_auc_recomputed_from_rows": true,
+  "source_split_and_checkpoint_hashes_verified": true,
+  "primary_metrics_present": false,
+  "runs": {
+    "fixture": {
+      "command": ".\\.venv\\Scripts\\python.exe train_longitudinal_risk.py --smoke --name milestone14",
+      "exit_code": 0
+    },
+    "primary": {
+      "command": ".\\.venv\\Scripts\\python.exe train_longitudinal_risk.py --name missing-source",
+      "exit_code": 2
+    },
+    "tests": {
+      "command": ".\\.venv\\Scripts\\python.exe -m pytest -q --basetemp data/risk_baseline_pytest",
+      "exit_code": 0,
+      "passed": 438,
+      "seconds": 59.07
+    },
+    "whitespace": {
+      "command": "git diff --check",
+      "exit_code": 0
+    }
+  }
+}

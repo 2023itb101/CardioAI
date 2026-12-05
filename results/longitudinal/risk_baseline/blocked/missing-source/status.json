@@ -1,0 +1,20 @@
+{
+  "analysis_id": "cardioai-adhf-risk-baseline-v1",
+  "protocol_id": "cardioai-adhf-visit5-365d-v1",
+  "horizon_days": 365,
+  "mode": "primary",
+  "status": "primary_blocked",
+  "real_cohort_evidence": false,
+  "model_fitted": false,
+  "analysis_plan_sha256": "9107baf6c5ca626b3669d4800fb6394c21ecd3235290268a80f5117ac0eb3741",
+  "endpoint_protocol_sha256": "3b0e8bdd061a0923a5ca4cc0844ecb954da31df7f5f2a1ff132362e93af5b29f",
+  "software": {
+    "python": "3.14.4",
+    "numpy": "2.5.5",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "joblib": "1.6.0"
+  },
+  "reason": "No approved, reviewed ARIC Visit 5 bundle and site design were supplied.",
+  "runtime_seconds": 0.04865820053964853
+}

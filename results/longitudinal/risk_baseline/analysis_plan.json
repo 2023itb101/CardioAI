@@ -1,0 +1,32 @@
+{
+  "analysis_id": "cardioai-adhf-risk-baseline-v1",
+  "endpoint_protocol_id": "cardioai-adhf-visit5-365d-v1",
+  "locked_on": "2026-12-05",
+  "scope": "Clinical-only baseline for the locked 365-day ADHF hospitalization endpoint. No real ARIC outcome or predictor rows were used to select this analysis.",
+  "assignment": "Reserve whole source-reviewed ARIC sites before inspecting modeled outcomes. Audit one baseline per patient, require full site coverage, and freeze a hash-bound split before fitting.",
+  "population": "Include audited ADHF events, competing deaths, right-censored timelines and complete event-free horizons. Separately report baseline exclusions, unconfirmed surveillance and indeterminate outcomes. The estimate applies to analyzable timelines.",
+  "predictors": ["age_years", "sbp", "dbp", "bmi", "heart_rate", "diabetes", "current_smoker"],
+  "baseline": "Aalen–Johansen day-365 training incidence as a constant prediction.",
+  "model": {
+    "name": "Ridge piecewise exponential competing-risk model",
+    "cut_points_days": [0, 90, 180, 270, 365],
+    "ridge_alpha": 0.1,
+    "rates": "Separate exposure-weighted Poisson fits for ADHF and death. Exposure uses exact audited days, in 365-day units. Integrate the two rates to obtain the ADHF cumulative incidence.",
+    "preprocessing": "Training-patient median imputation and standardization, once per patient."
+  },
+  "support_floors": {
+    "train": {"event": 50, "competing_death": 20, "event_free": 50},
+    "test": {"event": 25, "competing_death": 10, "event_free": 25},
+    "minimum_censoring_survival_at_horizon": 0.10,
+    "minimum_patients_per_calibration_bin": 20
+  },
+  "metrics": {
+    "auc": "Day-365 cumulative/dynamic IPCW AUROC. Controls include completed event-free horizons and observed competing deaths.",
+    "brier": "Day-365 IPCW squared error, divided by all analyzable evaluation patients.",
+    "calibration": "Compare mean predicted cumulative incidence to Aalen–Johansen incidence overall and in bins defined by training prediction quintiles.",
+    "bootstrap_seed": 1402,
+    "bootstrap_replicates": 300,
+    "bootstrap": "Paired patient resamples on the fixed evaluation sites, refit the evaluation censoring distribution each time. Percentile 95% intervals require at least 80% valid replicates. Intervals are conditional on the fitted model and held-out sites."
+  },
+  "limitations": "The support floors are feasibility guards, not a power or sample-size calculation. Pooled marginal inverse censoring weights assume independent right censoring. Unresolved outcomes can cause selection bias. No ECG, sensor, recalibration, deployment or treatment evaluation is included."
+}

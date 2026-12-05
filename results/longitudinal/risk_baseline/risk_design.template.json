@@ -1,0 +1,10 @@
+{
+  "analysis_id": "cardioai-adhf-risk-baseline-v1",
+  "assignment_reviewed": false,
+  "held_out_sites": [],
+  "site_mapping_evidence": "Cite the approved release field and reviewed mapping of baseline participants to sites.",
+  "visit_calendar_evidence": "Document the Visit 5 calendar window and provenance of the index and follow-up day axes.",
+  "selection_basis": "Describe site selection before inspecting outcome distributions or model results.",
+  "cohort_manifest_sha256": "Replace with the SHA-256 of approved manifest.json.",
+  "site_inventory_sha256": "Replace with the SHA-256 of risk_sites.csv."
+}

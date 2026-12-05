@@ -1,0 +1,50 @@
+{
+  "analysis_id": "cardioai-adhf-risk-baseline-v1",
+  "protocol_id": "cardioai-adhf-visit5-365d-v1",
+  "horizon_days": 365,
+  "mode": "fictional_fixture",
+  "status": "fixture_verified",
+  "real_cohort_evidence": false,
+  "model_fitted": true,
+  "analysis_plan_sha256": "9107baf6c5ca626b3669d4800fb6394c21ecd3235290268a80f5117ac0eb3741",
+  "endpoint_protocol_sha256": "3b0e8bdd061a0923a5ca4cc0844ecb954da31df7f5f2a1ff132362e93af5b29f",
+  "software": {
+    "python": "3.14.4",
+    "numpy": "2.5.5",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "joblib": "1.6.0"
+  },
+  "cohort_states_by_partition": {
+    "train": {
+      "excluded_prior_or_index_hf": 8,
+      "event_free": 335,
+      "right_censored": 90,
+      "event": 191,
+      "competing_death": 96
+    },
+    "test": {
+      "event": 81,
+      "competing_death": 44,
+      "event_free": 179,
+      "right_censored": 52,
+      "excluded_prior_or_index_hf": 4
+    }
+  },
+  "patients_audited": 1080,
+  "sites": {
+    "train": 2,
+    "test": 1
+  },
+  "risk_design_sha256": "bad4ea42fd4f41a8703ee06b486db11c3ac7c9b108aee69b3cfc2a307a75383f",
+  "source_tables_sha256": {
+    "patients.csv": "06c4b5f044adb234667d2071bc715fb1174d358b5d3647f4bdb6e339d9dd51dd",
+    "events.csv": "8b1b910870c80258208877b15d835e9fb9537f3ccd1de1872c672de7db84cb31",
+    "measurements.csv": "a27ce7f54e60e5b3ff0ba2823685ff1d80de68fbb028eb6b93d33848a7bcae6e"
+  },
+  "split_sha256": "318e090b066829b1b207866290f996dbee0e70b18aa3f696b0be72943d699a08",
+  "fixture_seed": 1401,
+  "checkpoint_sha256": "04b6431a13e74a611f555ed758a77a778dfeee5c0aade2d1bf67fd6f2dc8821f",
+  "checkpoint_prediction_parity": true,
+  "runtime_seconds": 4.491326899267733
+}

@@ -505,3 +505,7 @@ To reproduce the CNN and RL outputs:
 ```
 
 The generated checkpoint lives in `data/waveform_cnn.pt`. Plots and scores in the demo refer to the research heartbeat task. Sensor acquisition and validation are a later milestone. The shared `run_input(ECGInput)` entry point allows an acquisition adapter to reuse the offline processing and scoring. Continuous inference would also require causal processing and a compatible model contract.
+
+## Milestone 10 ? Experimental adaptive filtration
+
+Run `.\.venv\Scripts\python.exe benchmark_adaptive.py` from the repository root with the original MIT-BIH and NST cache. See [paired results](results/adaptive/comparison.csv) and [summary](results/adaptive/summary.json). The classifier continues to use its original fixed filter. The adaptive comparison evaluates waveform error and peak detection.

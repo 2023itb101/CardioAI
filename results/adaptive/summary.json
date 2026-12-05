@@ -1,0 +1,36 @@
+{
+  "nst": {
+    "paired_cases": 12,
+    "rmse": {
+      "improved": 4,
+      "worsened": 0,
+      "tied": 8,
+      "mean_fixed": 1.5176464364999536,
+      "mean_adaptive": 1.4809917447942027
+    },
+    "f1_score": {
+      "improved": 2,
+      "worsened": 1,
+      "tied": 9,
+      "mean_fixed": 0.8111236495102312,
+      "mean_adaptive": 0.8112943728827076
+    }
+  },
+  "synthetic": {
+    "paired_cases": 5,
+    "rmse": {
+      "improved": 2,
+      "worsened": 1,
+      "tied": 2,
+      "mean_fixed": 0.07312022786417748,
+      "mean_adaptive": 0.07252492890209697
+    },
+    "f1_score": {
+      "improved": 0,
+      "worsened": 0,
+      "tied": 5,
+      "mean_fixed": 1.0,
+      "mean_adaptive": 1.0
+    }
+  }
+}

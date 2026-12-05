@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-05",
+  "scope": "fictional_fixture",
+  "clinical_baseline_predictions_reconciled": 356,
+  "unchanged_fallback_predictions": 102,
+  "paired_subset_predictions_reconciled": 254,
+  "coverage_and_calibration_reconciled": true,
+  "auc_and_brier_independently_recomputed": true,
+  "prior_checkpoint_and_split_hashes_verified": true,
+  "real_metrics_present": false,
+  "runs": {
+    "fixture": {
+      "command": ".\\.venv\\Scripts\\python.exe train_ecg_augmentation.py --smoke --clinical-run milestone14 --name milestone15",
+      "exit_code": 0,
+      "seconds": 7.12230489961803
+    },
+    "primary_blocked": {
+      "command": ".\\.venv\\Scripts\\python.exe train_ecg_augmentation.py --name missing-source",
+      "exit_code": 2
+    },
+    "pytest": {
+      "command": ".\\.venv\\Scripts\\python.exe -m pytest -q --basetemp data/ecg_augmentation_pytest",
+      "exit_code": 0,
+      "tests_passed": 452,
+      "seconds": 75.82
+    }
+  }
+}

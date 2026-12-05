@@ -24,3 +24,17 @@ Run the three public or fixture checks and the approved-data audit as follows:
 The default invocation writes a public blocked status and exits 2 when no approved bundle was supplied. Real bundle failures return a nonzero exit and produce no row-level cohort export. Test runs use unique names. Use PowerShell `Get-FileHash -Algorithm SHA256` for each normalized CSV and lowercase the digest in the manifest.
 
 For `cohort_audit.csv`, the status column distinguishes observed event, event-free horizon, right-censoring, competing death, unresolved chronology and baseline exclusions. `observed_days` is the elapsed time from baseline to that outcome or censor point. The convenience binary field is populated only for observed ADHF or fully observed event-free horizons. Do not drop all blank labels and treat the resulting subset as a population-level risk model. Milestone 14 requires a censoring-aware competing-risk estimator and evaluation design, given sufficient verified source observations.
+
+## Milestone 15 ECG measurements
+
+After the matching Milestone 14 run succeeds, add `ecg_augmentation/ecg_measurements.csv` and `ecg_augmentation/ecg_manifest.json` in the same approved bundle. Preserve the original clinical inputs, manifest and site assignment. Use the [ECG manifest template](ecg_augmentation/ecg_manifest.template.json) to document the additional permissions, source mapping and exact hashes. The augmentation export carries the numeric results of source-reviewed, same-visit automated resting 12-lead ECG reports.
+
+```csv
+patient_id,record_id,acquisition_day,available_day,acquisition_type,measurement_source,quality_status,ecg_ventricular_rate_bpm,ecg_pr_ms,ecg_qrs_ms,ecg_qt_ms
+```
+
+- Use the existing pseudonymous `patient_id`, a globally unique ECG `record_id` and the same patient study-day axis for both day fields. `available_day` is the first day by which every supplied measurement and the quality status were available. Leave unknown availability blank.
+- Only `resting_standard_12_lead`, `same_visit_automated_report` and quality `accepted` can enter the model. Use `rejected` or `unknown` for those quality dispositions. Preserve reviewed comparator records with other acquisition/source codes for coverage accounting if they have compatible measurement definitions.
+- Enter positive finite numeric values. Ventricular rate in bpm and global QRS duration in ms are required for usability. Leave unreported PR or uncorrected QT in ms blank. Normalize release-specific missing codes upstream. Central ECG interpretations generated after the index are ineligible, even when the tracing was recorded on the index day. [ARIC Visit 5 field procedures](https://aric.cscc.unc.edu/aric9/sites/default/files/public/visitdocuments/v5/Manual%202%20Home%20and%20Field%20Center%20Procedures.pdf#page=47) · [Visit 5 ECG manual](https://aric.cscc.unc.edu/aric9/sites/default/files/public/visitdocuments/v5/Manual%205%20ECG.pdf#page=3)
+
+The public manual describes the field protocol. Availability of these exact stored automated fields, measurement timing and approval for their research use must be confirmed in the delivered release. All source tables, row-level linkage, predictions and fitted real models remain in the ignored local data tree. [Frozen analysis plan](ecg_augmentation/analysis_plan.json)

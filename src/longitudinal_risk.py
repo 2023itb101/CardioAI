@@ -26,9 +26,9 @@ BOOTSTRAP_SEED = 1402
 BOOTSTRAP_REPLICATES = 300
 
 
-def clinical_matrix(rows):
-    """Take only approved pre-index values from already audited rows."""
-    values = np.array([[row[name] for name in PREDICTORS] for row in rows], dtype=float)
+def clinical_matrix(rows, predictors=PREDICTORS):
+    """Take only the requested pre-index values from already audited rows."""
+    values = np.array([[row[name] for name in predictors] for row in rows], dtype=float)
     if values.ndim != 2 or np.isinf(values).any():
         raise ValueError("Expected baseline predictors with finite values or missing entries.")
     return values
@@ -153,9 +153,10 @@ class ClinicalRiskModel:
     adhf: PoissonRegressor
     death: PoissonRegressor
     training_incidence: float
+    predictors: tuple[str, ...] = PREDICTORS
 
     def predict_risk(self, rows):
-        features = self.preprocessor.transform(clinical_matrix(rows))
+        features = self.preprocessor.transform(clinical_matrix(rows, self.predictors))
         intervals = np.eye(len(CUTS) - 1)
         design = np.column_stack((np.repeat(features, len(intervals), axis=0),
                                   np.tile(intervals, (len(rows), 1))))
@@ -164,8 +165,13 @@ class ClinicalRiskModel:
 
 
 def fit_clinical_risk(rows):
+    return fit_risk_model(rows, PREDICTORS)
+
+
+def fit_risk_model(rows, predictors):
+    """Use the same competing-risk estimator with a prescribed predictor list."""
     days, states = outcomes(rows)
-    values = clinical_matrix(rows)
+    values = clinical_matrix(rows, predictors)
     if np.isnan(values).all(axis=0).any():
         raise ValueError("At least one value for every predictor is required in development.")
     if not {"event", "competing_death"} <= set(states):
@@ -180,7 +186,7 @@ def fit_clinical_risk(rows):
             competing = PoissonRegressor(alpha=RATE_ALPHA, max_iter=500).fit(design, death / exposure, sample_weight=exposure)
         except ConvergenceWarning as error:
             raise ValueError("Prespecified competing-risk model did not converge.") from error
-    return ClinicalRiskModel(preprocessor, adhf, competing, aalen_johansen(days, states))
+    return ClinicalRiskModel(preprocessor, adhf, competing, aalen_johansen(days, states), tuple(predictors))
 
 
 def metric_values(days, states, scores, weights):

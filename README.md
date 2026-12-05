@@ -21,6 +21,7 @@ Semester VIII includes the offline waveform research demo, the adaptive filterin
 | 9–11 | Integrated the waveform CNN research demo and evaluated adaptive filtering. |
 | 12–13 | Locked the patient-level outcome and implemented the longitudinal source audit. |
 | 14 | Implemented and verified the competing-risk clinical baseline on fictional timelines. Approved ARIC evaluation remains pending. |
+| 15 | Implemented and verified the paired baseline ECG comparison on fictional measurements. Real evaluation remains pending. |
 
 The primary dataset contains **100,397 labeled heartbeats** from **46 eligible recordings / 45 patients**, with **74,585 N / 25,812 selected abnormal** beats. Training uses **77,227 beats / 36 patients**; testing uses **23,170 beats / 9 patients**, with **zero patient overlap**. Records 201/202 remain grouped as one subject; records 102/104 are excluded because MLII is unavailable.
 
@@ -548,10 +549,27 @@ After approval, normalize the release under `data/longitudinal/approved/<bundle>
 .\.venv\Scripts\python.exe train_longitudinal_risk.py --bundle aric-v5 --name first-risk-run
 ```
 
+## Milestone 15 · Does baseline ECG add value?
+
+The primary comparison fits clinical-only and clinical-plus-ECG with identical development and test patients on the frozen Milestone 14 site split. The full-cohort analysis uses the frozen clinical estimate wherever a usable ECG is unavailable. It reports coverage, IPCW AUROC, Brier score, calibration and paired uncertainty. The ECG inputs are source-reviewed structured measurements from the contemporaneous resting 12-lead exam. [Analysis plan](results/longitudinal/ecg_augmentation/analysis_plan.json) · [Input contract](results/longitudinal/INPUT_CONTRACT.md#milestone-15-ecg-measurements)
+
+Run the fictional workflow from the repository root using fresh names. The first command creates the local Milestone 14 checkpoint and cohort required by the second.
+
+```powershell
+.\.venv\Scripts\python.exe train_longitudinal_risk.py --smoke --name my-risk-fixture
+.\.venv\Scripts\python.exe train_ecg_augmentation.py --smoke --clinical-run my-risk-fixture --name my-ecg-fixture
+```
+
+The real workflow requires the approved Visit 5 bundle, its matching completed real clinical baseline, and the reviewed ECG export. A no-bundle invocation records blocked status and exits 2. Real run outputs stay under `data/longitudinal/private_ecg_risk_runs/`.
+
+```powershell
+.\.venv\Scripts\python.exe train_ecg_augmentation.py --name my-ecg-status
+.\.venv\Scripts\python.exe train_ecg_augmentation.py --bundle aric-v5 --clinical-run first-risk-run --name first-ecg-run
+```
+
 ## Next milestones
 
 | Milestone | Research objective | Dependency |
 | --- | --- | --- |
-| 15 | Evaluate whether verified baseline ECG adds value over clinical variables on the same patients and site split. Report ECG coverage and performance on the full eligible cohort and paired ECG subset. | Completed real clinical baseline and timely, source-compatible ECG linked to the same patients. |
 | 16 | Validate and audit the resulting risk model in an independent outcome cohort. Compare discrimination, calibration and supported patient subgroups, and verify local explanations. | Independent, equivalently ascertained ADHF outcomes and an adequate number of events. |
 | 17 | Integrate the specified ECG sensor and benchmark signal quality, timing and acquisition compatibility against a reference. | Confirmed hardware and acquisition specifications. Hardware verification can start independently of outcome-cohort access. |

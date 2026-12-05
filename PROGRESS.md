@@ -754,3 +754,23 @@ On **2026-12-05**, implemented the fixed 365-day baseline for the locked Visit 5
 ```
 
 Remaining work is source approval, release-specific normalization and site review, followed by the prespecified real run if event and follow-up support suffice. ECG augmentation depends on a verified same-patient baseline ECG and the real clinical comparator. [Fictional metrics](results/longitudinal/risk_baseline/fixtures/milestone14/metrics.json) · [Primary status](results/longitudinal/risk_baseline/blocked/missing-source/status.json) · [Verification](results/longitudinal/risk_baseline/verification.json)
+
+## Milestone 15 · Incremental value of baseline ECG
+
+On **2026-12-05**, implemented the paired, site-held-out comparison for the locked ADHF outcome. The workflow verifies the completed clinical run, patient/site manifest, outcome keys, checkpoint hash and saved predictions before accepting the ECG export. Source-reviewed, pre-index resting standard 12-lead reports supply ventricular rate, PR, QRS and raw QT. Both models refit on identical patients with usable ECG. The full-population comparison uses the exact original Milestone 14 clinical prediction wherever timely usable ECG is unavailable. [Frozen analysis plan](results/longitudinal/ecg_augmentation/analysis_plan.json)
+
+| Verification | Actual result |
+| --- | --- |
+| Fictional workflow | Exit 0 in 7.12 s inside the command. Usable ECG in **507/712** development and **254/356** held-out timelines. The remaining **102** held-out predictions matched the frozen clinical fallback. |
+| Paired fictional comparison | AUROC 0.6263 clinical and 0.6130 augmented. Brier 0.1768 clinical and 0.1786 augmented. The augmented-minus-clinical 95% bootstrap intervals were −0.0334 to 0.0085 for AUROC and −0.0015 to 0.0054 for Brier. |
+| Full fictional comparison | The ECG-routed versus clinical-routed difference was −0.0100 AUROC and +0.0013 Brier. Both interval estimates used all 300 replicates. These comparisons verify the workflow on invented inputs. |
+| Real run | Exit 2. A reviewed ARIC Visit 5 bundle, a completed matching real clinical baseline and a verified export of measurements available by index are required. Real coverage and incremental performance remain unmeasured. |
+| Tests and reconciliation | **452 passed in 75.82 s**, including 14 new cases. Independently checked the saved patient counts, baseline predictions, fallback routing, AUC, Brier, calibration bin support and hashes. |
+
+```powershell
+.\.venv\Scripts\python.exe train_ecg_augmentation.py --smoke --clinical-run milestone14 --name milestone15
+.\.venv\Scripts\python.exe train_ecg_augmentation.py --name missing-source
+.\.venv\Scripts\python.exe -m pytest -q --basetemp data/ecg_augmentation_pytest
+```
+
+The public study documentation describes on-site automated reports and later central coding. The exact fields, timing and use permissions in the delivered release remain unresolved. Available ECG may select a different outcome mix across sites. The paired and full-population reports use separate denominators and share the original outcome definition. [ARIC field procedures](https://aric.cscc.unc.edu/aric9/sites/default/files/public/visitdocuments/v5/Manual%202%20Home%20and%20Field%20Center%20Procedures.pdf#page=47) · [Fictional metrics](results/longitudinal/ecg_augmentation/fixtures/milestone15/metrics.json) · [Primary status](results/longitudinal/ecg_augmentation/blocked/missing-source/status.json) · [Verification](results/longitudinal/ecg_augmentation/verification.json)

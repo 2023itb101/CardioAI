@@ -1,0 +1,19 @@
+{
+  "analysis_id": "cardioai-adhf-ecg-augmentation-v1",
+  "endpoint_protocol_id": "cardioai-adhf-visit5-365d-v1",
+  "clinical_analysis_id": "cardioai-adhf-risk-baseline-v1",
+  "locked_on": "2026-12-05",
+  "source": "One source-reviewed resting standard 12-lead ECG automated measurement report from the same participant in the same approved ARIC release. Exact release availability remains unverified.",
+  "acquisition_code": "resting_standard_12_lead",
+  "measurement_source_code": "same_visit_automated_report",
+  "lookback_days": 30,
+  "ecg_predictors": ["ecg_ventricular_rate_bpm", "ecg_pr_ms", "ecg_qrs_ms", "ecg_qt_ms"],
+  "required_for_usability": ["ecg_ventricular_rate_bpm", "ecg_qrs_ms"],
+  "selection": "Require accepted quality and documented measurement availability by baseline. Select the latest usable acquisition, then latest availability, then lexicographically greatest record ID. PR and raw QT may be missing and are imputed in development. QTc and later central interpretations are outside this plan.",
+  "primary_comparison": "Refit clinical-only and clinical-plus-ECG models on identical usable-ECG development patients and compare on identical usable-ECG held-out patients. Use the exact Milestone 14 site partition, model family, training preprocessing, and support floors.",
+  "secondary_comparison": "On all analyzable held-out patients, compare the frozen full clinical model and two routed policies. Covered patients receive the corresponding subset-trained estimate. All other patients receive the same frozen full clinical estimate. Report the ECG-routed minus clinical-routed difference.",
+  "validation": "Use outcome-state and ECG availability counts in both partitions. Compute day-365 IPCW AUROC and Brier score with shared weights within each population. Use Aalen–Johansen calibration overall and by training-defined quintiles. Estimate paired percentile intervals for augmented minus clinical AUROC and Brier. Require 80 percent valid replicates and retain the Milestone 14 censoring-support floor.",
+  "bootstrap_seed": 1502,
+  "bootstrap_replicates": 300,
+  "limitations": "The paired population includes patients with verified timely usable ECG; the full-cohort comparison evaluates a fallback policy at observed ECG coverage. Source availability, acquisition and follow-up may differ across sites. Risk estimates are for offline research."
+}

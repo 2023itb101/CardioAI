@@ -1,0 +1,14 @@
+{
+  "analysis_id": "cardioai-adhf-ecg-augmentation-v1",
+  "data_kind": "approved_source",
+  "reviewed": false,
+  "source_release": "Exact source_release value in the approved clinical manifest",
+  "cohort_manifest_sha256": "SHA-256 of the unchanged clinical manifest.json",
+  "ecg_measurements_sha256": "SHA-256 of the normalized ECG measurement CSV",
+  "access_basis": "Document permission to use these fields for this research.",
+  "linkage_evidence": "Document the approved same-participant ID and Visit 5 record linkage.",
+  "acquisition_evidence": "Cite release-specific evidence of a resting standard 12-lead ECG.",
+  "field_unit_mapping": "Map the documented ventricular rate in bpm and PR, QRS and uncorrected QT in ms, including missing codes.",
+  "availability_evidence": "Document when the original report and its quality status were available on the same clinical study-day axis. Distinguish acquisition from later central reporting.",
+  "quality_mapping": "Document how contemporaneous quality information maps to accepted, rejected or unknown."
+}

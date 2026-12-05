@@ -1,0 +1,66 @@
+{
+  "train": {
+    "analyzable_patients": 712,
+    "with_measurement_records": 610,
+    "with_usable_ecg": 507,
+    "without_usable_ecg": 205,
+    "ecg_coverage": 0.7120786516853933,
+    "outcomes_with_usable_ecg": {
+      "event_free": 247,
+      "right_censored": 56,
+      "event": 137,
+      "competing_death": 67
+    },
+    "outcomes_without_usable_ecg": {
+      "competing_death": 29,
+      "right_censored": 34,
+      "event": 54,
+      "event_free": 88
+    },
+    "missing_features_among_usable": {
+      "ecg_ventricular_rate_bpm": 0,
+      "ecg_pr_ms": 82,
+      "ecg_qrs_ms": 0,
+      "ecg_qt_ms": 47
+    },
+    "ecg_records_by_disposition": {
+      "selected": 507,
+      "post_index": 48,
+      "quality_rejected": 28,
+      "unsupported_acquisition_or_source": 15,
+      "missing_required_measurement": 12
+    }
+  },
+  "test": {
+    "analyzable_patients": 356,
+    "with_measurement_records": 305,
+    "with_usable_ecg": 254,
+    "without_usable_ecg": 102,
+    "ecg_coverage": 0.7134831460674157,
+    "outcomes_with_usable_ecg": {
+      "event": 55,
+      "competing_death": 33,
+      "event_free": 131,
+      "right_censored": 35
+    },
+    "outcomes_without_usable_ecg": {
+      "competing_death": 11,
+      "event": 26,
+      "right_censored": 17,
+      "event_free": 48
+    },
+    "missing_features_among_usable": {
+      "ecg_ventricular_rate_bpm": 0,
+      "ecg_pr_ms": 0,
+      "ecg_qrs_ms": 0,
+      "ecg_qt_ms": 22
+    },
+    "ecg_records_by_disposition": {
+      "selected": 254,
+      "post_index": 24,
+      "quality_rejected": 15,
+      "missing_required_measurement": 4,
+      "unsupported_acquisition_or_source": 8
+    }
+  }
+}

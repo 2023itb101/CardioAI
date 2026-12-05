@@ -1,0 +1,20 @@
+{
+  "source_patients": 480,
+  "exclusions": {},
+  "patients": 480,
+  "outcomes": {
+    "event": 120,
+    "competing_death": 80,
+    "right_censored": 40,
+    "event_free": 240
+  },
+  "median_observed_days": 2725.0,
+  "missing_predictors": {
+    "age_years": 0,
+    "female": 0,
+    "sbp": 0,
+    "dbp": 0,
+    "heart_rate": 0,
+    "current_smoker": 37
+  }
+}

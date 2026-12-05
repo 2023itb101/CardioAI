@@ -1,0 +1,856 @@
+{
+  "censoring_survival": 0.8571428571428572,
+  "observed_cif": 0.25,
+  "constant_reference": {
+    "probability": 0.031123981313675008,
+    "auc": 0.5,
+    "brier": 0.23540671155597653,
+    "calibration_gap": -0.218876018686325
+  },
+  "estimates": {
+    "original": {
+      "auc": 0.462334104938273,
+      "brier": 0.23301865726103413,
+      "calibration_gap": -0.2124254443290819,
+      "mean_probability": 0.037574555670918115,
+      "uncertainty": {
+        "auc": {
+          "valid_replicates": 300,
+          "interval_95pct": [
+            0.40188802971030013,
+            0.5228355963422072
+          ]
+        },
+        "brier": {
+          "valid_replicates": 300,
+          "interval_95pct": [
+            0.19537941388264984,
+            0.2710878347626189
+          ]
+        },
+        "calibration_gap": {
+          "valid_replicates": 300,
+          "interval_95pct": [
+            -0.25351427173855745,
+            -0.17186388374889497
+          ]
+        },
+        "brier_difference_vs_constant": {
+          "valid_replicates": 300,
+          "interval_95pct": [
+            -0.003169282488299163,
+            -0.001707423044894553
+          ]
+        }
+      }
+    },
+    "recalibrated": {
+      "auc": 0.462334104938273,
+      "brier": 0.23083506259171785,
+      "calibration_gap": -0.2032852430817332,
+      "mean_probability": 0.046714756918266785,
+      "uncertainty": {
+        "auc": {
+          "valid_replicates": 300,
+          "interval_95pct": [
+            0.40188802971030013,
+            0.5228355963422072
+          ]
+        },
+        "brier": {
+          "valid_replicates": 300,
+          "interval_95pct": [
+            0.19384961603766238,
+            0.2692017096411945
+          ]
+        },
+        "calibration_gap": {
+          "valid_replicates": 300,
+          "interval_95pct": [
+            -0.2455821547214438,
+            -0.16309267764824648
+          ]
+        },
+        "brier_difference_vs_constant": {
+          "valid_replicates": 300,
+          "interval_95pct": [
+            -0.006968381798042942,
+            -0.002380535502279875
+          ]
+        }
+      }
+    }
+  },
+  "difference_recalibrated_minus_original": {
+    "auc": 0.0,
+    "brier": -0.00218359466931628,
+    "calibration_gap": 0.009140201247348684
+  },
+  "paired_brier_uncertainty": {
+    "valid_replicates": 300,
+    "requested_replicates": 300,
+    "interval_95pct": [
+      -0.003810317080339923,
+      -0.0006867479910090485
+    ]
+  },
+  "mode": "fictional",
+  "calibration_bins": [
+    {
+      "bin": 1,
+      "lower": 0.0,
+      "upper": 0.021781946283515714,
+      "n": 0,
+      "competing_death": 0,
+      "right_censored": 0,
+      "event_free": 0,
+      "observed_cif": null,
+      "unavailable_reason": "too_few_patients",
+      "hf_related_admissions": 0,
+      "mean_original": null,
+      "mean_recalibrated": null
+    },
+    {
+      "bin": 2,
+      "lower": 0.021781946283515714,
+      "upper": 0.02740827504867307,
+      "n": 13,
+      "competing_death": 3,
+      "right_censored": 0,
+      "event_free": 7,
+      "observed_cif": null,
+      "unavailable_reason": "too_few_patients",
+      "hf_related_admissions": 3,
+      "mean_original": 0.026163683790304093,
+      "mean_recalibrated": 0.013369426172886318
+    },
+    {
+      "bin": 3,
+      "lower": 0.02740827504867307,
+      "upper": 0.03295705711948552,
+      "n": 109,
+      "competing_death": 14,
+      "right_censored": 4,
+      "event_free": 56,
+      "observed_cif": 0.3211009174311927,
+      "unavailable_reason": null,
+      "hf_related_admissions": 35,
+      "mean_original": 0.030511780007461745,
+      "mean_recalibrated": 0.022156859779775235
+    },
+    {
+      "bin": 4,
+      "lower": 0.03295705711948552,
+      "upper": 0.03950531430790188,
+      "n": 182,
+      "competing_death": 32,
+      "right_censored": 20,
+      "event_free": 84,
+      "observed_cif": 0.25274725274725274,
+      "unavailable_reason": null,
+      "hf_related_admissions": 46,
+      "mean_original": 0.03616403565214852,
+      "mean_recalibrated": 0.03825530736588665
+    },
+    {
+      "bin": 5,
+      "lower": 0.03950531430790188,
+      "upper": 1.0,
+      "n": 176,
+      "competing_death": 31,
+      "right_censored": 16,
+      "event_free": 93,
+      "observed_cif": 0.20454545454545456,
+      "unavailable_reason": null,
+      "hf_related_admissions": 36,
+      "mean_original": 0.044250115473081705,
+      "mean_recalibrated": 0.07313475638598675
+    }
+  ],
+  "subgroups": {
+    "site": {
+      "fictional-0": {
+        "patients": 240,
+        "outcomes": {
+          "event": 60,
+          "competing_death": 40,
+          "right_censored": 20,
+          "event_free": 120
+        },
+        "median_observed_days": 2725.0,
+        "missing_predictors": {
+          "age_years": 0,
+          "female": 0,
+          "sbp": 0,
+          "dbp": 0,
+          "heart_rate": 0,
+          "current_smoker": 19
+        },
+        "censoring_survival": 0.8571428571428572,
+        "observed_cif": 0.25,
+        "constant_reference": {
+          "probability": 0.031123981313675008,
+          "auc": 0.5,
+          "brier": 0.23540671155597653,
+          "calibration_gap": -0.218876018686325
+        },
+        "estimates": {
+          "original": {
+            "auc": 0.49236111111111047,
+            "brier": 0.2328631917320899,
+            "calibration_gap": -0.21252263742922567,
+            "mean_probability": 0.03747736257077432,
+            "uncertainty": {
+              "auc": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  0.40238274518212125,
+                  0.5709416714136947
+                ]
+              },
+              "brier": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  0.18700420249384775,
+                  0.28712393576188233
+                ]
+              },
+              "calibration_gap": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  -0.27106953923416344,
+                  -0.16280171579967503
+                ]
+              },
+              "brier_difference_vs_constant": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  -0.003634656315623109,
+                  -0.0015756774349650836
+                ]
+              }
+            }
+          },
+          "recalibrated": {
+            "auc": 0.49236111111111047,
+            "brier": 0.2301187090646385,
+            "calibration_gap": -0.2033500923471019,
+            "mean_probability": 0.04664990765289809,
+            "uncertainty": {
+              "auc": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  0.40238274518212125,
+                  0.5709416714136947
+                ]
+              },
+              "brier": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  0.18625518350413256,
+                  0.28413901775668676
+                ]
+              },
+              "calibration_gap": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  -0.26237154392394335,
+                  -0.15448810713987934
+                ]
+              },
+              "brier_difference_vs_constant": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  -0.008829435056436883,
+                  -0.0019600415314458197
+                ]
+              }
+            }
+          }
+        },
+        "difference_recalibrated_minus_original": {
+          "auc": 0.0,
+          "brier": -0.00274448266745142,
+          "calibration_gap": 0.009172545082123756
+        },
+        "paired_brier_uncertainty": {
+          "valid_replicates": 300,
+          "requested_replicates": 300,
+          "interval_95pct": [
+            -0.005118414832556083,
+            -0.0003176950896499037
+          ]
+        }
+      },
+      "fictional-1": {
+        "patients": 240,
+        "outcomes": {
+          "event": 60,
+          "competing_death": 40,
+          "right_censored": 20,
+          "event_free": 120
+        },
+        "median_observed_days": 2725.0,
+        "missing_predictors": {
+          "age_years": 0,
+          "female": 0,
+          "sbp": 0,
+          "dbp": 0,
+          "heart_rate": 0,
+          "current_smoker": 18
+        },
+        "censoring_survival": 0.8571428571428572,
+        "observed_cif": 0.25,
+        "constant_reference": {
+          "probability": 0.031123981313675008,
+          "auc": 0.5,
+          "brier": 0.23540671155597653,
+          "calibration_gap": -0.218876018686325
+        },
+        "estimates": {
+          "original": {
+            "auc": 0.434382716049382,
+            "brier": 0.23317412278997834,
+            "calibration_gap": -0.2123282512289381,
+            "mean_probability": 0.03767174877106191,
+            "uncertainty": {
+              "auc": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  0.35305586600589683,
+                  0.5263750800837071
+                ]
+              },
+              "brier": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  0.18708878311960855,
+                  0.287407664217126
+                ]
+              },
+              "calibration_gap": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  -0.2711010214486444,
+                  -0.16217175887301094
+                ]
+              },
+              "brier_difference_vs_constant": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  -0.003330460210774973,
+                  -0.0013904198463444832
+                ]
+              }
+            }
+          },
+          "recalibrated": {
+            "auc": 0.434382716049382,
+            "brier": 0.23155141611879718,
+            "calibration_gap": -0.2032203938163645,
+            "mean_probability": 0.04677960618363549,
+            "uncertainty": {
+              "auc": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  0.35305586600589683,
+                  0.5263750800837071
+                ]
+              },
+              "brier": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  0.18681733463756844,
+                  0.2852987980292034
+                ]
+              },
+              "calibration_gap": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  -0.26330782756386795,
+                  -0.15255570908752736
+                ]
+              },
+              "brier_difference_vs_constant": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  -0.007400625573640405,
+                  -0.0012310054500462304
+                ]
+              }
+            }
+          }
+        },
+        "difference_recalibrated_minus_original": {
+          "auc": 0.0,
+          "brier": -0.0016227066711811677,
+          "calibration_gap": 0.009107857412573583
+        },
+        "paired_brier_uncertainty": {
+          "valid_replicates": 300,
+          "requested_replicates": 300,
+          "interval_95pct": [
+            -0.003984584263661506,
+            0.0001896313013234092
+          ]
+        }
+      }
+    },
+    "age": {
+      "25\u201364": {
+        "patients": 279,
+        "outcomes": {
+          "event": 70,
+          "competing_death": 44,
+          "right_censored": 20,
+          "event_free": 145
+        },
+        "median_observed_days": 3650.0,
+        "missing_predictors": {
+          "age_years": 0,
+          "female": 0,
+          "sbp": 0,
+          "dbp": 0,
+          "heart_rate": 0,
+          "current_smoker": 23
+        },
+        "censoring_survival": 0.8787878787878788,
+        "observed_cif": 0.25089605734767023,
+        "constant_reference": {
+          "probability": 0.031123981313675008,
+          "auc": 0.5,
+          "brier": 0.236246991159357,
+          "calibration_gap": -0.21977207603399523
+        },
+        "estimates": {
+          "original": {
+            "auc": 0.47431116977396487,
+            "brier": 0.23499394784430433,
+            "calibration_gap": -0.21631850961369206,
+            "mean_probability": 0.03457754773397816,
+            "uncertainty": {
+              "auc": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  0.38630419157929735,
+                  0.5591281879296356
+                ]
+              },
+              "brier": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  0.19000477228671317,
+                  0.2818775473450009
+                ]
+              },
+              "calibration_gap": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  -0.26662083117409485,
+                  -0.16800208371213923
+                ]
+              },
+              "brier_difference_vs_constant": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  -0.0019101096436342098,
+                  -0.0006914835053295134
+                ]
+              }
+            }
+          },
+          "recalibrated": {
+            "auc": 0.47431116977396487,
+            "brier": 0.2356807531153318,
+            "calibration_gap": -0.21596217377662247,
+            "mean_probability": 0.03493388357104778,
+            "uncertainty": {
+              "auc": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  0.38630419157929735,
+                  0.5591281879296356
+                ]
+              },
+              "brier": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  0.1909767017303227,
+                  0.2829799140904066
+                ]
+              },
+              "calibration_gap": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  -0.2665189547111217,
+                  -0.1680471032409144
+                ]
+              },
+              "brier_difference_vs_constant": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  -0.002244111885222181,
+                  0.001022503945222269
+                ]
+              }
+            }
+          }
+        },
+        "difference_recalibrated_minus_original": {
+          "auc": 0.0,
+          "brier": 0.000686805271027463,
+          "calibration_gap": 0.0003563358370695935
+        },
+        "paired_brier_uncertainty": {
+          "valid_replicates": 300,
+          "requested_replicates": 300,
+          "interval_95pct": [
+            -0.00044200329906801493,
+            0.0017475628272102938
+          ]
+        }
+      },
+      "65\u201374": {
+        "patients": 201,
+        "outcomes": {
+          "event": 50,
+          "competing_death": 36,
+          "right_censored": 20,
+          "event_free": 95
+        },
+        "median_observed_days": 1800.0,
+        "missing_predictors": {
+          "age_years": 0,
+          "female": 0,
+          "sbp": 0,
+          "dbp": 0,
+          "heart_rate": 0,
+          "current_smoker": 14
+        },
+        "censoring_survival": 0.8260869565217391,
+        "observed_cif": 0.24875621890547264,
+        "constant_reference": {
+          "probability": 0.031123981313675008,
+          "auc": 0.5,
+          "brier": 0.23424035330053788,
+          "calibration_gap": -0.21763223759179764
+        },
+        "estimates": {
+          "original": {
+            "auc": 0.43390031369815313,
+            "brier": 0.23028896410411073,
+            "calibration_gap": -0.2070216372922349,
+            "mean_probability": 0.04173458161323774,
+            "uncertainty": {
+              "auc": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  0.3446897386369474,
+                  0.5183026903252544
+                ]
+              },
+              "brier": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  0.17954197937766223,
+                  0.285735464471422
+                ]
+              },
+              "calibration_gap": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  -0.2670643515371675,
+                  -0.15161268488269694
+                ]
+              },
+              "brier_difference_vs_constant": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  -0.005190320704861362,
+                  -0.0026192097299981426
+                ]
+              }
+            }
+          },
+          "recalibrated": {
+            "auc": 0.43390031369815313,
+            "brier": 0.2241770006965191,
+            "calibration_gap": -0.18568890644554364,
+            "mean_probability": 0.063067312459929,
+            "uncertainty": {
+              "auc": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  0.3446897386369474,
+                  0.5183026903252544
+                ]
+              },
+              "brier": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  0.17402536433285845,
+                  0.27970715279230374
+                ]
+              },
+              "calibration_gap": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  -0.2470633567038784,
+                  -0.12780057230179862
+                ]
+              },
+              "brier_difference_vs_constant": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  -0.014201839260311513,
+                  -0.005470493760423123
+                ]
+              }
+            }
+          }
+        },
+        "difference_recalibrated_minus_original": {
+          "auc": 0.0,
+          "brier": -0.006111963407591625,
+          "calibration_gap": 0.021332730846691267
+        },
+        "paired_brier_uncertainty": {
+          "valid_replicates": 300,
+          "requested_replicates": 300,
+          "interval_95pct": [
+            -0.009018482479200127,
+            -0.002881899003696557
+          ]
+        }
+      }
+    },
+    "recorded_sex": {
+      "female": {
+        "patients": 222,
+        "outcomes": {
+          "event": 57,
+          "competing_death": 36,
+          "right_censored": 18,
+          "event_free": 111
+        },
+        "median_observed_days": 2725.0,
+        "missing_predictors": {
+          "age_years": 0,
+          "female": 0,
+          "sbp": 0,
+          "dbp": 0,
+          "heart_rate": 0,
+          "current_smoker": 18
+        },
+        "censoring_survival": 0.8604651162790697,
+        "observed_cif": 0.25675675675675674,
+        "constant_reference": {
+          "probability": 0.031123981313675008,
+          "auc": 0.5,
+          "brier": 0.24174287397065655,
+          "calibration_gap": -0.22563277544308175
+        },
+        "estimates": {
+          "original": {
+            "auc": 0.5015704699915225,
+            "brier": 0.23926487092848653,
+            "calibration_gap": -0.21982790952592485,
+            "mean_probability": 0.03692884723083188,
+            "uncertainty": {
+              "auc": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  0.4192024059257178,
+                  0.5864780213749888
+                ]
+              },
+              "brier": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  0.18464218795216433,
+                  0.2896321827542099
+                ]
+              },
+              "calibration_gap": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  -0.2741765771181719,
+                  -0.1608230797713174
+                ]
+              },
+              "brier_difference_vs_constant": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  -0.003499894287400858,
+                  -0.0015065801463248346
+                ]
+              }
+            }
+          },
+          "recalibrated": {
+            "auc": 0.5015704699915225,
+            "brier": 0.23671540061627347,
+            "calibration_gap": -0.2122650258939881,
+            "mean_probability": 0.044491730862768634,
+            "uncertainty": {
+              "auc": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  0.4192024059257178,
+                  0.5864780213749888
+                ]
+              },
+              "brier": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  0.1820087110990617,
+                  0.2873646752726095
+                ]
+              },
+              "calibration_gap": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  -0.26749280001657777,
+                  -0.15197955124761123
+                ]
+              },
+              "brier_difference_vs_constant": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  -0.00844060736238415,
+                  -0.0019878818668593126
+                ]
+              }
+            }
+          }
+        },
+        "difference_recalibrated_minus_original": {
+          "auc": 0.0,
+          "brier": -0.002549470312213059,
+          "calibration_gap": 0.007562883631936745
+        },
+        "paired_brier_uncertainty": {
+          "valid_replicates": 300,
+          "requested_replicates": 300,
+          "interval_95pct": [
+            -0.004974427290352601,
+            -0.00044758667451822354
+          ]
+        }
+      },
+      "male": {
+        "patients": 258,
+        "outcomes": {
+          "event": 63,
+          "competing_death": 44,
+          "right_censored": 22,
+          "event_free": 129
+        },
+        "median_observed_days": 2725.0,
+        "missing_predictors": {
+          "age_years": 0,
+          "female": 0,
+          "sbp": 0,
+          "dbp": 0,
+          "heart_rate": 0,
+          "current_smoker": 19
+        },
+        "censoring_survival": 0.8543046357615894,
+        "observed_cif": 0.2441860465116279,
+        "constant_reference": {
+          "probability": 0.031123981313675008,
+          "auc": 0.5,
+          "brier": 0.22995466482706572,
+          "calibration_gap": -0.2130620651979529
+        },
+        "estimates": {
+          "original": {
+            "auc": 0.4303470861610389,
+            "brier": 0.2276442608332138,
+            "calibration_gap": -0.2060558812527286,
+            "mean_probability": 0.03813016525889928,
+            "uncertainty": {
+              "auc": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  0.35738318587324663,
+                  0.5086536492417439
+                ]
+              },
+              "brier": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  0.1791015727950459,
+                  0.2744167521686475
+                ]
+              },
+              "calibration_gap": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  -0.25641264347559656,
+                  -0.15342484192196656
+                ]
+              },
+              "brier_difference_vs_constant": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  -0.0033493883297588726,
+                  -0.0016059063748647931
+                ]
+              }
+            }
+          },
+          "recalibrated": {
+            "auc": 0.4303470861610389,
+            "brier": 0.22577630581806668,
+            "calibration_gap": -0.1955584532200255,
+            "mean_probability": 0.048627593291602406,
+            "uncertainty": {
+              "auc": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  0.35738318587324663,
+                  0.5086536492417439
+                ]
+              },
+              "brier": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  0.17702498672736175,
+                  0.2720711698912601
+                ]
+              },
+              "calibration_gap": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  -0.24573191466752026,
+                  -0.14214444595837988
+                ]
+              },
+              "brier_difference_vs_constant": {
+                "valid_replicates": 300,
+                "interval_95pct": [
+                  -0.007216878741998603,
+                  -0.0018625889579493168
+                ]
+              }
+            }
+          }
+        },
+        "difference_recalibrated_minus_original": {
+          "auc": 0.0,
+          "brier": -0.0018679550151471103,
+          "calibration_gap": 0.010497428032703121
+        },
+        "paired_brier_uncertainty": {
+          "valid_replicates": 300,
+          "requested_replicates": 300,
+          "interval_95pct": [
+            -0.00397515790939408,
+            -0.0002695558653386853
+          ]
+        }
+      }
+    }
+  }
+}

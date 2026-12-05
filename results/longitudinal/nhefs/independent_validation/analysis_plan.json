@@ -1,0 +1,20 @@
+{
+  "analysis_id": "cardioai-nhefs-aric-visit4-transfer-v1",
+  "design_date": "2026-12-05",
+  "cohort": "ARIC cohort participants examined at Visit 4, ages 25–74, with assessed absence of baseline HF, no qualifying hospitalization on or before index, and documented post-index follow-up. Use all eligible recruitment centers. ARIC independently recruited its participants and did not contribute data to either frozen model. Record any known overlap and limits of cross-study verification without attempting re-identification.",
+  "index_years": [1996, 1997, 1998],
+  "endpoint": "First post-index inpatient admission with ICD-9-CM 428 or 428.x within the first ten discharge diagnosis positions and within documented surveillance. Use admission day. Competing event is all-cause death documented during surveillance before a qualifying admission. Exclude unresolved event/death ordering and right-censor on last verified surveillance. The horizon lies within the ICD-9-CM era for the selected visit.",
+  "horizon_days": 3650,
+  "predictors": ["age_years", "female", "sbp", "dbp", "heart_rate", "current_smoker"],
+  "predictor_definition": "Age at Visit 4, source-recorded sex, seated systolic and diastolic pressure in mmHg, seated resting radial pulse in beats per minute, and current cigarette smoking. Verify original fields, availability and unit conversion before normalization. The checkpoint supplies the original medians for missing values. Withhold scoring if a predictor is unmapped for the whole cohort.",
+  "frozen_sha256": {
+    "clinical_checkpoint": "e6e180e403b12f999682cb33c428f8ec0bb495d27db0c6e20e98b4294d223038",
+    "probability_mapping": "a1160ea79313f4dccda08fa70d99b42e41079d21b9f6453e439d6c5594d55eb4",
+    "calibration_bins": "28b8f40e1a46f634e5a1cfeb6b281cea52aa88292f05e2a6a4f64ba2b4f251d2"
+  },
+  "support_floors": {"event": 25, "competing_death": 10, "event_free": 25},
+  "minimum_censoring_survival": 0.1,
+  "bootstrap_replicates": 300,
+  "bootstrap_seed": 1402,
+  "evaluation": "Score both frozen versions on identical eligible participants. Report outcome counts, missingness, follow-up and censoring survival. Compare IPCW AUROC, Brier score and mean predicted probability minus observed Aalen–Johansen cumulative incidence with fixed-model patient bootstrap intervals. Estimate recalibrated minus original Brier with paired resamples. Display both mean predictions in the original NHEFS development-score bins. Report conditional uncertainty within centers and the prespecified age and recorded-sex groups whenever the support floors are met. Treat floors as minimum feasibility, and report interval widths as evidence about precision. Any later model update requires other evaluation data."
+}

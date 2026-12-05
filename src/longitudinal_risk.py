@@ -204,10 +204,11 @@ def metric_values(days, states, scores, weights, horizon=HORIZON):
             "calibration_gap": float(scores.mean()) - aalen_johansen(days, states, horizon)}
 
 
-def calibration_table(train_scores, scores, days, states, horizon=HORIZON):
-    """Use fixed training quintile boundaries and suppress unsupported bins."""
-    cuts = np.unique(np.quantile(train_scores, [.2, .4, .6, .8]))
-    cuts = cuts[(cuts > train_scores.min()) & (cuts < train_scores.max())]
+def calibration_table(train_scores, scores, days, states, horizon=HORIZON, *, cuts=None):
+    """Use training quintiles or previously frozen boundaries and suppress unsupported bins."""
+    if cuts is None:
+        cuts = np.unique(np.quantile(train_scores, [.2, .4, .6, .8]))
+        cuts = cuts[(cuts > train_scores.min()) & (cuts < train_scores.max())]
     bounds = [0.0, *cuts.tolist(), 1.0]
     membership = np.searchsorted(cuts, scores, side="right")
     rows = []
@@ -235,7 +236,7 @@ def calibration_table(train_scores, scores, days, states, horizon=HORIZON):
 
 
 def bootstrap_intervals(days, states, scores, comparator, *, replicates=BOOTSTRAP_REPLICATES, horizon=HORIZON):
-    """Paired evaluation-patient resamples with fixed models and site assignment."""
+    """Paired evaluation-patient resamples with fixed predictions."""
     rng = np.random.default_rng(BOOTSTRAP_SEED)
     quantities = ("auc", "brier", "calibration_gap", "brier_difference_vs_constant")
     samples = {key: [] for key in quantities}

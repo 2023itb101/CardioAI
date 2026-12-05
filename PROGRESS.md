@@ -830,3 +830,23 @@ The real-data audit exited 0 in Python **3.14.4**. A separate fixed-width check 
 .\.venv\Scripts\python.exe audit_nhefs_ecg.py --download
 .\.venv\Scripts\python.exe -m pytest -q --basetemp data/milestone17_pytest
 ```
+
+## Milestone 18 - Independent validation of NHEFS risk
+
+Started on **2026-12-05**. Selected **ARIC Visit 4 (1996–1998)** as the first independently recruited candidate for transfer of the frozen clinical model. The protocol uses the original 3,650-day coded HF hospitalization target, with death as a competing event. It requires the underlying inpatient records with an admission date and ordered discharge codes, compatible baseline measurements, and documented hospital surveillance. Published ARIC documentation supports the source review. Release-level compatibility and cross-study participant membership remain unverified. [Source review and input contract](results/longitudinal/nhefs/independent_validation/FINDINGS.md) | [Analysis plan](results/longitudinal/nhefs/independent_validation/analysis_plan.json)
+
+The evaluator checks the frozen checkpoint, probability mapping and original development bin boundaries before applying both alternatives to identical patients. The report includes cohort counts, predictor missingness, censoring, discrimination, Brier score, calibration and conditional patient bootstrap intervals. It reports paired Brier uncertainty and center, age and recorded-sex results where there is sufficient support.
+
+| Verification | Actual result |
+| --- | --- |
+| Fictional run | Exit 0. Scored 480 invented timelines with the original model and frozen mapping. The invented outcomes were 120 qualifying admissions, 80 competing deaths, 40 early censorings and 240 full event-free horizons. The original files passed checksum checks. |
+| Real run | Exit 2. The approved ARIC Visit 4 cohort release and reviewed admission-code, predictor, mortality and surveillance mappings are still required. Zero real patients were scored and no external validation metrics were generated. |
+| Test suite and saved outputs | **483 tests passed in 92.83 s** in Python **3.14.4**, including 14 transfer checks. Independently recomputed fixture AUROC, Brier score, calibration gaps and frozen-bin memberships, and reconciled subgroup totals. Git diff whitespace checks passed. |
+
+```powershell
+.\.venv\Scripts\python.exe validate_nhefs_transfer.py --smoke --name milestone18
+.\.venv\Scripts\python.exe validate_nhefs_transfer.py --name missing-approved-source
+.\.venv\Scripts\python.exe -m pytest -q --basetemp data/milestone18_pytest
+```
+
+[Fictional run status](results/longitudinal/nhefs/independent_validation/fixtures/milestone18/status.json) | [Primary run status](results/longitudinal/nhefs/independent_validation/blocked/missing-approved-source/status.json)

@@ -605,3 +605,13 @@ Run the ECG linkage audit after generating the original NHEFS clinical baseline.
 ```
 
 For the 3,650-day coded HF hospitalization outcome, **1,704/2,571** development and **2,007/2,614** evaluation participants had usable archived measurements. Both partitions met the prespecified outcome and follow-up floors. The records support a retrospective ECG study. The exam-day comparison requires evidence that the ECG measurements were available at baseline. The public release provides later Novacode measurements, so incremental predictive value remains unmeasured. [Findings](results/longitudinal/nhefs/FINDINGS.md#milestone-17-baseline-ecg-feasibility) | [Analysis plan](results/longitudinal/nhefs/ecg_augmentation/analysis_plan.json) | [Cohort audit](results/longitudinal/nhefs/ecg_augmentation/cohort_audit.json)
+
+## Milestone 18 - Independent validation of NHEFS risk
+
+The evaluator loads the frozen 3,650-day clinical checkpoint and probability mapping after checking their hashes. ARIC Visit 4 is the candidate for the later independently recruited cohort. Scoring requires an approved release that supports the original ICD-9-CM 428 inpatient endpoint, compatible baseline inputs, all-cause death and documented hospital surveillance. Real validation metrics remain pending. [Source review, input contract and commands](results/longitudinal/nhefs/independent_validation/FINDINGS.md)
+
+Run the fictional verification after the frozen artifacts are present. Choose a unique run name for each invocation.
+
+```powershell
+.\.venv\Scripts\python.exe validate_nhefs_transfer.py --smoke --name milestone18-check
+```

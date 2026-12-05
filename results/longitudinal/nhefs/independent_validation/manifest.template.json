@@ -1,0 +1,15 @@
+{
+  "analysis_id": "cardioai-nhefs-aric-visit4-transfer-v1",
+  "data_kind": "approved_aric_visit4",
+  "source_url": "https://biolincc.nhlbi.nih.gov/studies/aric/",
+  "mapping_reviewed": false,
+  "release": "",
+  "access_basis": "",
+  "cohort_independence": "",
+  "index_and_history_mapping": "",
+  "predictor_mapping": "",
+  "admission_and_code_mapping": "",
+  "death_mapping": "",
+  "surveillance_mapping": "",
+  "patients_sha256": ""
+}

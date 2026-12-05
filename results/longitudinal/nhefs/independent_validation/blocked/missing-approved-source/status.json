@@ -1,0 +1,10 @@
+{
+  "analysis_id": "cardioai-nhefs-aric-visit4-transfer-v1",
+  "horizon_days": 3650,
+  "plan_sha256": "99482739a521ea29330a18e98ee928b15cd5d59d772154f186f9f528aabf0056",
+  "mode": "primary",
+  "model_fits": 0,
+  "real_patients_scored": 0,
+  "status": "primary_blocked",
+  "reason": "Require an approved ARIC Visit 4 release and reviewed mortality, surveillance, predictor and admission-code mappings."
+}

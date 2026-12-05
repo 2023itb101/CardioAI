@@ -83,9 +83,9 @@ def fit_logistic_calibration(scores, days, states, horizon):
     return LogisticCalibration(*map(float, fit.x))
 
 
-def paired_calibration_bins(train_scores, before, after, days, states, horizon):
+def paired_calibration_bins(train_scores, before, after, days, states, horizon, *, cuts=None):
     """Compare both predictions in the original development-defined risk groups."""
-    rows = calibration_table(train_scores, before, days, states, horizon)
+    rows = calibration_table(train_scores, before, days, states, horizon, cuts=cuts)
     groups = np.searchsorted([row["upper"] for row in rows[:-1]], before, side="right")
     for index, row in enumerate(rows):
         row["hf_related_admissions"] = row.pop("adhf")

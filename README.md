@@ -19,6 +19,7 @@ Milestones 1–4 implement offline ECG filtration, validation, beat detection, s
 | 7 | Integrated local Streamlit dashboard and compatibility-checked inference |
 | 8 | Implemented the external evaluator and audited held-out failures. Independent cohort evaluation remains blocked. |
 | 9–11 | Integrated the waveform CNN research demo and evaluated adaptive filtering. |
+| 12–13 | Locked the patient-level outcome and implemented the longitudinal source audit. |
 
 The primary dataset contains **100,397 labeled heartbeats** from **46 eligible recordings / 45 patients**, with **74,585 N / 25,812 selected abnormal** beats. Training uses **77,227 beats / 36 patients**; testing uses **23,170 beats / 9 patients**, with **zero patient overlap**. Records 201/202 remain grouped as one subject; records 102/104 are excluded because MLII is unavailable.
 
@@ -521,3 +522,9 @@ Run the original holdout and the separate added-drift replay from the project ro
 ```
 
 See [original holdout results](results/adaptive_cnn/summary.json) and [added-drift results](results/adaptive_cnn/stress_drift/summary.json). Each run also saves patient and filter decision CSVs. The demo continues to use the fixed filter.
+
+## Milestones 12?13 ? Longitudinal cardiovascular risk feasibility
+
+The locked target is the first adjudicated hospitalization for definite or probable acute decompensated heart failure within 365 days after ARIC Visit 5, in eligible adults without known baseline heart failure. [Protocol](results/longitudinal/protocol.json) ? [Dataset review and current blocker](results/longitudinal/COHORT_FEASIBILITY.md)
+
+The patient-level auditor separates observed events, complete event-free follow-up, competing death, early censoring and unresolved timelines. Run a fictional smoke audit with `python audit_longitudinal.py --smoke --name my-fixture`. Follow the [input contract](results/longitudinal/INPUT_CONTRACT.md) when an approved ARIC release becomes available. An open MIMIC demo probe verified 92 clinical-to-ECG subject links. The probe lacks the specified outcome and follow-up. [Actual linkage counts](results/longitudinal/public_demo_linkage.json)

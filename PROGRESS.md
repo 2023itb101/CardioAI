@@ -726,3 +726,12 @@ Verification: 402 pytest tests passed in 26.96 seconds. The paired NST detection
 The fixed branch reproduced the original holdout confusion counts and matched the 23,170 scored expert/window keys in the exported split. The adaptive policy selected the default filter for all nine original records. Both branches recorded conditional sensitivity of 4,539/6,942 (65.38%), end-to-end capture of 4,539/7,090 (64.02%), and 2,110 matched normal false positives. There were 148 unmatched eligible abnormal beats.
 
 The secondary historical drift replay triggered a filter change for all nine records. Conditional sensitivity changed from 4,538/6,942 (65.37%) to 4,616/6,945 (66.47%). End-to-end capture changed from 4,538/7,090 (64.01%) to 4,616/7,090 (65.11%). Matched normal false positives increased from 2,112 to 2,123. Unmatched positive detections went from 23 to 21. The study supports keeping fixed filtering in the demo and further investigating drift-specific benefits. The full suite passed 404 tests in 30.63 seconds. Results do not establish external or sensor performance.
+
+## Milestones 12?13 ? Longitudinal target and cohort feasibility
+
+Locked the ARIC Visit 5, day-365 adjudicated definite/probable ADHF hospitalization endpoint before accessing any participant outcome rows. Implemented a local cohort audit with SHA-256 and schema checks, one baseline per patient, temporal availability checks, and separate states for early censoring, competing death, uncertain chronology and baseline exclusions. The normalized real-data path is local and requires a documented source/review manifest.
+
+- Fictional smoke audit: 12 patient timelines. It found 2 events and 2 full event-free horizons, and separately counted competing death, censoring, unresolved states and exclusions.
+- Actual public MIMIC demo metadata: 100 clinical patients and 275 admission rows. All 92 subjects represented by 659 ECG inventory rows linked to a clinical subject. No raw waveform or outcome label was obtained by this probe.
+- Primary real ARIC cohort: blocked pending approved access and release-specific mapping of Visit 5, admission, death, surveillance and optional ECG availability. Counts are unknown. Model fitting remains for Milestone 14 after the actual audit.
+- Verification: **421 tests passed in 25.64 s**. The fictional workflow exited 0, the no-bundle command returned the intended 2, and the public metadata probe exited 0. [Protocol](results/longitudinal/protocol.json) ? [Feasibility report](results/longitudinal/COHORT_FEASIBILITY.md)

@@ -1,0 +1,23 @@
+﻿{
+  "protocol_id": "cardioai-adhf-visit5-365d-v1",
+  "data_kind": "approved_source",
+  "source_name": "ARIC",
+  "source_release": "",
+  "source_url": "https://biolincc.nhlbi.nih.gov/studies/aric/",
+  "access_basis": "",
+  "baseline_mapping": "",
+  "patient_id_mapping": "",
+  "endpoint_mapping": "",
+  "surveillance_mapping": "",
+  "history_mapping": "",
+  "time_axis_mapping": "",
+  "death_mapping": "",
+  "feature_availability_mapping": "",
+  "ecg_linkage_mapping": "",
+  "mapping_reviewed": false,
+  "sha256": {
+    "patients.csv": "",
+    "events.csv": "",
+    "measurements.csv": ""
+  }
+}

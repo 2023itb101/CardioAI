@@ -1,0 +1,52 @@
+{
+  "protocol_id": "cardioai-adhf-visit5-365d-v1",
+  "horizon_days": 365,
+  "status": "fixture_verified",
+  "real_cohort": false,
+  "patients_audited": 12,
+  "patients_baseline_eligible": 9,
+  "status_counts": {
+    "competing_death": 1,
+    "event": 2,
+    "event_free": 2,
+    "excluded_prior_or_index_hf": 1,
+    "excluded_uncertain_history": 1,
+    "excluded_underage": 1,
+    "indeterminate_event": 1,
+    "indeterminate_event_death_order": 1,
+    "missing_surveillance": 1,
+    "right_censored": 1
+  },
+  "binary_endpoint_observed": 4,
+  "feature_missing_among_baseline_eligible": {
+    "sbp": 8,
+    "dbp": 9,
+    "bmi": 8,
+    "heart_rate": 9,
+    "diabetes": 9,
+    "current_smoker": 9
+  },
+  "measurement_rows_by_timing": {
+    "timely": 2,
+    "post_index": 1,
+    "older_than_lookback": 1,
+    "unknown_availability": 1
+  },
+  "ecg_rows_by_status": {
+    "timely_linked_metadata": 2,
+    "timely_mlii_360_mv_metadata": 1,
+    "outside_baseline": 1,
+    "waveform_not_linked": 1
+  },
+  "eligible_patients_with_timely_linked_ecg_metadata": 2,
+  "eligible_patients_with_mlii_360_mv_metadata": 1,
+  "ecg_inventory_supplied": true,
+  "waveforms_verified": false,
+  "model_fitted": false,
+  "source_tables_sha256": {
+    "patients.csv": "8b87233a90b4a8e45cdce6e97b3df73e8a749857a55a153f1beac19ec12e7774",
+    "events.csv": "7a2b6a10cff279185c400c4473e20bd4b754d20ac55408ad4499728f3949d969",
+    "measurements.csv": "2cb4c5fa2b8bbce6fbbc059b1f9c08c8ff97571e57def614ea98c58fdfd5f1c4",
+    "ecg.csv": "3b7c271017db2a94bf9c034fe82993de72370e55d7a3aac7fb7d34fb11689280"
+  }
+}

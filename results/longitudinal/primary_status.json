@@ -1,0 +1,10 @@
+{
+  "protocol_id": "cardioai-adhf-visit5-365d-v1",
+  "status": "blocked_pending_approved_source_and_mapping",
+  "preferred_candidate": "ARIC BioLINCC",
+  "patients_audited": null,
+  "events_observed": null,
+  "ecg_availability_measured": false,
+  "model_fitted": false,
+  "reason": "No approved, harmonized Visit 5 patient bundle was supplied. Source access, day-level timelines and baseline ECG delivery remain to be checked."
+}

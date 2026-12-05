@@ -810,3 +810,23 @@ Completed on **2026-12-05** using the existing CDC cache. Five stratified develo
 The paired Brier change was **-0.000604**, with a 95% bootstrap interval of **-0.000994 to -0.000275** from 300 valid resamples. Overall calibration worsened, and the highest group still underestimated observed risk. The comparison reused a previously examined historical holdout. The adjusted estimates remain exploratory and independent validation is pending.
 
 **463 tests passed in 86.17 s**, including six new tests. Counts, checksums, paired bins, metric arithmetic and the chart were verified. [Analysis plan](results/longitudinal/nhefs/recalibration/analysis_plan.json) | [Metrics](results/longitudinal/nhefs/recalibration/metrics.json) | [Calibration plot](results/longitudinal/nhefs/recalibration/calibration.png)
+
+## Milestone 17 - Baseline ECG feasibility
+
+Started on **2026-12-05** with an aggregate audit of the public NHANES I ECG measurements linked to the existing NHEFS cohort. The endpoint remains first documented HF-related hospitalization within **3,650 days**, with death as a competing event. The audit verified the original clinical source hashes and outcome counts, then checked ECG patient IDs, exam dates, lead counts and required measurements using the original temporal split. [Analysis plan](results/longitudinal/nhefs/ecg_augmentation/analysis_plan.json) | [Aggregate audit](results/longitudinal/nhefs/ecg_augmentation/cohort_audit.json)
+
+| Outcome and coverage | Development | Evaluation |
+| --- | ---: | ---: |
+| Usable archived ECG / analyzable outcomes | 1,704 / 2,571 (66.3%) | 2,007 / 2,614 (76.8%) |
+| HF admissions among participants with usable ECG | 51 | 50 |
+| Competing deaths / right censorings among participants with usable ECG | 194 / 12 | 135 / 100 |
+| Missing QT among participants with usable ECG | 57 | 30 |
+
+Both partitions met the retrospective event and follow-up floors. The public release contains ECG measurements derived after the baseline exam. An exam-day comparison is blocked pending evidence that the structured predictors were available by index. A separate retrospective analysis would need a prespecified protocol for using measurements derived from archived baseline tracings. No paired models were fitted and incremental predictive value remains unmeasured. [Source timing and coverage](results/longitudinal/nhefs/FINDINGS.md#milestone-17-baseline-ecg-feasibility)
+
+The real-data audit exited 0 in Python **3.14.4**. A separate fixed-width check reproduced the linkage, outcome and missing-QT counts and verified saved source hashes. **All 469 tests passed in 117.69 s**, including six new cases for the ECG audit. The focused ECG and NHEFS suite passed **11 tests in 7.20 s**. `git diff --check` passed.
+
+```powershell
+.\.venv\Scripts\python.exe audit_nhefs_ecg.py --download
+.\.venv\Scripts\python.exe -m pytest -q --basetemp data/milestone17_pytest
+```

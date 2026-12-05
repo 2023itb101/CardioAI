@@ -1,0 +1,19 @@
+{
+  "analysis_id": "cardioai-nhefs-ecg-feasibility-v1",
+  "design_date": "2026-12-05",
+  "stage": "source_and_cohort_feasibility_before_modeling",
+  "endpoint": "First documented hospital admission with ICD-9-CM 428 in an abstracted diagnosis field after the NHANES I baseline exam. Earlier death is a competing event.",
+  "horizon_days": 3650,
+  "population": "Original historical NHEFS clinical cohort aged 25–74, without reported baseline HF or documented qualifying pre-index admission, with consecutive completed-wave follow-up and a determinate 3650-day outcome state.",
+  "development_exam_years": [1971, 1972, 1973],
+  "evaluation_exam_years": [1974, 1975],
+  "linkage": "Match public NHANES I SEQN in nh1ecg.dat to tape 4140 and NHEFS SEQNUM. Require the tape 4140 exam date to agree with the NHEFS index date. The ECG file documents recordings acquired during the baseline exam, and the tape date is an exam date. Separate ECG and report timestamps are unavailable in these files.",
+  "measurement_protocol": "NHANES I mobile examination center resting ECG, Beckman Digicorder, sequential single channels, 2.5 seconds per lead at 500 Hz, subsequently measured with semiautomated processing and Novacode.",
+  "required_lead_count": 12,
+  "coverage_rule": "For measurement coverage require 12 available leads, valid ECG rate and QRS duration. Count PR and QT missingness separately and retain those rows as coverage eligible. Count blank and 888 as missing and any other out-of-codebook value as invalid. Report the same outcome and follow-up counts for covered and uncovered patients.",
+  "field_ranges": {"ECPRATE": [40, 136], "ECPPR": [3, 389], "ECPQRS": [71, 203], "ECPQT": [309, 527]},
+  "support_floors": {"train": {"event": 50, "competing_death": 20, "event_free": 50}, "test": {"event": 25, "competing_death": 10, "event_free": 25}},
+  "minimum_censoring_survival": 0.1,
+  "modeling_gate": "Require coverage and follow-up support in both fixed partitions and evidence that the predictors were available by the index date for an exam-day report analysis. Later waveform-only measurement could support a separately specified retrospective experiment. Do not change the endpoint, ECG selection or split after viewing evaluation counts.",
+  "planned_comparison": "Refit clinical-only and clinical-plus-ECG on identical eligible development patients and score the same eligible evaluation patients with the same competing-risk estimator. Fit all preprocessing in development. Use 3650-day IPCW AUROC, IPCW Brier and calibration against Aalen–Johansen incidence. Compare changes with paired patient bootstrap intervals and report uncertainty conditional on the fitted models. The temporal holdout has previously been examined."
+}

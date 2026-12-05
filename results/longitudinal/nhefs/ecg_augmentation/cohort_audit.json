@@ -1,0 +1,183 @@
+{
+  "analysis_id": "cardioai-nhefs-ecg-feasibility-v1",
+  "status": "real_source_feasibility_audited",
+  "horizon_days": 3650,
+  "model_fits": 0,
+  "index_date_report_availability_verified": false,
+  "availability_evidence": "Match public NHANES I SEQN in nh1ecg.dat to tape 4140 and NHEFS SEQNUM. Require the tape 4140 exam date to agree with the NHEFS index date. The ECG file documents recordings acquired during the baseline exam, and the tape date is an exam date. Separate ECG and report timestamps are unavailable in these files.",
+  "measurement_protocol": "NHANES I mobile examination center resting ECG, Beckman Digicorder, sequential single channels, 2.5 seconds per lead at 500 Hz, subsequently measured with semiautomated processing and Novacode.",
+  "blocking_prerequisite": "The releases lack evidence that the structured ECG predictors were available by the index date.",
+  "retrospective_support_met": true,
+  "source_rows": {
+    "DU4140.txt": 6913,
+    "nh1ecg.dat": 6316
+  },
+  "processed_ecg_rows_linked_to_tape_4140": 6316,
+  "source_urls": {
+    "DU4140.txt": "https://wwwn.cdc.gov/nchs/data/nhanes1/DU4140.txt",
+    "DU4140.sas": "https://wwwn.cdc.gov/nchs/data/nhanes1/DU4140.sas",
+    "nh1ecg.dat": "https://wwwn.cdc.gov/nchs/data/nhanes1/nh1ecg.dat",
+    "nh1ecg.sas": "https://wwwn.cdc.gov/nchs/data/nhanes1/nh1ecg.sas",
+    "nh1ecg.pdf": "https://wwwn.cdc.gov/nchs/data/nhanes1/nh1ecg.pdf"
+  },
+  "source_sha256": {
+    "DU4140.txt": "e50357f64fce5095ccf609fa22253721b198016e0a00bea3b2da92bad3c7ed0f",
+    "DU4140.sas": "dd16f858f420f387a8a4becdf1f3f494cfb2df4741a62a75e6c20a037e61917d",
+    "nh1ecg.dat": "919a3b9893970643126d732cda8a6b06952172359097ec178c137bec8aa3f486",
+    "nh1ecg.sas": "e18bd9ca76549d541b7ee63c3868f12ce00896790a53800ec7ea3c57227ace17",
+    "nh1ecg.pdf": "5d52514a5ee3c523fe0f444d9b54625167eb5981da5990874ba14f5984b399e2"
+  },
+  "analysis_plan_sha256": "46352f184503c0ab624b6901100fb6d0f42ee7d402f2229046d1884bbb95c063",
+  "clinical_baseline_audit_sha256": "9648b0c8b3303c5910841450fd270561ee025a5abcab7250316d1b869940bda9",
+  "partitions": {
+    "development": {
+      "baseline_patients": 2571,
+      "analyzable_outcomes": 2571,
+      "indeterminate_outcomes": {},
+      "ecg_eligibility": {
+        "lead_count_below_requirement_or_unknown": 465,
+        "no_processed_ecg_row": 402,
+        "covered_for_retrospective_research": 1704
+      },
+      "matched_exam_dates": 2169,
+      "lead_counts_after_exam_date_match": {
+        "11": 407,
+        "12": 1704,
+        "10": 36,
+        "09": 10,
+        "08": 4,
+        "07": 3,
+        "missing": 4,
+        "05": 1
+      },
+      "fields_after_exam_date_match": {
+        "ECPRATE": {
+          "valid": 2166,
+          "missing": 3
+        },
+        "ECPPR": {
+          "valid": 2166,
+          "missing": 3
+        },
+        "ECPQRS": {
+          "valid": 2166,
+          "missing": 3
+        },
+        "ECPQT": {
+          "valid": 2097,
+          "missing": 72
+        }
+      },
+      "fields_among_covered": {
+        "ECPRATE": {
+          "valid": 1704
+        },
+        "ECPPR": {
+          "valid": 1704
+        },
+        "ECPQRS": {
+          "valid": 1704
+        },
+        "ECPQT": {
+          "valid": 1647,
+          "missing": 57
+        }
+      },
+      "covered": {
+        "patients": 1704,
+        "outcomes": {
+          "event": 51,
+          "competing_death": 194,
+          "right_censored": 12,
+          "event_free": 1447
+        },
+        "median_observed_days": 3650.0
+      },
+      "uncovered": {
+        "patients": 867,
+        "outcomes": {
+          "event": 29,
+          "competing_death": 111,
+          "right_censored": 3,
+          "event_free": 724
+        },
+        "median_observed_days": 3650.0
+      },
+      "support_floors_not_met": {},
+      "covered_censoring_survival": 0.9918029121106549
+    },
+    "evaluation": {
+      "baseline_patients": 2615,
+      "analyzable_outcomes": 2614,
+      "indeterminate_outcomes": {
+        "indeterminate_event_death_order": 1
+      },
+      "ecg_eligibility": {
+        "covered_for_retrospective_research": 2007,
+        "lead_count_below_requirement_or_unknown": 579,
+        "no_processed_ecg_row": 28
+      },
+      "matched_exam_dates": 2586,
+      "lead_counts_after_exam_date_match": {
+        "12": 2007,
+        "11": 521,
+        "10": 46,
+        "07": 2,
+        "09": 7,
+        "08": 3
+      },
+      "fields_after_exam_date_match": {
+        "ECPRATE": {
+          "valid": 2586
+        },
+        "ECPPR": {
+          "valid": 2586
+        },
+        "ECPQRS": {
+          "valid": 2586
+        },
+        "ECPQT": {
+          "valid": 2546,
+          "missing": 40
+        }
+      },
+      "fields_among_covered": {
+        "ECPRATE": {
+          "valid": 2007
+        },
+        "ECPPR": {
+          "valid": 2007
+        },
+        "ECPQRS": {
+          "valid": 2007
+        },
+        "ECPQT": {
+          "valid": 1977,
+          "missing": 30
+        }
+      },
+      "covered": {
+        "patients": 2007,
+        "outcomes": {
+          "event": 50,
+          "competing_death": 135,
+          "right_censored": 100,
+          "event_free": 1722
+        },
+        "median_observed_days": 3650.0
+      },
+      "uncovered": {
+        "patients": 607,
+        "outcomes": {
+          "event": 22,
+          "competing_death": 52,
+          "right_censored": 23,
+          "event_free": 510
+        },
+        "median_observed_days": 3650.0
+      },
+      "support_floors_not_met": {},
+      "covered_censoring_survival": 0.946204194488546
+    }
+  }
+}

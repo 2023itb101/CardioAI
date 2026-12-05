@@ -23,10 +23,10 @@ DIAGNOSES = ("PRINDIAG", "SECDDIAG", "THRDDIAG", "FRTHDIAG", "FFTHDIAG",
              "SXTHDIAG", "SVTHDIAG", "EGTHDIAG", "NNTHDIAG", "TNTHDIAG")
 
 
-def fetch_sources(root):
+def fetch_sources(root, sources=SOURCES):
     """Cache verified public URLs. Leave a cached file intact unless moved by the user."""
     root.mkdir(parents=True, exist_ok=True)
-    for name, url in SOURCES.items():
+    for name, url in sources.items():
         path = root / name
         if path.is_file():
             continue

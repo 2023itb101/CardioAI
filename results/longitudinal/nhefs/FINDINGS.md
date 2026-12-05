@@ -67,3 +67,22 @@ The recalibrated minus original Brier difference was -0.000604 (95% paired boots
 ```
 
 [Analysis plan](recalibration/analysis_plan.json) | [Metrics](recalibration/metrics.json) | [Fitted mapping](recalibration/mapping.json) | [Paired bins](recalibration/calibration_bins.csv) | [Calibration plot](recalibration/calibration.png) | [Project roadmap](../../../PROGRESS.md#semester-viii-roadmap-after-the-nhefs-baseline)
+
+## Milestone 17 - Baseline ECG feasibility
+
+The audit linked all **6,316** rows of the later NHANES I ECG release to the **6,913**-row tape 4140 by unique survey sequence number. Among the original NHEFS participants with an analyzable 3,650-day outcome, 2,169 development and 2,586 evaluation patients had an ECG row and matching exam date. The evaluation denominator excludes one participant with unknown event/death ordering. This public-use join uses the CDC survey identifier for aggregate statistical analysis. [CDC ECG documentation](https://wwwn.cdc.gov/nchs/data/nhanes1/nh1ecg.pdf) | [Tape 4140 codebook](https://wwwn.cdc.gov/nchs/data/nhanes1/4140.pdf) | [NCHS data use terms](https://www.cdc.gov/nchs/policy/data-user-agreement.html)
+
+| Coverage and 3,650-day outcomes | Development, 1971–73 | Evaluation, 1974–75 |
+| --- | ---: | ---: |
+| Usable archived ECG / analyzable outcomes | 1,704 / 2,571 (66.3%) | 2,007 / 2,614 (76.8%) |
+| No processed ECG row | 402 | 28 |
+| Lead count below 12 or unknown after matching | 465 | 579 |
+| Qualifying admissions with usable ECG | 51 | 50 |
+| Competing deaths with usable ECG | 194 | 135 |
+| Right-censored with usable ECG | 12 | 100 |
+| Observed event-free at 3,650 days with usable ECG | 1,447 | 1,722 |
+| Qualifying admissions without usable ECG | 29 | 22 |
+
+Heart rate, PR and QRS were present for all covered participants. QT was missing for 57 development and 30 evaluation participants. Estimated censoring survival at 3,650 days was 0.992 and 0.946, respectively. The development sample met the 50-admission floor by one event. Coverage differed by exam period, so a paired result would apply to the selected ECG-covered cohort. [Aggregate audit](ecg_augmentation/cohort_audit.json) | [Prespecified rules](ecg_augmentation/analysis_plan.json)
+
+The resting ECGs used a Beckman Digicorder, sequential single channels at 500 samples per second, and 2.5 seconds per lead. The later release gives rates in beats per minute and intervals in milliseconds. Its Novacode features were derived from the archived exam tracings, with known limitations from lead sequencing and signal quality. Both partitions meet the support floors for a retrospective comparison. The exam-day report study requires documentation that the predictor values were available at the index date. No comparison models were fitted, and the study has yet to measure whether ECG improves prediction of 10-year coded HF hospitalization. The ARIC Visit 5 workflow covers a separate 365-day adjudicated ADHF endpoint and still requires the approved bundle. [CDC measurement documentation](https://wwwn.cdc.gov/nchs/data/nhanes1/nh1ecg.pdf#page=2) | [ARIC ECG workflow](../ecg_augmentation/analysis_plan.json)

@@ -595,3 +595,13 @@ Run this after the original NHEFS clinical baseline has been created. It uses th
 ```
 
 A probability correction fitted on development patients lowered the historical held-out Brier score from **0.02659 to 0.02599**. In the highest-score group, predicted risk moved from **4.48% to 7.72%** against **11.66%** observed. The cohort-wide mean moved farther from the observed incidence. These results describe an exploratory historical comparison. [Detailed findings](results/longitudinal/nhefs/FINDINGS.md#milestone-16-development-only-recalibration) | [Calibration plot](results/longitudinal/nhefs/recalibration/calibration.png) | [Semester VIII roadmap](PROGRESS.md#semester-viii-roadmap-after-the-nhefs-baseline)
+
+## Milestone 17 - Feasibility of adding baseline ECG
+
+Run the ECG linkage audit after generating the original NHEFS clinical baseline. `--download` caches the public CDC ECG files and layouts under `data/longitudinal/nhefs_cdc/`. The audit verifies the frozen baseline input hashes and outcome counts and saves only aggregate results.
+
+```powershell
+.\.venv\Scripts\python.exe audit_nhefs_ecg.py --download
+```
+
+For the 3,650-day coded HF hospitalization outcome, **1,704/2,571** development and **2,007/2,614** evaluation participants had usable archived measurements. Both partitions met the prespecified outcome and follow-up floors. The records support a retrospective ECG study. The exam-day comparison requires evidence that the ECG measurements were available at baseline. The public release provides later Novacode measurements, so incremental predictive value remains unmeasured. [Findings](results/longitudinal/nhefs/FINDINGS.md#milestone-17-baseline-ecg-feasibility) | [Analysis plan](results/longitudinal/nhefs/ecg_augmentation/analysis_plan.json) | [Cohort audit](results/longitudinal/nhefs/ecg_augmentation/cohort_audit.json)
